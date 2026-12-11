@@ -30,50 +30,177 @@
           <p class="eyebrow">Suite manual</p>
           <h1>Agent Practices</h1>
           <p class="intro">
-            Give an agent a project command, a bounded change and a result you
-            can check. Start in one repository. Add supervised workers when
-            independent changes can run in parallel.
+            A set of small command-line tools and on-demand instructions
+            (“skills”) that make AI coding agents — Claude Code, Codex, Grok,
+            and Antigravity — reliable on real Git repositories. Start with one
+            tool on one work repo today. Add multi-agent supervision later only
+            if you want parallel workers.
           </p>
-          <a class="button" href="#directory">Explore the directory ↓</a>
+          <div class="button-row">
+            <a class="button" href="#directory">Explore the directory ↓</a>
+            <a class="button-secondary" href="guides/install.html"
+              >Start installing →</a
+            >
+          </div>
         </div>
         <div class="flow">
-          <p class="eyebrow">From request to evidence</p>
+          <p class="eyebrow">What changes in one coding session</p>
           <ol>
-            <li>Describe the change</li>
-            <li>Design and build it</li>
-            <li>Verify the outcome</li>
+            <li>
+              Stop guessing commands
+              <small
+                >Your agent runs the same named check command that CI
+                runs.</small
+              >
+            </li>
+            <li>
+              Catch architecture drift
+              <small
+                >A local baseline flags oversized files and forbidden
+                cross-folder imports.</small
+              >
+            </li>
+            <li>
+              Prove the real app works
+              <small
+                >The agent reproduces the bug and runs the real app before
+                calling a fix done.</small
+              >
+            </li>
           </ol>
         </div>
       </div>
+
+      <section class="band" id="why">
+        <p class="eyebrow">Before and after</p>
+        <h2>What actually changes on your screen</h2>
+        <p class="intro">
+          If you already use Git and a terminal coding agent at work, you have
+          probably hit the same four frustrations. Agent Practices replaces
+          repeated chat reminders with small files committed to your repo and
+          automated checks your agent cannot silently skip.
+        </p>
+        <div class="compare">
+          <div class="card card-before">
+            <h3>Without Agent Practices</h3>
+            <ul>
+              <li>
+                The agent guesses <code>pytest</code> with the wrong flags
+                instead of the command hidden in your CI workflow.
+              </li>
+              <li>
+                It adds a quick shortcut import from <code>ui/</code> straight
+                into <code>storage/</code>, slowly tangling the codebase.
+              </li>
+              <li>
+                It writes a mocked unit test, reports “all tests pass”, and
+                misses that the real CLI still breaks on restart.
+              </li>
+              <li>
+                Next week, a fresh session forgets why you designed a feature
+                that way and undoes your decision.
+              </li>
+            </ul>
+          </div>
+          <div class="card card-after">
+            <h3>With Agent Practices</h3>
+            <ul>
+              <li>
+                One short command — <code>just check</code> — runs the exact
+                same checks locally for you, your agent, and CI.
+              </li>
+              <li>
+                A committed structure snapshot fails immediately if a patch
+                breaks module boundaries or spikes complexity.
+              </li>
+              <li>
+                A repo-local verification recipe makes the agent run the real
+                app entry point and show the observed output.
+              </li>
+              <li>
+                Decisions live in indexed Markdown docs that both you and your
+                agent can search in under a second.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <p class="callout-title">Two modes — pick only what you need</p>
+          <p>
+            <strong>Standalone (one developer, one work repo):</strong> 10 of
+            the 12 tools work right in your normal terminal with Git and your
+            existing coding agent. No background daemons, no extra terminal
+            multiplexer, and no multi-agent setup.
+          </p>
+          <p>
+            <strong>Ops + Herdr (optional multi-agent supervision):</strong>
+            When you have several independent tasks or repositories to run in
+            parallel, Ops coordinates isolated Git worktrees, durable task
+            queues, and automated failure reviews inside Herdr (a terminal
+            workspace manager built for coding agents).
+          </p>
+        </div>
+      </section>
+
       <section class="workflow" id="guides">
+        <p class="eyebrow">Start here</p>
         <h2>Developer guides</h2>
-        <ul>
+        <p>
+          New to the suite? Read these five guides in order, or jump straight to
+          the question you have right now. Every term is explained in plain
+          English the first time it appears.
+        </p>
+        <ul class="guide-list">
           <li>
-            <a href="guides/install.html">Install the practices</a> — choose a
-            host, CLI or MCP server.
+            <a href="guides/install.html">Install the practices</a>
+            <p>
+              What actually gets installed on your laptop, which coding agent
+              CLIs are supported, and how to test your first install in five
+              minutes.
+            </p>
           </li>
           <li>
             <a href="guides/apply-to-repo.html"
               >Adopt the suite in a repository</a
             >
-            — build on the checks you already use.
+            <p>
+              Add practices one step at a time to an existing work repo, with
+              exact file trees, real commands, and sample terminal output.
+            </p>
           </li>
           <li>
             <a href="guides/standalone-vs-ops.html">Choose standalone or Ops</a>
-            — see the dependencies for each practice.
+            <p>
+              See exactly what works standalone on a single work repo versus
+              what requires Ops and Herdr for parallel workers.
+            </p>
           </li>
           <li>
-            <a href="guides/ops-and-garden.html">Run Ops and Garden</a> — follow
-            an assignment through integration and review.
+            <a href="guides/ops-and-garden.html">Run Ops and Garden</a>
+            <p>
+              How Ops organizes arbitrary parent–child trees of repos and
+              divisions, runs parallel Git worktrees, and turns recurring agent
+              mistakes into automated checks.
+            </p>
           </li>
           <li>
             <a href="guides/workflows.html">Follow three developer workflows</a>
-            — trace a bug fix, a first adoption and a supervised batch.
+            <p>
+              Watch three complete end-to-end stories: a single-session bug fix,
+              onboarding a messy work repo, and a parallel Ops + Garden batch.
+            </p>
           </li>
         </ul>
       </section>
+
       <section id="directory">
+        <p class="eyebrow">All 12 packages</p>
         <h2>Practice directory</h2>
+        <p class="intro">
+          Each practice is an independent Git repository. You only install the
+          ones that solve a problem you actually have.
+        </p>
         <div class="directory">
           <section class="shelf">
             <h3>Design and delivery</h3>
@@ -82,7 +209,8 @@
                 <a href="tools/intake.html"
                   ><strong>Intake <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Turn an observation into a testable request.</small
+                    >Interview users or stakeholders and turn vague requests
+                    into testable backlog items.</small
                   ></a
                 >
               </li>
@@ -91,15 +219,18 @@
                   ><strong
                     >Architecture <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Decide how a change should behave before building
-                    it.</small
+                    >Agree on user flows, module boundaries, and APIs before
+                    writing code.</small
                   ></a
                 >
               </li>
               <li>
                 <a href="tools/diagramming.html"
                   ><strong>Diagramming <span aria-hidden="true">↗</span></strong
-                  ><small>Trace a decision with an editable diagram.</small></a
+                  ><small
+                    >Generate editable PlantUML architecture and flow diagrams
+                    from plain text.</small
+                  ></a
                 >
               </li>
               <li>
@@ -107,7 +238,8 @@
                   ><strong
                     >Writing Code <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Implement a change with the checks for its language.</small
+                    >Language-specific coding and review workflows (Python,
+                    Rust, and more) wired to your repo checks.</small
                   ></a
                 >
               </li>
@@ -120,8 +252,9 @@
                 <a href="tools/builds.html"
                   ><strong>Builds <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Give contributors and CI the same verification
-                    commands.</small
+                    >Wrap your real build and test commands in a shared task
+                    file so humans, agents, and CI run the exact same
+                    checks.</small
                   ></a
                 >
               </li>
@@ -129,7 +262,8 @@
                 <a href="tools/sprawl.html"
                   ><strong>Sprawl <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Detect growth beyond agreed module boundaries.</small
+                    >Snapshot module sizes and allowed imports, then flag
+                    patches that bloat files or break boundaries.</small
                   ></a
                 >
               </li>
@@ -137,7 +271,8 @@
                 <a href="tools/docs.html"
                   ><strong>Docs <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Find project decisions and check their links.</small
+                    >Index your repo’s Markdown decisions for instant terminal
+                    and agent search, and catch broken links.</small
                   ></a
                 >
               </li>
@@ -149,7 +284,11 @@
               <li>
                 <a href="tools/ops.html"
                   ><strong>Ops <span aria-hidden="true">↗</span></strong
-                  ><small>Run a bounded plan and collect progress.</small></a
+                  ><small
+                    >Coordinate multiple coding agents across isolated Git
+                    worktrees, durable task queues, and automated failure
+                    digests.</small
+                  ></a
                 >
               </li>
               <li>
@@ -157,8 +296,8 @@
                   ><strong
                     >Quota Select <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Choose an eligible agent for a task from recorded
-                    usage.</small
+                    >Pick which AI coding CLI and model to use next based on
+                    remaining usage quota.</small
                   ></a
                 >
               </li>
@@ -166,7 +305,10 @@
                 <a href="tools/shared-knowledge.html"
                   ><strong
                     >Shared Knowledge <span aria-hidden="true">↗</span></strong
-                  ><small>Keep verified facts in a Git checkout.</small></a
+                  ><small
+                    >Store verified machine and environment facts in a private
+                    Git repo shared across coding sessions.</small
+                  ></a
                 >
               </li>
             </ul>
@@ -178,8 +320,8 @@
                 <a href="tools/building.html"
                   ><strong>Building <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Find worked examples of agent design and
-                    verification.</small
+                    >Read worked case studies on designing and verifying
+                    agent-assisted changes.</small
                   ></a
                 >
               </li>
@@ -187,8 +329,8 @@
                 <a href="tools/research.html"
                   ><strong>Research <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Follow source material behind requirements and
-                    orchestration practices.</small
+                    >Read the source notes and references behind the suite’s
+                    requirements and orchestration practices.</small
                   ></a
                 >
               </li>
@@ -196,37 +338,74 @@
           </section>
         </div>
       </section>
+
       <section class="workflow" id="workflow">
         <p class="eyebrow">Integration guide</p>
         <h2>Follow one change through the suite</h2>
         <p>
-          Suppose a file import stops halfway. The project can connect the
-          practices through records and commands it already owns.
+          Suppose your team maintains a CSV file importer, and when the process
+          crashes halfway through, restarting it duplicates rows already saved.
+          Here is how the pieces connect using normal files and commands inside
+          your own repository — step 2 is optional if you are fixing it yourself
+          in one terminal.
         </p>
+        <div class="diagram-block">
+          <div class="block-label">How one bug flows from report to proof</div>
+          <pre>Bug report ("crash duplicates rows")
+   │
+   ▼  1. Intake + Architecture + Diagramming
+Write down exact expected behavior (3 rows in, kill after 1, restart -> 3 rows total)
+   │
+   ▼  2. Optional: Ops + Sprawl + Quota Select (skip if working solo in 1 terminal)
+Split into isolated Git worktrees by module name (storage vs docs) and pick an agent
+   │
+   ▼  3. Writing Code + Builds + Sprawl + Real-App Verification
+Implement checkpoint fix -> run `just check` -> run Sprawl check -> run real crash/restart test
+   │
+   ▼  4. Docs + Shared Knowledge
+Index the design decision in repo Markdown so future agents find it before touching the importer</pre>
+        </div>
         <ol>
           <li>
-            <strong>Agree on recovery.</strong> Intake records the expected
-            result after a restart. Architecture turns that example into a user
-            flow. Diagramming can show where the app saves the last completed
-            item.
+            <strong>Agree on recovery.</strong>
+            <a href="tools/intake.html">Intake</a> records the concrete
+            acceptance test: feed in three rows, kill the importer after row
+            one, restart it, and end with three unique rows instead of four.
+            <a href="tools/architecture.html">Architecture</a> turns that into a
+            clear user flow and module ownership rule.
+            <a href="tools/diagramming.html">Diagramming</a> can draw a plain
+            text diagram showing where the checkpoint file is written.
           </li>
           <li>
-            <strong>Assign the work.</strong> For a coordinated run, Intake can
-            produce an Ops plan from the backlog. Ops reads the plan and uses
-            Sprawl’s module names to scope named units. With quota selection
-            enabled, Ops calls Quota Select for a host and model.
+            <strong>Assign the work.</strong> If you are working solo, skip
+            straight to step 3 in your normal terminal. For a parallel
+            multi-agent batch, Intake turns the backlog into a Markdown plan for
+            <a href="tools/ops.html">Ops</a>. Ops reads the module names from
+            <a href="tools/sprawl.html">Sprawl</a> so two workers do not edit
+            the same files, opens separate Git worktrees, and — if configured —
+            calls <a href="tools/quota-select.html">Quota Select</a> to pick an
+            agent CLI and model with spare quota.
           </li>
           <li>
-            <strong>Prove the change.</strong> Writing Code implements the
-            retry. Builds exposes the project’s tests through recipes. Sprawl
-            checks the change against its baseline. Run the Architecture
-            verification flow to observe whether the import resumes.
+            <strong>Prove the change.</strong>
+            <a href="tools/writing-code.html">Writing Code</a> implements the
+            checkpoint fix using your language’s strict checks.
+            <a href="tools/builds.html">Builds</a> runs the project’s test
+            commands through named <code>just</code> recipes so local runs match
+            CI. Sprawl checks that the patch stayed inside the
+            <code>storage</code> module and did not inflate complexity. Finally,
+            you run the Architecture verification flow against the real importer
+            to observe whether the import resumes cleanly with three rows.
           </li>
           <li>
-            <strong>Keep the evidence.</strong> Docs indexes the project’s
-            written decisions. Shared Knowledge can preserve a verified fact for
-            another session. Consult Building or Research when choosing a
-            verification method or refining an interview.
+            <strong>Keep the evidence.</strong>
+            <a href="tools/docs.html">Docs</a> indexes the written decision in
+            your repo so future sessions find why checkpoints work this way.
+            <a href="tools/shared-knowledge.html">Shared Knowledge</a> stores
+            verified machine or environment facts across sessions. When choosing
+            a verification method or refining an interview, consult the worked
+            examples in <a href="tools/building.html">Building</a> or source
+            notes in <a href="tools/research.html">Research</a>.
           </li>
         </ol>
       </section>

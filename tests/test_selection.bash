@@ -118,4 +118,18 @@ run_installer --profile core --list
 assert_status 1
 assert_err_has "cannot sort selected practices"
 
+case_name=numeric-order
+reset_case
+installer=$case_tmp/install-suite.sh
+cp -- "$root/install-suite.sh" "$installer"
+jq '.practices.ops.order = "08" | .practices.builds.order = 90000 | .practices.sprawl.order = 100000' \
+	"$root/suite-manifest.json" >"$case_tmp/suite-manifest.json"
+run_installer --practices sprawl,builds,ops --list
+assert_status 0
+if [[ $last_out == $'profile: custom\nops\nbuilds\nsprawl' ]]; then
+	ok
+else
+	fail "practices did not follow numeric manifest order"
+fi
+
 harness_finish

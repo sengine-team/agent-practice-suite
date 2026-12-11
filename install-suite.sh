@@ -167,16 +167,15 @@ attach_docs_target() {
 
 sort_selected() {
 	local -a keyed=() sorted_raw=()
-	local id order key sorted_text line
+	local id order sorted_text line
 	for id in "${selected_ids[@]}"; do
 		order=$(json_field "$id" order 1000)
 		if [[ ! $order =~ ^[0-9]+$ ]]; then
 			die 1 "practice $id has a non-numeric order"
 		fi
-		printf -v key '%05d %s' "$order" "$id"
-		keyed+=("$key")
+		keyed+=("$order $id")
 	done
-	sorted_text=$(printf '%s\n' "${keyed[@]}" | sort) ||
+	sorted_text=$(printf '%s\n' "${keyed[@]}" | LC_ALL=C sort -k1,1n -k2,2) ||
 		die 1 "cannot sort selected practices"
 	if [[ -n $sorted_text ]]; then
 		mapfile -t sorted_raw <<<"$sorted_text"

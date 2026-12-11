@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Verify local browsing, the five developer guides, all manual links, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual.
+description: Verify local browsing, the five developer guides, all manual links, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual, plus installer behavior with stub repositories.
 ---
 
 # Verify the suite manual
@@ -20,6 +20,8 @@ set -o pipefail
 
 Use Node.js 24.8 or later, npm, just, lychee 0.24.2, and the Playwright Node package with a compatible Chromium.
 
+The installer tests need Bash 5.2 or later, jq, flock, and a writable temporary directory that permits execution. Set TMPDIR before Launch if the default temporary filesystem uses noexec.
+
 If Playwright is installed outside the checkout, set NODE_PATH to its parent node_modules directory.
 
 If using a system installation, set CHROMIUM to a browser executable.
@@ -38,7 +40,7 @@ agent-practice-docs new feature example --status draft --dry-run
 
 ## Drive
 
-Run both commands. Record each exit status immediately. The [feature index](../../../docs/features/README.md) lists the reader actions and expected results.
+Run all three commands. Record each exit status immediately. The [feature index](../../../docs/features/README.md) lists the reader actions and expected results.
 
 ```bash
 node .agents/skills/verify-app/browse.cjs 2>&1 | tee "$evidence/browse.log"
@@ -55,7 +57,7 @@ For a feature-map change, stage the documents, then run `agent-practice-docs rei
 
 ## Evidence
 
-The browser prints Pass for each completed feature ID and names every practice it opens. It follows each local HTML link in Chromium, checks fragment targets and stylesheets, compares each external source href with its canonical repository address, and requires the 18 manual pages. External availability requires network access and stays Unrun. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Pass for `feat.install-suite` when the installer tests print `failures=0`. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun. A real clone of the practice repositories stays Unrun.
+The browser prints Pass for each completed feature ID and names every practice it opens. It follows each local HTML link in Chromium, checks fragment targets and stylesheets, compares each external source href with its canonical repository address, and requires the 18 manual pages. External availability requires network access and stays Unrun. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Pass for `feat.install-suite` when the installer test runner exits zero with a positive pass count and zero failures. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun. A real clone of the practice repositories stays Unrun.
 
 ## Cleanup
 
@@ -80,4 +82,4 @@ printf '%s\n' "$evidence"
 | docs/features/integration-walkthrough.md | docs/index.html, docs/tools/*.html |
 | docs/features/developer-guides.md | docs/index.html, docs/guides/*.html, docs/tools/*.html |
 | docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |
-| docs/features/install-suite.md | install-suite.sh, suite-manifest.json, tests/test_install_suite.bash |
+| docs/features/install-suite.md | install-suite.sh, suite-manifest.json, tests/test_*.bash, tests/harness.bash |

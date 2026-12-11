@@ -159,19 +159,7 @@ assert_log_empty "$git_log"
 assert_log_lacks "$install_log" "agent-practice-building"
 assert_log_lacks "$install_log" "agent-practice-research"
 order_text=$(cut -d ' ' -f 1 -- "$install_log")
-expected_order=$(
-	printf '%s\n' \
-		agent-practice-ops \
-		agent-practice-builds \
-		agent-practice-architecture \
-		agent-practice-intake \
-		agent-practice-writing-code \
-		agent-practice-sprawl \
-		agent-practice-docs \
-		agent-practice-diagramming \
-		agent-practice-shared-knowledge \
-		agent-practice-quota-select
-)
+expected_order=$(printf '%s\n' "${full_repos[@]}")
 if [[ $order_text != "$expected_order" ]]; then
 	fail "install order mismatch"
 	printf 'got:\n%s\nwant:\n%s\n' "$order_text" "$expected_order" >&2
@@ -181,4 +169,12 @@ fi
 assert_log_has "$install_log" "--with-writing-docs"
 assert_log_has "$install_log" "--lang"
 assert_log_has "$install_log" "python"
+run_lines=$(sed -n '/^run /p' <<<"$last_out")
+expected_runs=$(printf 'run %s\n' "${full_repos[@]#agent-practice-}")
+if [[ $run_lines == "$expected_runs" ]]; then
+	ok
+else
+	fail "reported run order differs from the full profile order"
+fi
+
 harness_finish

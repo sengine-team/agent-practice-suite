@@ -25,7 +25,7 @@ Practice pages: [Intake](../tools/intake.html), [Architecture](../tools/architec
 
 ## Coverage
 
-The local manual, its contributor checks, and the suite installer have complete coverage.
+The browser checks local navigation and links. The contributor recipe validates HTML and fragments. Installer tests exercise selection, preflight, checkout, dry-run and uninstall behavior with stub repositories.
 
 Agents can follow the same links through a browser driver.
 

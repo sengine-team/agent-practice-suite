@@ -24,9 +24,9 @@ The catalog of profiles and practices is [suite-manifest.json](../../suite-manif
 ## Driving it
 
 1. Run `./install-suite.sh --list`. The default profile is `standalone`. It includes writing-docs and diagramming, and it omits ops, building, and research.
-2. Run `./install-suite.sh --profile core --host none --dry-run` when git, uv, jq, and flock are on `PATH`. The plan names a clone and an install command, and it does not create a checkout.
-3. Run `bash tests/test_install_suite.bash`. The tests stub git and each practice installer. Expect `failures=0`.
-4. A real install clones the selected repositories and runs each `./install.sh`. That step needs network access and stays Unrun.
+2. Run `./install-suite.sh --profile core --host none --dry-run` when git, uv, jq, and flock are on `PATH`. The plan names a checkout action and an install command, and it does not create a checkout.
+3. Run `bash tests/test_install_suite.bash`. The tests stub git and each practice installer. Expect exit zero and a final summary with zero failures.
+4. A real install can reuse source checkouts, update managed checkouts or clone missing repositories before running each `./install.sh`. The local tests leave live installs unverified.
 
 ## Gotchas
 

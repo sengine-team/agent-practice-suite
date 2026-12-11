@@ -29,14 +29,46 @@
       <article>
         <p class="eyebrow">Research collections</p>
         <h1>Research</h1>
-        <p class="intro">You want to cite the evidence behind a proposed requirement. A summary alone leaves your reviewer guessing which passage you read. Research gives each archived source a path and a fingerprint so both of you can inspect the same text.</p>
+        <p class="intro">Agent Practice Research is a reference library of unchanged reports. You clone it and cite a file by its path and its SHA-256 digest, so a reviewer can open the same bytes you read.</p>
+        <h2>What the library holds</h2>
+        <p>The root <code>README.md</code> is the topic index. It points at reports on requirements, solo shipping, agent orchestration, image and video generation, and annotated classics. <code>inventory.tsv</code> lists every extracted file. Each row names the original zip, the path inside that zip, and a SHA-256 digest. A digest is a fingerprint of the file’s bytes.</p>
+        <p>The index covers 48 files. Ten solo-founder chapters are stored twice, once in their own archive and once inside the Grok archive. Both copies stay. The chapter on specifying intent for an AI agent has the same digest, beginning <code>d8631a04</code>, in both rows. The member paths differ, so a citation names the archive and the full member path together.</p>
+        <ul>
+          <li>One group covers requirements and intent, including when a specification is enough and how to state an outcome for an agent.</li>
+          <li>One series has ten chapters on ideation, scope, shipping, physical books, and the quality of the evidence.</li>
+          <li>Nine notes cover agent orchestration, including budgets, escalation, memory, roles, hierarchy, and open research gaps.</li>
+          <li>Harness samples belong to a worked example, including <code>run_packet.py</code>. They are study material.</li>
+          <li>One note covers two-stage image and video pipelines as of 4 Dec 2026. Annotated-classics files include notes on period illustration and on animation principles.</li>
+        </ul>
+        <p>Grok wrote these reports and synthesis notes. The archive keeps each file unchanged. The notes cite external engineering sources and papers. This repository does not store those papers.</p>
+        <h2>What Research does not do</h2>
+        <p>It does not install into a coding agent. The suite lists Research as reference material only. If you ask <code>./install-suite.sh</code> to install it, the installer exits with status 2 and installs nothing. The repository has no <code>./install.sh</code>, because there is no plugin, skill, hook, or command-line tool to register. You clone the collection and read it.</p>
+        <p>It does not change a source to fix a typo or to match a later conclusion. Every file under <code>sources/</code> is an original archive member, kept byte for byte. A citation can be checked against the original only while those bytes stay put. Write a correction in a new file outside <code>sources/</code>.</p>
+        <p>It does not run the sample programs stored in the archives. <code>run_packet.py</code> and its test sit under <code>sources/</code> as frozen examples. The repository’s only script is <code>scripts/verify-sources</code>. That script only checks the archive.</p>
+        <h2>What the checks decide</h2>
+        <p><code>just ci</code> is the repository gate. It runs the same checks as <code>just check</code>. A pass means the files, links, notes, and growth limits still match the recorded rules. It does not mean a report’s conclusion is true. None of these checks calls a language model.</p>
+        <h3>Archive hashes and links</h3>
+        <p><code>just verify</code> runs <code>scripts/verify-sources</code>. Each inventory row must have three tab-separated fields and a lowercase 64-character SHA-256 digest. The extracted file must match that digest. No extracted path may be listed twice. An extracted path joins <code>sources/</code>, the zip name without <code>.zip</code>, and the member path. The two copies of a chapter use different extracted paths, so both rows stay. Every Git-tracked file under <code>sources/</code> needs a row. A new file stays invisible to that check until you <code>git add</code> it.</p>
+        <p>The same command checks simple inline relative links in the root README. Each target must name a file that exists. It does not interpret a link title or a percent-escape. A title is tested as part of the path and can fail. <code>%20</code> is tested as those characters, not as a space.</p>
+        <p>Links that contain <code>#</code> are not checked. Neither are reference-style links, which keep the address on a line of their own, targets split across lines, or HTML. A pass prints <code>sources ok: 48 files match inventory.tsv</code>.</p>
+        <h3>Lint, notes, and size</h3>
+        <p><code>just lint</code> checks this repository’s own Markdown with <code>markdownlint-cli2</code>. It skips <code>sources/</code>. It also checks the verifier script with <code>shfmt</code> and ShellCheck.</p>
+        <p><code>just docs</code> runs <code>agent-practice-docs check --strict</code> on the repository’s own notes. That is the strict documentation check. The archived reports are excluded from that graph.</p>
+        <p>Sprawl is the suite’s growth check. In enforce mode, going past a recorded limit fails the gate. The check does not rewrite that record. It leaves <code>sources/</code> out of the measurement, so archived samples are not counted as project code. It does not run the Python files in the archives.</p>
+        <p><code>mise.toml</code> pins <code>just</code>, <code>markdownlint-cli2</code>, ShellCheck, and <code>shfmt</code>. Agent Practice Docs and Sprawl are separate tools. They must already be on <code>PATH</code>.</p>
+        <h2>What you or an agent decides</h2>
+        <p>Choosing a passage, and saying which requirement it supports, is reading work. A person or a language model can do it. The checks above do not.</p>
+        <p>Two walkthroughs in <code>docs/features/</code> cover that reading. One finds a chapter from the index. One traces it to both archive rows and compares the digests.</p>
+        <p>A third walkthrough only shows the deterministic check. You run <code>just verify</code>. In a disposable checkout, a relative link to a missing file makes the check exit nonzero and name the broken target.</p>
+        <p>Adding a new archive is a separate four-step intake in <code>AGENTS.md</code>. It is not one of the walkthroughs.</p>
+        <p>In your own decision note, record the chapter, the archive, the member path, the digest, and the passage. A summary alone leaves a reviewer guessing which text you read.</p>
         <h2>How it works</h2>
         <ol>
         <li>Clone the collection as shown below. In its root, find the chapter on specifying intent and its inventory entry.
 <pre><code>rg '09-01-specifying-intent' README.md inventory.tsv</code></pre></li>
         <li>Open the extracted chapter. The inventory row names solo-founder-specs-scope-shipping-docs.zip, its member path and a SHA-256 digest beginning d8631a04. A digest is a fingerprint of the file’s bytes.
 <pre><code>less sources/solo-founder-specs-scope-shipping-docs/solo-founder-specs-scope-shipping/09-01-specifying-intent-for-ai-agents.md</code></pre></li>
-        <li>Run the collection’s verification recipe. It compares the extracted files with <code>inventory.tsv</code> and checks local README links. In your own decision note, record the chapter, member path, digest and passage that supports your decision.</li>
+        <li>Run the collection’s verification recipe. It compares the extracted files with <code>inventory.tsv</code> and checks local README links. In your own decision note, record the chapter, the archive, the member path, the digest, and the passage that supports your decision.</li>
         </ol>
         <h2>Try it</h2>
         <pre><code>just verify
@@ -49,6 +81,7 @@
         <pre><code>git clone https://github.com/ntwest/agent-practice-research.git
 cd agent-practice-research
 just verify</code></pre>
+        <p>Some archived reports name a person. Keep this repository private. Do not make it public unless the owner agrees.</p>
         <h2>Project inputs</h2>
         <p>Start with a question, such as how to express a user’s intended outcome. <code>README.md</code> groups sources by subject. The example harness configuration belongs to the example it accompanies.</p>
         <h2>Apply it to a repository</h2>

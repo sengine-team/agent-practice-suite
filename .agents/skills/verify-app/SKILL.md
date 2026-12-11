@@ -83,3 +83,4 @@ printf '%s\n' "$evidence"
 | docs/features/developer-guides.md | docs/index.html, docs/guides/*.html, docs/tools/*.html |
 | docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |
 | docs/features/install-suite.md | install-suite.sh, suite-manifest.json, tests/test_*.bash, tests/harness.bash |
+| docs/features/suite-doctor.md | suite-doctor.sh, tests/test_suite_doctor.bash |

@@ -14,6 +14,7 @@ last_verified: 2026-12-11
 | [Developer guides](developer-guides.md) | Choose a guide and follow its project or source links. | human, llm | ui |
 | [Manual checks](manual-checks.md) | Validate the HTML and check local links and fragments. | human, llm | cli |
 | [Install the suite](install-suite.md) | Choose a profile and install, plan, or uninstall the practices. | human, llm | cli |
+| [Suite doctor](suite-doctor.md) | Check host registries, staged hashes, symlinks, and Antigravity bundles. | human, llm | cli |
 
 ## Manual pages
 

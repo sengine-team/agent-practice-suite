@@ -10,6 +10,10 @@ Open `docs/index.html` in a browser. The pages and stylesheet use relative links
 
 [install-suite.sh](install-suite.sh) clones or updates the selected practice repositories and runs each `./install.sh`. `./install-suite.sh --help` lists the `core`, `standalone`, and `full` profiles. `minimal` is an alias of `core`. Building and Research are reference collections and are not installed.
 
+## Check host health
+
+[suite-doctor.sh](suite-doctor.sh) checks all four agent hosts (`claude`, `codex`, `grok`, `agy`) for duplicate plugin entries, stale or mismatched staged hashes under `$XDG_DATA_HOME/agent-practices/<repo>/current`, broken symlinks, and strict Antigravity bundle validation (`agy plugin validate --strict`). Pass `--host <csv|auto|all>` and `--json` for machine-readable output.
+
 ## Check a change
 
 Install Node.js 24.8 or later with npm, just and lychee 0.24.2. Run the checks from this checkout.

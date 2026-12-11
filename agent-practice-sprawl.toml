@@ -3,6 +3,7 @@ mode = "enforce"
 dup_min_lines = 8
 source = [
   "install-suite.sh",
+  "suite-doctor.sh",
   "suite-manifest.json",
   "docs/**/*.html",
   "docs/**/*.css",
@@ -17,7 +18,15 @@ vendor = []
 require_files = ["README.md"]
 pytest_timeout = false
 max_unpushed_commits = 30
-max_root_source_files = 1
+max_root_source_files = 2
+
+[[module]]
+name = "doctor"
+paths = ["suite-doctor.sh"]
+tests = ["tests/test_suite_doctor.bash"]
+budget_lines = 1256
+reason = "Suite doctor health checker and tests on 2026-12-11, measured lines plus 15%."
+owns = "Check host plugin registries, staged hashes, symlinks, and Antigravity plugin bundles."
 
 [[module]]
 name = "tests"

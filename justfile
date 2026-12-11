@@ -3,9 +3,10 @@ check:
     npx --yes html-validate@11.28.0 'docs/**/*.html'
     lychee --offline --include-fragments README.md 'docs/**/*.html'
 
-# Run the suite installer tests.
+# Run the suite installer and doctor tests.
 test:
     bash tests/test_install_suite.bash
+    bash tests/test_suite_doctor.bash
 
 # Compare the tree with the Sprawl baseline.
 agent-practice-sprawl *ARGS:

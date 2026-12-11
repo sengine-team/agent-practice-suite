@@ -29,8 +29,134 @@
       <article>
         <p class="eyebrow">Research collections</p>
         <h1>Building</h1>
-        <p class="intro">A plan promises that keyboard navigation works. Before accepting it, you need to know what someone actually pressed and what they saw. Building collects worked studies that distinguish a planner’s answer from a test of the running product.</p>
+        <p class="intro">
+          Agent Practice Building is the reference archive for how these
+          practices were designed and tested. It keeps the pilot scores, the
+          research notes, the example programs, and the benchmark tables from
+          those trials. You clone it and read it. Nothing in the checkout is
+          installed into an agent session.
+        </p>
+        <h2>What the archive holds</h2>
+        <p>
+          A checkout is the whole product. Four kinds of evidence sit side by
+          side, so a later reader can see the question, the trial, and the
+          written conclusion together.
+        </p>
+        <h3>Pilot evidence</h3>
+        <p>
+          <code>tests/pilot-runs/</code> stores planner trials from 21 and 22
+          November 2026. Each case keeps the exact prompt, the full plan, and
+          a masked score. The cases cover keyboard navigation in two queues, a
+          failed CSV export, a drawing app, and a library-loan refactor.
+          <code>tests/skill-pilot.md</code> is the scoring guide.
+        </p>
+        <p>
+          On 22 November 2026 the refactor comparison gave both plans credit
+          for naming one checkout owner. The guided plan earned partial credit
+          for describing behavior that was already there. Those scores judge
+          written plans. That pilot did not run the library application, and
+          the skill catalog was pasted in as text. It was not discovered by an
+          installed host.
+        </p>
+        <h3>Research notes</h3>
+        <p>
+          <code>research_notes/</code> holds one folder per question.
+          <code>language-choice</code> records how to pick a language, from
+          research on 24 November 2026. <code>software-factories</code> records
+          how other teams run coding-agent factories, and where this family
+          fits, from notes on 2 and 7 December 2026.
+          <code>agent-permissions-process</code> records a 7 December 2026
+          pass on approval rules for the local coding-agent hosts.
+          <code>reports/</code> is the written-up document for a question. A
+          report links to its notes. The folder name can differ from the
+          report name, so follow the link in the report.
+        </p>
+        <h3>Example programs</h3>
+        <p>
+          <code>research_notes/language-choice/runtime-bench/</code> holds the
+          small programs the language notes cite. Each task is written the
+          plain way in that language, including C, Rust, Go, Python, and
+          JavaScript. One program prints <code>hello</code> and exits. One
+          computes a naive recursive Fibonacci number. One counts words. They
+          are examples in the archive. They are not a library you import.
+        </p>
+        <p>
+          The recorded answers stay next to the programs. Fibonacci of 35 is
+          9227465. On the generated corpus the word count prints
+          <code>6949992 2974 an 810371</code>: 6949992 words, 2974 distinct
+          words, and the word “an” 810371 times.
+        </p>
+        <h3>Archived benchmarks</h3>
+        <p>
+          <code>research_notes/language-choice/performance-evidence.md</code>
+          is the timing record taken on this machine on 24 November 2026. The
+          tables in that note are the record of start-up, tight loops, word
+          counting, parallel runs, and build time. The harness specs and the
+          raw samples were not copied, because they contained paths that exist
+          only on that machine.
+        </p>
+        <p>
+          The same checkout keeps a reference index and diagram sources.
+          <code>references/</code> holds the command-line design notes and the
+          writing check in full. Its other rows point at pages in the older
+          <code>agentic-design</code> package. They do not repeat those pages.
+          <code>just diagrams</code> rebuilds the pictures in
+          <code>docs/diagrams/</code> after a contributor edits a PlantUML
+          file. That recipe is for contributors. It is not part of the CI
+          check.
+        </p>
+        <h2>What it does not do</h2>
+        <p>
+          Building is a checkout you read. The repository has no
+          <code>./install.sh</code>, no host plugin, and no command-line
+          program of its own. An installer would mean this archive is a tool
+          the host loads. It is the record those trials came from. New design
+          work uses Agent Practice Architecture. To reproduce an old pilot,
+          use the prompt, the catalog text, and the score saved here.
+        </p>
+        <p>
+          The saved evidence stays as it was recorded. A pilot file is the
+          prompt, the plan, and the score from that day. Rewriting it so the
+          skill names match a newer package would turn an old comparison into
+          a claim about today’s tools. The benchmark pages confirm that a
+          cited program and its recorded answer are still in the tree. They
+          do not compile the programs, time them again, or rebuild the corpus.
+          A new run would be a new measurement. The tables from 24 November
+          2026 would stop being the record of that day.
+        </p>
+        <h2>What the CI check decides</h2>
+        <p>
+          <code>just ci</code> runs two checks and then stops. There is no
+          test recipe. The files under <code>tests/</code> are saved scenarios
+          and pilot transcripts, not a suite you execute.
+        </p>
+        <h3>Two checks, neither one a model</h3>
+        <p>
+          The documentation check is
+          <code>agent-practice-docs check --strict</code>. A broken document
+          rule fails the command. The growth check is
+          <code>agent-practice-sprawl check --no-update</code>.
+          <code>agent-practice-sprawl.toml</code> sets growth mode to
+          <code>enforce</code>, so crossing a size budget fails the command,
+          and the baseline file is left unchanged. A model does not score
+          either result.
+        </p>
+        <h3>What a person or a model may do</h3>
+        <p>
+          A person or a model can still walk the checkout.
+          <code>docs/features/</code> has five walks: follow a report to its
+          notes, match a conclusion to a scored plan, render the diagrams,
+          open a reference, and confirm a cited program and its recorded
+          answer. Each walk is ordinary search against the files. The two
+          checks above decide whether the repository still matches its rules.
+        </p>
         <h2>How it works</h2>
+        <p>
+          One recorded case is the keyboard pilot. A plan promises that
+          keyboard navigation works. The archive shows what the planner was
+          asked, and what a scorer later marked. It does not show a person
+          pressing those keys in a running product.
+        </p>
         <ol>
         <li>Open the collection after cloning it below. Find the keyboard pilot and the verification report in the tracked files.
 <pre><code>git ls-files reports/agent-verification-patterns.md tests/skill-pilot.md
@@ -42,11 +168,13 @@
         </ol>
         <h2>Try it</h2>
         <pre><code>less reports/agent-verification-patterns.md</code></pre>
-        <p>Pick a failure your current tests would miss. Write down what you would observe if the bug came back.</p>
+        <p>Pick a failure your current tests would miss. Write down what you would observe if the bug came back. Then open the matching pilot file and see whether that observation was actually recorded.</p>
         <h2>Install Building</h2>
         <p>
-          Reference-only repository: no host install. Clone the collection and
-          list the reports and references. Reading needs only a checkout.
+          Reference-only repository: no host install. There is no
+          <code>./install.sh</code>, because nothing from this checkout is
+          loaded into an agent session. Clone the collection and list the
+          reports and references. Reading needs only a checkout.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-building.git
 cd agent-practice-building
@@ -54,11 +182,25 @@ git ls-files reports references</code></pre>
         <h2>Project inputs</h2>
         <p>Reading requires a Git checkout and a question. All the evidence stays in the collection. Your project changes only if you choose to save a check or a citation.</p>
         <h2>Apply it to a repository</h2>
-        <p>Open the project’s existing test plan and add your chosen input, action and expected result there. Keep the pilot filename beside it so a reviewer can trace why you chose that check.</p>
+        <p>Open the project’s existing test plan and add your chosen input, action and expected result there. Keep the pilot filename beside it so a reviewer can trace why you chose that check. Leave the archive file unchanged.</p>
         <h2>Standalone and with Ops</h2>
-        <p>Any developer can read the studies. Ops is an optional program that assigns tasks to agents and records their results. Give a worker the check you selected and ask for the observed outcome in its report.</p>
+        <p>Any developer can read the studies. The documentation check and the growth check run from the checkout, with no supervisor. Ops is an optional program that assigns tasks to agents and records their results. Give a worker the check you selected and ask for the observed outcome in its report.</p>
         <h2>What ships</h2>
-        <p>Read reports/ for findings, research_notes/ for supporting material, references/ for interface design, and tests/pilot-runs/ for recorded trials. The command <code>just diagrams</code> regenerates illustrations after a contributor edits their PlantUML sources. This is a document collection with no installable agent skills, runtime hooks or tool server.</p>
+        <p>
+          The checkout is the deliverable. Read <code>reports/</code> for the
+          written findings, <code>research_notes/</code> for the notes and
+          example programs, <code>references/</code> for interface design, and
+          <code>tests/pilot-runs/</code> for the recorded trials.
+          <code>just diagrams</code> regenerates illustrations after a
+          contributor edits their PlantUML sources. That command is not part
+          of <code>just ci</code>.
+        </p>
+        <p>
+          This collection ships no installable agent skills, runtime hooks, or
+          tool server. The skills exercised in the pilots now live in other
+          repositories. Use the saved inputs here when you need the original
+          trial.
+        </p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-building"

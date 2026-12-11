@@ -116,7 +116,7 @@ agent-practice-docs search retrieval --repo . --limit 3
         <p>
           Requires Git, Bash, <code>just</code>, and <code>uv</code> (which supplies Python 3.13) on Linux, macOS, or WSL. Semantic search is Linux-only; other platforms use lexical keyword search. <code>just install</code> accepts the same arguments as <code>./install.sh</code>. Start a new agent session in your project afterwards.
         </p>
-        <pre><code>git clone https://github.com/ntwest/agent-practice-docs.git
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-docs.git
 cd agent-practice-docs
 ./install.sh --host auto</code></pre>
         <p>Useful installer options: pass <code>local</code> to install from the checkout instead of the pinned <code>repo</code> release, <code>client</code> for a torch-free wheel talking to a shared daemon, or <code>--host claude,codex,grok,agy</code> / <code>--host none</code> (<code>--cli-only</code>) to pick targets. Add <code>--with-writing-docs</code> to include the prose-editing skills, <code>--dry-run</code> to preview without changing host state, or <code>--uninstall</code> to remove registrations and the CLI. For Agent Client Protocol editors, run <code>just install-agent-practice-docs acp</code> to print the MCP server JSON entry.</p>
@@ -251,7 +251,7 @@ cd agent-practice-docs
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/ntwest/agent-practice-docs"
+          <a href="https://github.com/sengine-team/agent-practice-docs"
             >Source repository ↗</a
           >
         </p>

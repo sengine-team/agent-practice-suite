@@ -52,7 +52,7 @@ jq -n --argjson now "$(date +%s%3N)" --arg reset "$(date -u -d '+4 hours' +%FT%T
         <p>Without an override, the empty cache yields JSON with a null agent, a skip reason for each of the four hosts, and exit 3. An invalid profile or an unknown task exits 2. Run <code>status --cache "$usage" --no-refresh</code> on the sample directory from the first section to see the four-line table, including Codex at about 40 percent and a score of about 10.</p>
         <h2>Install Quota Select</h2>
         <p>The installer wraps <code>uv tool install --reinstall</code> on this checkout. It prints <code>CLI-only, no host plugin</code> and installs or removes the command. <code>--host auto</code>, <code>--host all</code>, <code>--host none</code>, <code>--cli-only</code>, and a list such as <code>--host claude,codex</code> are accepted so a suite installer can pass the same flag it passes to other practices. Those values do not write a plugin, a skill, or a hook. A missing host command is not an error. The picker runs before a session starts, so it has no session to attach to.</p>
-        <pre><code>git clone https://github.com/ntwest/agent-practice-quota-select.git
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-quota-select.git
 cd agent-practice-quota-select
 ./install.sh --host none
 agent-practice-quota-select --help</code></pre>
@@ -94,7 +94,7 @@ result = pick_agent(
         <p>The optional updater can replace a missing or stale file before that arithmetic runs. The updater does not vote, and <code>--no-refresh</code> turns it off. After the files and the override are fixed, nothing in the choice is random and nothing is inferred by a model.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/ntwest/agent-practice-quota-select"
+          <a href="https://github.com/sengine-team/agent-practice-quota-select"
             >Source repository ↗</a
           >
         </p>

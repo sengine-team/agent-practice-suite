@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "clone_base": "https://github.com/ntwest",
+  "clone_base": "https://github.com/sengine-team",
   "default_profile": "standalone",
   "hosts": ["claude", "codex", "grok", "agy"],
   "required_tools": ["git", "uv", "jq", "flock"],

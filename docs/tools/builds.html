@@ -148,7 +148,7 @@ just test tests/test_import.py -k resume</code></pre>
         <h2>Install Builds</h2>
         <p>These commands apply on Linux, macOS, or WSL. Run them in a separate checkout, then open your project in a new agent session. <code>./install.sh</code> is the only installer. The scratch scripts do not register a host. A real install exits 1 without <code>flock</code> and <code>jq</code> on PATH. A dry run does not need those two tools.</p>
         <p>Native Windows does not run <code>install.sh</code>. The script needs a POSIX shell. The source repository’s <code>docs/install.md</code> lists the host CLI commands for that case. This site’s install guide does not list those commands.</p>
-        <pre><code>git clone https://github.com/ntwest/agent-practice-builds.git
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-builds.git
 cd agent-practice-builds
 ./install.sh --host codex</code></pre>
         <p>One script registers any combination of four hosts: Claude Code (<code>claude</code>), Codex (<code>codex</code>), Grok (<code>grok</code>), and Antigravity (<code>agy</code>). The example above registers Codex. Swap the name, or use the selectors below.</p>
@@ -219,9 +219,10 @@ cd agent-practice-builds
         <dt><code>upgrade-deps</code></dt>
         <dd>Add a repeatable dependency-update recipe with project checks.</dd>
         </dl>
-        <p><a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/ntwest/agent-practice-builds">Source repository ↗</a></p>
+        <p><a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-builds">Source repository ↗</a></p>
       </article>
     </main>
+    <!-- Distinct ending so this page does not copy the Docs page footer. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>

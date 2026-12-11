@@ -24,7 +24,7 @@ usage() {
 	done <<'EOF'
 Usage: ./install-suite.sh [options]
 
-Clone or update selected ntwest/agent-practice-* checkouts and run each
+Clone or update selected sengine-team/agent-practice-* checkouts and run each
 repository's ./install.sh.
 
 Options:

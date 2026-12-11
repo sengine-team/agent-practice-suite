@@ -29,7 +29,7 @@ reset_case
 add_run_tools
 run_installer --practices builds --host none
 assert_status 0
-assert_log_has "$git_log" "https://github.com/ntwest/agent-practice-builds.git"
+assert_log_has "$git_log" "https://github.com/sengine-team/agent-practice-builds.git"
 assert_log_has "$install_log" "agent-practice-builds --host none"
 managed=$case_xdg/agent-practices/repos/agent-practice-builds
 if [[ ! -x $managed/install.sh ]]; then
@@ -79,7 +79,7 @@ add_run_tools
 run_git_dir=$case_tmp/other-git
 run_installer --practices builds --host none
 assert_status 0
-assert_log_has "$git_log" "https://github.com/ntwest/agent-practice-builds.git"
+assert_log_has "$git_log" "https://github.com/sengine-team/agent-practice-builds.git"
 assert_err_lacks "git saw inherited git env"
 
 case_name=not-a-git-checkout

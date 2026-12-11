@@ -91,7 +91,7 @@ async function checkAllLinks(browser) {
       }
       const hrefs = await page.locator("a[href]").evaluateAll(items => items.map(item => item.href));
       const external = hrefs.filter(href => new URL(href).protocol !== "file:");
-      const expected = file.startsWith("tools/") ? [`https://github.com/ntwest/agent-practice-${path.basename(file, ".html")}`] : [];
+      const expected = file.startsWith("tools/") ? [`https://github.com/sengine-team/agent-practice-${path.basename(file, ".html")}`] : [];
       assert.deepEqual(external, expected, file);
       sources += external.length;
       for (const href of hrefs) {

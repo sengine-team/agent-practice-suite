@@ -71,7 +71,7 @@ knowledge-remember show guide-location</code></pre>
         <p>
           The installer stages a release under your data directory and registers each agent host you select. <code>--setup</code> creates or adopts the facts checkout. <code>--host none</code> installs the commands without a host plugin. <code>--user</code> and <code>--cli-only</code> remain aliases for that mode. <code>--host auto</code> registers each of Claude Code, Codex, Grok, and Antigravity that is on <code>PATH</code>, and skips the rest. <code>--host all</code> requires all four.
         </p>
-        <pre><code>git clone https://github.com/ntwest/agent-practice-shared-knowledge.git
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-shared-knowledge.git
 cd agent-practice-shared-knowledge
 ./install.sh --host auto --setup
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
@@ -88,7 +88,7 @@ agent-knowledge doctor</code></pre>
         <p>The <code>SessionStart</code> hook lists each matching fact’s slug and first line for the current project, up to 15 lines including the heading, from the local checkout. It prints nothing when that project has no facts. For example, call <code>knowledge_index</code> with <code>{"scope":"team:platform"}</code> to list that team’s facts. The plugin accepts the legacy project argument too.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/ntwest/agent-practice-shared-knowledge"
+          <a href="https://github.com/sengine-team/agent-practice-shared-knowledge"
             >Source repository ↗</a
           >
         </p>

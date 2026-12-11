@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Builds · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a
+          ><a href="../index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Checks and documentation</p>
+        <h1>Builds</h1>
+        <p class="intro">
+          Give contributors and CI the same verification commands.
+        </p>
+        <h2>How it works</h2>
+        <p>
+          The skills inspect existing recipes and CI jobs, then wrap the real
+          commands in project recipes. A contributor can run a focused test
+          while CI uses the full check, including its setup and arguments.
+        </p>
+        <h2>Project inputs</h2>
+        <p>
+          Keep the commands in your justfile and the tool settings in their
+          native files. An annotated pytest recipe lets the optional reminder
+          hook suggest the project command. Include Docs or Sprawl checks when
+          the project uses them.
+        </p>
+        <aside>
+          <h2>Try it</h2>
+          <p>
+            Ask: “Find the CI checks for this checkout and show the recipe that
+            runs just the import tests.”
+          </p>
+        </aside>
+        <p>
+          <a href="https://github.com/sengine-team/agent-practice-builds"
+            >Source repository ↗</a
+          >
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

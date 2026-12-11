@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagramming · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a
+          ><a href="../index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Design and delivery</p>
+        <h1>Diagramming</h1>
+        <p class="intro">Trace a decision with an editable diagram.</p>
+        <h2>How it works</h2>
+        <p>
+          The skills scan a repository for useful diagrams, illustrate a
+          document or explain a specific interaction. The renderer turns
+          PlantUML source into an image locally. Keep the source beside a
+          diagram that documents a design.
+        </p>
+        <h2>Project inputs</h2>
+        <p>
+          Choose the flow and output location in the request. The renderer can
+          use pinned Java and Graphviz through mise. Set
+          AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 to use system tools on
+          PATH.
+        </p>
+        <aside>
+          <h2>Try it</h2>
+          <p>
+            Ask: “Draw the retry path for an interrupted import, including where
+            the application reads the saved position.”
+          </p>
+        </aside>
+        <p>
+          <a href="https://github.com/sengine-team/agent-practice-diagramming"
+            >Source repository ↗</a
+          >
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

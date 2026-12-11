@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shared Knowledge · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a
+          ><a href="../index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Operations and knowledge</p>
+        <h1>Shared Knowledge</h1>
+        <p class="intro">Keep verified facts in a Git checkout.</p>
+        <h2>How it works</h2>
+        <p>
+          Agents write and search Markdown facts offline through the knowledge
+          commands. Optional sync shares the checkout. Search first, then record
+          a verified fact with its project and writer so another session can
+          find it.
+        </p>
+        <h2>Project inputs</h2>
+        <p>
+          Run agent-knowledge setup after installation. Use the versioned
+          agent-knowledge/config.json under your XDG config directory to select
+          the facts repository and sync mode. An explicit --config overrides
+          KNOWLEDGE_CONFIG.
+        </p>
+        <p>
+          The XDG config directory is <code>$XDG_CONFIG_HOME</code> when set. It
+          defaults to <code>~/.config</code>.
+        </p>
+        <aside>
+          <h2>Try it</h2>
+          <pre><code>knowledge-remember search --project sample import</code></pre>
+        </aside>
+        <p>
+          <a
+            href="https://github.com/sengine-team/agent-practice-shared-knowledge"
+            >Source repository ↗</a
+          >
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

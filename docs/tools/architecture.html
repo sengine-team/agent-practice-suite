@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Architecture · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a
+          ><a href="../index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Design and delivery</p>
+        <h1>Architecture</h1>
+        <p class="intro">
+          Decide how a change should behave before building it.
+        </p>
+        <h2>How it works</h2>
+        <p>
+          Eight skills cover user flows, interfaces, module boundaries,
+          refactoring, bounded changes, scope budgets, decision records and
+          runtime verification. Start with a failure case and ask who owns
+          recovery.
+        </p>
+        <h2>Project inputs</h2>
+        <p>
+          Supply the user task, existing interfaces and project constraints in
+          your request. The selected skill reads the repository for context. If
+          you use Sprawl, scope-budget reads its module charters and limits when
+          planning the change. Carry the agreed flow into verify-user-flow after
+          implementation.
+        </p>
+        <aside>
+          <h2>Try it</h2>
+          <p>
+            Ask: “Design the recovery flow when an import stops halfway. Show
+            what the user sees after reopening the app.”
+          </p>
+        </aside>
+        <p>
+          <a href="https://github.com/sengine-team/agent-practice-architecture"
+            >Source repository ↗</a
+          >
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suite manual · Agent Practices</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="index.html#directory">Directory</a
+          ><a href="index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Suite manual</p>
+          <h1>Agent Practices</h1>
+          <p class="intro">
+            A field guide to designing changes, running coding agents and
+            checking their work. Start with the practice that fits your project.
+          </p>
+          <a class="button" href="#directory">Explore the directory ↓</a>
+        </div>
+        <div class="flow">
+          <p class="eyebrow">From request to evidence</p>
+          <ol>
+            <li>Describe the change</li>
+            <li>Design and build it</li>
+            <li>Verify the outcome</li>
+          </ol>
+        </div>
+      </div>
+      <section id="directory">
+        <h2>Practice directory</h2>
+        <div class="directory">
+          <section class="shelf">
+            <h3>Design and delivery</h3>
+            <ul>
+              <li>
+                <a href="tools/intake.html"
+                  ><strong>Intake <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Turn an observation into a testable request.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/architecture.html"
+                  ><strong
+                    >Architecture <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Decide how a change should behave before building
+                    it.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/diagramming.html"
+                  ><strong>Diagramming <span aria-hidden="true">↗</span></strong
+                  ><small>Trace a decision with an editable diagram.</small></a
+                >
+              </li>
+              <li>
+                <a href="tools/writing-code.html"
+                  ><strong
+                    >Writing Code <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Implement a change with the checks for its language.</small
+                  ></a
+                >
+              </li>
+            </ul>
+          </section>
+          <section class="shelf">
+            <h3>Checks and documentation</h3>
+            <ul>
+              <li>
+                <a href="tools/builds.html"
+                  ><strong>Builds <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Give contributors and CI the same verification
+                    commands.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/sprawl.html"
+                  ><strong>Sprawl <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Detect growth beyond agreed module boundaries.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/docs.html"
+                  ><strong>Docs <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Find project decisions and check their links.</small
+                  ></a
+                >
+              </li>
+            </ul>
+          </section>
+          <section class="shelf">
+            <h3>Operations and knowledge</h3>
+            <ul>
+              <li>
+                <a href="tools/ops.html"
+                  ><strong>Ops <span aria-hidden="true">↗</span></strong
+                  ><small>Run a bounded plan and collect progress.</small></a
+                >
+              </li>
+              <li>
+                <a href="tools/quota-select.html"
+                  ><strong
+                    >Quota Select <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Choose an eligible agent for a task from recorded
+                    usage.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/shared-knowledge.html"
+                  ><strong
+                    >Shared Knowledge <span aria-hidden="true">↗</span></strong
+                  ><small>Keep verified facts in a Git checkout.</small></a
+                >
+              </li>
+            </ul>
+          </section>
+          <section class="shelf">
+            <h3>Research collections</h3>
+            <ul>
+              <li>
+                <a href="tools/building.html"
+                  ><strong>Building <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Find worked examples of agent design and
+                    verification.</small
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="tools/research.html"
+                  ><strong>Research <span aria-hidden="true">↗</span></strong
+                  ><small
+                    >Follow source material behind requirements and
+                    orchestration practices.</small
+                  ></a
+                >
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <section class="workflow" id="workflow">
+        <p class="eyebrow">Integration guide</p>
+        <h2>Follow one change through the suite</h2>
+        <p>
+          Suppose a file import stops halfway. The project can connect the
+          practices through records and commands it already owns.
+        </p>
+        <ol>
+          <li>
+            <strong>Agree on recovery.</strong> Intake records the expected
+            result after a restart. Architecture turns that example into a user
+            flow. Diagramming can show where the app saves the last completed
+            item.
+          </li>
+          <li>
+            <strong>Assign the work.</strong> For a coordinated run, Intake can
+            produce an Ops plan from the backlog. Ops reads the plan and uses
+            Sprawl’s module names to scope named units. With quota selection
+            enabled, Ops calls Quota Select for a host and model.
+          </li>
+          <li>
+            <strong>Prove the change.</strong> Writing Code implements the
+            retry. Builds exposes the project’s tests through recipes. Sprawl
+            checks the change against its baseline. Run the Architecture
+            verification flow to observe whether the import resumes.
+          </li>
+          <li>
+            <strong>Keep the evidence.</strong> Docs indexes the project’s
+            written decisions. Shared Knowledge can preserve a verified fact for
+            another session. Consult Building or Research when choosing a
+            verification method or refining an interview.
+          </li>
+        </ol>
+      </section>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

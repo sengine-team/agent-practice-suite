@@ -1,0 +1,274 @@
+:root {
+  color-scheme: light;
+  --ink: #182d28;
+  --muted: #495e55;
+  --paper: #faf9f3;
+  --line: #cdd5c9;
+  --green: #154a3c;
+  --accent: #dbf58b;
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 0.22em;
+}
+a:focus-visible {
+  outline: 3px solid #b0581e;
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 1rem;
+  background: white;
+  padding: 0.5rem;
+}
+header,
+footer {
+  border-block: 1px solid var(--line);
+}
+.bar,
+main {
+  max-width: 76rem;
+  margin: auto;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+}
+.bar,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.bar {
+  min-height: 4rem;
+}
+nav {
+  gap: clamp(0.6rem, 3vw, 2rem);
+}
+nav a,
+.brand,
+.button,
+.back {
+  text-decoration: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 750;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  background: var(--green);
+  color: var(--accent);
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 4px;
+  font-size: 1.4rem;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--line);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 1rem;
+}
+h1,
+h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.048em;
+  line-height: 1.06;
+}
+h1 {
+  font-size: clamp(3.4rem, 7.5vw, 7rem);
+}
+h2 {
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+}
+.intro {
+  color: var(--muted);
+  font-size: 1.2rem;
+  max-width: 37rem;
+}
+.eyebrow,
+h3 {
+  font:
+    700 0.78rem/1.5 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+  color: white;
+  background: var(--green);
+  border-radius: 4px;
+  margin-top: 0.6rem;
+}
+.flow {
+  padding: 2rem;
+  background: var(--green);
+  color: white;
+  border-radius: 5px;
+}
+.flow .eyebrow {
+  color: var(--accent);
+}
+.flow ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: stages;
+}
+.flow li {
+  counter-increment: stages;
+  padding: 0.75rem 0;
+  border-top: 1px solid #759786;
+  font-size: 1.1rem;
+}
+.flow li:before {
+  content: counter(stages, decimal-leading-zero);
+  font: normal 0.85rem monospace;
+  color: var(--accent);
+  margin-right: 1.2rem;
+}
+#directory,
+.workflow {
+  padding-block: 3.5rem;
+}
+.directory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.2rem 3rem;
+  margin-top: 2rem;
+}
+.shelf h3 {
+  border-bottom: 2px solid var(--green);
+  padding-bottom: 0.55rem;
+}
+.shelf ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shelf li {
+  border-bottom: 1px solid var(--line);
+}
+.shelf li a {
+  display: block;
+  text-decoration: none;
+  padding: 0.85rem 0.3rem;
+}
+.shelf li a:hover {
+  background: #edf0e2;
+}
+.shelf strong {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.18rem;
+}
+.shelf strong span {
+  font-weight: 400;
+}
+.shelf small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.workflow {
+  border-top: 1px solid var(--line);
+  max-width: 52rem;
+}
+.workflow ol {
+  padding-left: 1.6rem;
+}
+.workflow li {
+  padding: 0.45rem;
+}
+.reader {
+  max-width: 58rem;
+  padding-block: 2rem 4rem;
+}
+.back {
+  font-size: 0.92rem;
+}
+.reader article {
+  margin-top: 3rem;
+}
+.reader h2 {
+  font-size: 2rem;
+  margin-top: 2.3rem;
+}
+.reader p {
+  max-width: 68ch;
+}
+.reader aside {
+  background: #ebefdf;
+  padding: 1.4rem;
+  margin: 2rem 0;
+  border-left: 3px solid var(--green);
+}
+.reader aside h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.5rem;
+}
+.reader aside p,
+.reader pre {
+  margin: 0;
+}
+code,
+pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+article {
+  overflow-wrap: anywhere;
+}
+footer {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .hero,
+  .directory {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    gap: 2rem;
+  }
+  .flow {
+    padding: 1.3rem;
+  }
+  .bar {
+    flex-wrap: wrap;
+    padding-block: 0.65rem;
+  }
+  .directory {
+    gap: 2rem;
+  }
+}

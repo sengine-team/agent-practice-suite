@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sprawl · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a
+          ><a href="../index.html#workflow">Workflow</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Checks and documentation</p>
+        <h1>Sprawl</h1>
+        <p class="intro">Detect growth beyond agreed module boundaries.</p>
+        <h2>How it works</h2>
+        <p>
+          The checker measures the code, compares it with a committed baseline
+          and reports regressions such as higher complexity or a disallowed
+          import. A finding identifies the module or function for review.
+        </p>
+        <h2>Project inputs</h2>
+        <p>
+          Run agent-practice-sprawl init in your repository. Set module budgets
+          and import rules in agent-practice-sprawl.toml and commit the
+          generated baseline. Ops can read the same module names for work
+          assignments.
+        </p>
+        <aside>
+          <h2>Try it</h2>
+          <pre><code>agent-practice-sprawl check --no-update</code></pre>
+        </aside>
+        <p>
+          <a href="https://github.com/sengine-team/agent-practice-sprawl"
+            >Source repository ↗</a
+          >
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

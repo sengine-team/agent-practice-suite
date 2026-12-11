@@ -55,6 +55,27 @@ async function checkAllLinks(browser) {
     const guideNames = ["install", "apply-to-repo", "standalone-vs-ops", "ops-and-garden", "workflows"];
     const guides = guideNames.map(name => `guides/${name}.html`);
     const files = fs.readdirSync(root, { recursive: true }).filter(file => file.endsWith(".html"));
+    const expectedPages = [
+      "guides/apply-to-repo.html",
+      "guides/install.html",
+      "guides/ops-and-garden.html",
+      "guides/standalone-vs-ops.html",
+      "guides/workflows.html",
+      "index.html",
+      "tools/architecture.html",
+      "tools/building.html",
+      "tools/builds.html",
+      "tools/diagramming.html",
+      "tools/docs.html",
+      "tools/intake.html",
+      "tools/ops.html",
+      "tools/quota-select.html",
+      "tools/research.html",
+      "tools/shared-knowledge.html",
+      "tools/sprawl.html",
+      "tools/writing-code.html",
+    ];
+    assert.deepEqual(files.sort(), expectedPages, "manual pages");
     const index = pathToFileURL(path.join(root, "index.html"));
     const guideURLs = guides.map(file => new URL(file, index).href);
     let links = 0;

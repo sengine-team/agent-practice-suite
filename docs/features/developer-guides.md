@@ -17,7 +17,7 @@ Use the home page or the main navigation to open any of the five guides.
 
 ## How to get to it
 
-Open the Developer guides section on [the home page](../index.html). Choose [installation](../guides/install.html), [repository adoption](../guides/apply-to-repo.html), [standalone or Ops](../guides/standalone-vs-ops.html), [Ops and Garden](../guides/ops-and-garden.html) or [worked scenarios](../guides/workflows.html).
+Open the Developer guides section on [the home page](../index.html). The five guides are [Install the practices](../guides/install.html), [Adopt the suite in a repository](../guides/apply-to-repo.html), [Choose standalone or Ops](../guides/standalone-vs-ops.html), [Run Ops and Garden](../guides/ops-and-garden.html), and [Follow three developer workflows](../guides/workflows.html).
 
 ## Driving it
 

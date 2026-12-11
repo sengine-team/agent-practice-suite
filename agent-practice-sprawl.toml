@@ -1,0 +1,67 @@
+[growth]
+mode = "enforce"
+dup_min_lines = 8
+source = [
+  "install-suite.sh",
+  "suite-manifest.json",
+  "docs/**/*.html",
+  "docs/**/*.css",
+  "docs/features/**/*.md",
+  ".agents/skills/verify-app/**",
+]
+tests = ["tests/**/*.bash"]
+generated = []
+vendor = []
+
+[hygiene]
+require_files = ["README.md"]
+pytest_timeout = false
+max_unpushed_commits = 30
+max_root_source_files = 1
+
+[[module]]
+name = "tests"
+paths = ["tests/**"]
+budget_lines = 1024
+reason = "Installer behavior tests on 2026-12-11, current size plus 15%."
+
+[[module]]
+name = "installer"
+paths = ["install-suite.sh", "suite-manifest.json"]
+budget_lines = 940
+reason = "Suite installer and manifest on 2026-12-11, current size plus 15%."
+owns = "Read the suite manifest and install, plan, or uninstall the selected practices."
+
+[[module]]
+name = "manual-home"
+paths = ["docs/index.html", "docs/style.css"]
+budget_lines = 1185
+reason = "Home page and shared stylesheet on 2026-12-11, current size plus 15%."
+owns = "Present the suite home page and the shared manual stylesheet."
+
+[[module]]
+name = "manual-guides"
+paths = ["docs/guides/**"]
+budget_lines = 2038
+reason = "Five developer guides on 2026-12-11, current size plus 15%."
+owns = "Explain install, repository adoption, standalone or Ops, garden, and workflows."
+
+[[module]]
+name = "manual-directory"
+paths = ["docs/tools/**"]
+budget_lines = 1643
+reason = "Twelve practice pages on 2026-12-11, current size plus 15%."
+owns = "Describe each of the twelve practices in the suite directory."
+
+[[module]]
+name = "verify-app"
+paths = [".agents/skills/verify-app/**", "docs/features/**"]
+budget_lines = 511
+reason = "Feature map and offline browser driver on 2026-12-11, current size plus 15%."
+owns = "Document each shipped feature and check the manual pages and the installer."
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Every measured source file belongs to the installer, the manual, or verification."

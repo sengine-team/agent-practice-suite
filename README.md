@@ -26,6 +26,12 @@ bash tests/test_install_suite.bash
 
 The installer test uses temporary directories and does not clone the practice repositories.
 
+```sh
+just ci
+```
+
+`just ci` runs the manual checks, the installer tests, and `agent-practice-sprawl check --strict --no-update`.
+
 ## Publish on GitHub Pages
 
 Select **GitHub Actions** as the repository’s Pages source. The Pages workflow validates pull requests and pushes. A successful push to the default branch publishes the contents of `docs/`. You can also run the workflow manually on that branch.

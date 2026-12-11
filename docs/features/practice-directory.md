@@ -19,6 +19,8 @@ Open any of the twelve practice pages and return to the directory.
 On [the home page](../index.html), choose “Explore the directory”.
 The Directory link in the main navigation also leads there.
 
+The twelve practice pages are [Intake](../tools/intake.html), [Architecture](../tools/architecture.html), [Diagramming](../tools/diagramming.html), [Writing Code](../tools/writing-code.html), [Builds](../tools/builds.html), [Sprawl](../tools/sprawl.html), [Docs](../tools/docs.html), [Ops](../tools/ops.html), [Quota Select](../tools/quota-select.html), [Shared Knowledge](../tools/shared-knowledge.html), [Building](../tools/building.html), and [Research](../tools/research.html).
+
 ## Driving it
 
 1. Find the practice under one of the four directory headings.

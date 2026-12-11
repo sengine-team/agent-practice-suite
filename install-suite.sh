@@ -129,9 +129,72 @@ load_profile_members() {
 	mapfile -t profile_members <<<"$members_text"
 }
 
+collect_practice() {
+	local id=$1 kind
+	if [[ -v 'seen[$id]' ]]; then
+		return 0
+	fi
+	seen[$id]=1
+	if ! jq -e --arg id "$id" '.practices[$id] != null' "$manifest" >/dev/null; then
+		die 2 "unknown practice: $id"
+	fi
+	if [[ $(json_field "$id" reference_only false) == true ]]; then
+		die 2 "$id is reference-only and is not installed"
+	fi
+	kind=$(json_field "$id" kind repo)
+	if [[ $kind == docs-flag ]]; then
+		with_writing_docs=1
+		docs_flag=$(json_field "$id" flag --with-writing-docs)
+		docs_flag_target=$(json_field "$id" attaches_to docs)
+		return 0
+	fi
+	if [[ $kind != repo ]]; then
+		die 1 "practice $id has unsupported kind $kind"
+	fi
+	selected_ids+=("$id")
+}
+
+attach_docs_target() {
+	if ((with_writing_docs == 0)) || [[ -v 'seen[$docs_flag_target]' ]]; then
+		return 0
+	fi
+	if ! jq -e --arg id "$docs_flag_target" '.practices[$id] != null' "$manifest" >/dev/null; then
+		die 1 "writing-docs attaches to unknown practice $docs_flag_target"
+	fi
+	selected_ids+=("$docs_flag_target")
+	seen[$docs_flag_target]=1
+}
+
+sort_selected() {
+	local -a keyed=() sorted_raw=()
+	local id order key sorted_text line
+	for id in "${selected_ids[@]}"; do
+		order=$(json_field "$id" order 1000)
+		if [[ ! $order =~ ^[0-9]+$ ]]; then
+			die 1 "practice $id has a non-numeric order"
+		fi
+		printf -v key '%05d %s' "$order" "$id"
+		keyed+=("$key")
+	done
+	sorted_text=$(printf '%s\n' "${keyed[@]}" | sort) ||
+		die 1 "cannot sort selected practices"
+	if [[ -n $sorted_text ]]; then
+		mapfile -t sorted_raw <<<"$sorted_text"
+	fi
+	if ((${#sorted_raw[@]} != ${#selected_ids[@]})); then
+		die 1 "practice sort returned ${#sorted_raw[@]} names, want ${#selected_ids[@]}"
+	fi
+	for line in "${sorted_raw[@]}"; do
+		if [[ $line != *' '* ]]; then
+			die 1 "practice sort returned an unreadable line"
+		fi
+		sorted+=("${line#* }")
+	done
+}
+
 select_practices() {
 	local -a raw=()
-	local id canonical kind target
+	local id canonical
 	local -A seen=()
 	sorted=()
 	selected_ids=()
@@ -157,65 +220,13 @@ select_practices() {
 		if [[ ! $id =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
 			die 2 "unknown practice: $id"
 		fi
-		if [[ -v 'seen[$id]' ]]; then
-			continue
-		fi
-		seen[$id]=1
-		if ! jq -e --arg id "$id" '.practices[$id] != null' "$manifest" >/dev/null; then
-			die 2 "unknown practice: $id"
-		fi
-		if [[ $(json_field "$id" reference_only false) == true ]]; then
-			die 2 "$id is reference-only and is not installed"
-		fi
-		kind=$(json_field "$id" kind repo)
-		if [[ $kind == docs-flag ]]; then
-			with_writing_docs=1
-			docs_flag=$(json_field "$id" flag --with-writing-docs)
-			target=$(json_field "$id" attaches_to docs)
-			docs_flag_target=$target
-			continue
-		fi
-		if [[ $kind != repo ]]; then
-			die 1 "practice $id has unsupported kind $kind"
-		fi
-		selected_ids+=("$id")
+		collect_practice "$id"
 	done
-	if ((with_writing_docs)) && [[ ! -v 'seen[$docs_flag_target]' ]]; then
-		if ! jq -e --arg id "$docs_flag_target" '.practices[$id] != null' "$manifest" >/dev/null; then
-			die 1 "writing-docs attaches to unknown practice $docs_flag_target"
-		fi
-		selected_ids+=("$docs_flag_target")
-		seen[$docs_flag_target]=1
-	fi
+	attach_docs_target
 	if ((${#selected_ids[@]} == 0)); then
 		die 2 "no practices selected"
 	fi
-	local -a keyed=()
-	local order key
-	for id in "${selected_ids[@]}"; do
-		order=$(json_field "$id" order 1000)
-		if [[ ! $order =~ ^[0-9]+$ ]]; then
-			die 1 "practice $id has a non-numeric order"
-		fi
-		printf -v key '%05d %s' "$order" "$id"
-		keyed+=("$key")
-	done
-	local sorted_text line
-	local -a sorted_raw=()
-	sorted_text=$(printf '%s\n' "${keyed[@]}" | sort) ||
-		die 1 "cannot sort selected practices"
-	if [[ -n $sorted_text ]]; then
-		mapfile -t sorted_raw <<<"$sorted_text"
-	fi
-	if ((${#sorted_raw[@]} != ${#selected_ids[@]})); then
-		die 1 "practice sort returned ${#sorted_raw[@]} names, want ${#selected_ids[@]}"
-	fi
-	for line in "${sorted_raw[@]}"; do
-		if [[ $line != *' '* ]]; then
-			die 1 "practice sort returned an unreadable line"
-		fi
-		sorted+=("${line#* }")
-	done
+	sort_selected
 }
 
 print_selection() {

@@ -1,0 +1,174 @@
+{
+  "graph_rule": 1,
+  "sections": {
+    "arch-dead-shim": {},
+    "arch-middle-man": {},
+    "arch-passthrough": {},
+    "arch-repeated-literal": {},
+    "arch-shim": {},
+    "arch-single-impl": {},
+    "arch-version-pair": {},
+    "boundary-edges": {},
+    "clones": {
+      "docs/guides/apply-to-repo.html <> docs/guides/install.html": {
+        "value": 36
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/ops-and-garden.html": {
+        "value": 36
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/standalone-vs-ops.html": {
+        "value": 25
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/workflows.html": {
+        "value": 36
+      },
+      "docs/guides/apply-to-repo.html <> docs/index.html": {
+        "value": 9
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/architecture.html": {
+        "value": 35
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/building.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/builds.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/diagramming.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/docs.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/intake.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/quota-select.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/research.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/shared-knowledge.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/sprawl.html": {
+        "value": 16
+      },
+      "docs/guides/apply-to-repo.html <> docs/tools/writing-code.html": {
+        "value": 16
+      },
+      "docs/guides/ops-and-garden.html <> docs/guides/standalone-vs-ops.html": {
+        "value": 11
+      },
+      "docs/guides/standalone-vs-ops.html <> docs/tools/ops.html": {
+        "value": 16
+      },
+      "docs/tools/architecture.html <> docs/tools/building.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/builds.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/diagramming.html": {
+        "value": 27
+      },
+      "docs/tools/architecture.html <> docs/tools/docs.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/intake.html": {
+        "value": 27
+      },
+      "docs/tools/architecture.html <> docs/tools/ops.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/quota-select.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/research.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/shared-knowledge.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/sprawl.html": {
+        "value": 26
+      },
+      "docs/tools/architecture.html <> docs/tools/writing-code.html": {
+        "value": 27
+      },
+      "docs/tools/building.html <> docs/tools/research.html": {
+        "value": 9
+      },
+      "docs/tools/builds.html <> docs/tools/docs.html": {
+        "value": 9
+      },
+      "docs/tools/builds.html <> docs/tools/sprawl.html": {
+        "value": 9
+      },
+      "docs/tools/ops.html <> docs/tools/quota-select.html": {
+        "value": 9
+      },
+      "docs/tools/ops.html <> docs/tools/shared-knowledge.html": {
+        "value": 9
+      }
+    },
+    "edges": {},
+    "exceptions": {},
+    "fork-or-upstream": {},
+    "functions": {},
+    "module-capability": {},
+    "module-cluster": {
+      "installer::clusters": {
+        "value": 0
+      },
+      "manual-directory::clusters": {
+        "value": 0
+      },
+      "manual-guides::clusters": {
+        "value": 0
+      },
+      "manual-home::clusters": {
+        "value": 0
+      },
+      "verify-app::clusters": {
+        "value": 0
+      }
+    },
+    "module-consumer": {},
+    "module-prefixes": {},
+    "module-surface": {},
+    "reimplementation": {},
+    "smell-async": {},
+    "smell-changelog-comment": {},
+    "smell-cognitive-complexity": {},
+    "smell-commented-out-code": {},
+    "smell-complex-boolean": {},
+    "smell-deep-nesting": {},
+    "smell-doc-signature-mismatch": {},
+    "smell-file-complexity": {},
+    "smell-furb": {},
+    "smell-hedging-comment": {},
+    "smell-narrating-comment": {},
+    "smell-numbered-name": {},
+    "smell-or-true": {
+      "tests/harness.bash::<module>": {
+        "value": 1
+      },
+      "tests/test_selection.bash::<module>": {
+        "value": 1
+      }
+    },
+    "smell-perf": {},
+    "smell-placeholder": {},
+    "smell-skipped-test": {},
+    "smell-suppression": {},
+    "smell-swallowed-exception": {},
+    "smell-test-without-assertion": {},
+    "smell-todo-without-owner": {},
+    "smell-too-many-parameters": {},
+    "smell-too-many-returns": {},
+    "smell-vague-name": {}
+  },
+  "version": 1
+}

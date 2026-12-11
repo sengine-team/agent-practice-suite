@@ -45,13 +45,17 @@ node .agents/skills/verify-app/browse.cjs 2>&1 | tee "$evidence/browse.log"
 printf "Browser exit %s\n" "$?" >> "$evidence/status.log"
 just check 2>&1 | tee "$evidence/check.log"
 printf "Recipe exit %s\n" "$?" >> "$evidence/status.log"
+bash tests/test_install_suite.bash 2>&1 | tee "$evidence/install.log"
+printf "Installer tests exit %s\n" "$?" >> "$evidence/status.log"
 ```
+
+The browser checks the 18 manual pages named in the [feature index](../../../docs/features/README.md): the home page, five guides, and twelve practice pages. The installer tests cover `feat.install-suite`.
 
 For a feature-map change, stage the documents, then run `agent-practice-docs reindex && agent-practice-docs check --strict`.
 
 ## Evidence
 
-The browser prints Pass for each completed feature ID and names every practice it opens. It follows each local HTML link in Chromium, checks fragment targets and stylesheets, and compares each external source href with its canonical repository address. External availability requires network access and stays Unrun. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun.
+The browser prints Pass for each completed feature ID and names every practice it opens. It follows each local HTML link in Chromium, checks fragment targets and stylesheets, compares each external source href with its canonical repository address, and requires the 18 manual pages. External availability requires network access and stays Unrun. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Pass for `feat.install-suite` when the installer tests print `failures=0`. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun. A real clone of the practice repositories stays Unrun.
 
 ## Cleanup
 
@@ -76,3 +80,4 @@ printf '%s\n' "$evidence"
 | docs/features/integration-walkthrough.md | docs/index.html, docs/tools/*.html |
 | docs/features/developer-guides.md | docs/index.html, docs/guides/*.html, docs/tools/*.html |
 | docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |
+| docs/features/install-suite.md | install-suite.sh, suite-manifest.json, tests/test_install_suite.bash |

@@ -1,0 +1,77 @@
+---
+name: verify-app
+description: Verify local browsing, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual.
+---
+
+# Verify the suite manual
+
+## Launch
+
+Run this from the repository root in Bash. The manual opens directly from disk. The browser driver uses a temporary headless Chromium profile and blocks the page from accessing the network.
+
+```bash
+evidence=$(mktemp -d "${TMPDIR:-/tmp}/suite-proof.XXXXXX")
+scratch=$(mktemp -d "$evidence/runtime.XXXXXX")
+export TMPDIR="$scratch"
+set -o pipefail
+```
+
+## Doctor
+
+Use Node.js 24.8 or later, npm, just, lychee 0.24.2, and the Playwright Node package with a compatible Chromium.
+
+If Playwright is installed outside the checkout, set NODE_PATH to its parent node_modules directory.
+
+If using a system installation, set CHROMIUM to a browser executable.
+
+```bash
+node --version && npm --version && just --version && lychee --version
+node -p 'require.resolve("playwright")'
+test -r docs/index.html && test -r docs/style.css
+```
+
+When maintaining the feature map, check that the Docs CLI recognizes feature documents.
+
+```bash
+agent-practice-docs new feature example --status draft --dry-run
+```
+
+## Drive
+
+Run both commands. Record each exit status immediately. The [feature index](../../../docs/features/README.md) lists the reader actions and expected results.
+
+```bash
+node .agents/skills/verify-app/browse.cjs 2>&1 | tee "$evidence/browse.log"
+printf "Browser exit %s\n" "$?" >> "$evidence/status.log"
+just check 2>&1 | tee "$evidence/check.log"
+printf "Recipe exit %s\n" "$?" >> "$evidence/status.log"
+```
+
+For a feature-map change, stage the documents, then run `agent-practice-docs reindex && agent-practice-docs check --strict`.
+
+## Evidence
+
+The browser prints Pass for each completed feature ID and names every practice it opens. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun.
+
+## Cleanup
+
+The driver closes Chromium. Remove only the disposable runtime directory created above. The transcripts stay in the printed evidence directory.
+
+```bash
+unset TMPDIR
+rm -rf -- "${scratch:?}"
+printf '%s\n' "$evidence"
+```
+
+## Helpers
+
+`browse.cjs` follows links in an offline browser context. Run it from the repository root so it can locate the manual.
+
+## Feature-to-Source Map
+
+| Feature document | Sources |
+| --- | --- |
+| docs/features/offline-manual.md | docs/index.html, docs/style.css |
+| docs/features/practice-directory.md | docs/index.html, docs/tools/*.html |
+| docs/features/integration-walkthrough.md | docs/index.html, docs/tools/*.html |
+| docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |

@@ -19,3 +19,5 @@ The first check fetches HTML Validate through npm and validates every HTML page.
 ## Publish on GitHub Pages
 
 Select **GitHub Actions** as the repository’s Pages source. The Pages workflow validates pull requests and pushes. A successful push to the default branch publishes the contents of `docs/`. You can also run the workflow manually on that branch.
+
+See the [feature index](docs/features/README.md) for local browsing and verification steps.

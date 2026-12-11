@@ -29,37 +29,121 @@
       <article>
         <p class="eyebrow">Checks and documentation</p>
         <h1>Sprawl</h1>
-        <p class="intro">A patch adds one more branch to a function that is already hard to follow. Sprawl compares the code with measurements your team committed and points to the specific function, module or import that changed.</p>
+        <p class="intro">A patch adds one more branch to a function that is already hard to follow, or quietly imports across a module boundary. Agent Practice Sprawl measures a codebase against committed module budgets, complexity limits, and import rules, flags anything that gets worse, and blocks silent self-weakening of the limits.</p>
+        <h2>What Sprawl actually does</h2>
+        <p>Sprawl tracks structural growth over time instead of judging a repository in isolation. You commit a starting configuration in <code>agent-practice-sprawl.toml</code> and a baseline in <code>.agent-practice-sprawl/baseline.json</code>. Every check compares the current tree with those committed numbers and reports only new regressions.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">How it works in practice</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Observe vs. enforce mode</th>
+                <td><code>init</code> starts every repo in <code>mode = "observe"</code>: <code>check</code> reports <code>FAIL</code> and <code>WARN</code> lines and exits <code>0</code>, and the <code>Stop</code> hook prints a summary without blocking. Switch <code>[growth] mode = "enforce"</code> when ready: any <code>FAIL</code> exits <code>1</code>, and the <code>Stop</code> hook blocks an agent’s first stop on that working-tree state. A second stop on the same state proceeds and logs the failure as unresolved. Add <code>--strict</code> in CI to exit <code>1</code> in either mode whenever a fast analyzer is missing or times out.</td>
+              </tr>
+              <tr>
+                <th scope="row">Module and function budgets</th>
+                <td>Each <code>[[module]]</code> gets a <code>budget_lines</code> cap initialized to measured lines plus 15%. It warns at 90% and fails above the cap. Modules over 2,500 source lines warn with <code>module-ceiling</code> and fail above 4,000 without a dated <code>ceiling_signoff</code>. A second <code>budget_lines</code> increase within 30 days triggers <code>redesign-due</code> until a dated redesign approval is recorded. Functions above <code>cyclomatic_limit</code>, defaulting to <code>15</code> independent paths, copied blocks at <code>dup_min_lines = 8</code>, 23 code smells, and scope drift (<code>refactor-due</code> at 3+ signals) are ratcheted per item so improvements lower the baseline automatically.</td>
+              </tr>
+              <tr>
+                <th scope="row">Import-linter and native boundaries</th>
+                <td>A module charter can set <code>owns</code>, <code>may_import</code>, <code>public</code> entry files, allowed <code>external</code> packages, and <code>[layers] order</code>. Fast <code>check</code> verifies Python, TypeScript, and shell imports directly. <code>rules generate</code> writes native configs into <code>.agent-practice-sprawl/rules/</code>: <code>importlinter.ini</code> using <code>import-linter</code> for Python, <code>dependency-cruiser.cjs</code> for TypeScript, and <code>deny/&lt;crate&gt;.toml</code> using <code>cargo-deny</code> and <code>cargo-modules</code> for Rust. <code>check --full</code> runs those native tools alongside <code>rules-stale</code> verification, and the <code>PreToolUse</code> hook blocks hand edits to generated rule files.</td>
+              </tr>
+              <tr>
+                <th scope="row">No-weakening gate &amp; downgrade blocking</th>
+                <td>In <code>enforce</code> mode, <code>check</code> compares <code>agent-practice-sprawl.toml</code> and <code>baseline.json</code> against <code>HEAD</code>. Any weakening edit fails with <code>FAIL limit-weakening</code> and a deterministic 12-character hex digest. Covered edits include raising <code>budget_lines</code>, <code>cyclomatic_limit</code>, <code>[guardrails]</code>, or <code>[hard_limits]</code>, removing a stricter language limit, lowering a severity, widening a charter, adding or extending an <code>[[exception]]</code>, raising a baseline entry, or downgrading <code>mode = "enforce"</code> to <code>"observe"</code>. An unapproved <code>enforce</code> to <code>observe</code> downgrade still exits <code>1</code> and still blocks the <code>Stop</code> hook. Approve a reviewed diff with <code>--approve-weakening &lt;digest&gt;</code> or a managed <code>AGENT_PRACTICE_SPRAWL_APPROVAL_CONTEXT='limit-weakening:&lt;digest&gt;=&lt;approver&gt;'</code> grant scoped by <code>AGENT_PRACTICE_SPRAWL_APPROVAL_ROOT</code>. Any further edit changes the digest and invalidates approval, and approved weakenings stay visible as <code>WARN limit-weakening</code>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Caps, batch review &amp; ISO expiry dates</th>
+                <td><code>[guardrails]</code> caps total <code>[[exception]]</code> entries at <code>max_exceptions = 20</code> and accepted baseline regressions outside exceptions at <code>max_accepted = 20</code>. Exceeding either fails <code>check</code> with <code>exception-cap</code> or <code>accepted-cap</code> and makes <code>accept</code> exit <code>2</code>. Every <code>accept</code> requires a unique <code>--reason</code> of at least five words. Omitting identities on <code>accept exceptions</code> works only for one new exception unless <code>--allow-batch &lt;N&gt;</code> confirms the exact count, and batches above <code>max_batch_accept</code> (default <code>5</code>) require a <code>batch-accept:&lt;section&gt;=&lt;approver&gt;</code> grant. Every <code>[[exception]]</code> and accepted regression needs an ISO <code>YYYY-MM-DD</code> <code>expires</code> date, defaulting to <code>default_expiry_days = 90</code> and capped at <code>max_expiry_days = 180</code>. Missing or expired dates warn in <code>observe</code> mode for migration compatibility and fail in <code>enforce</code> mode with <code>exception-expiry</code> or <code>accepted-expiry</code>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Un-overridable <code>[hard_limits]</code></th>
+                <td><code>[hard_limits]</code> sets absolute ceilings: <code>hard_max_cyclomatic = 30</code>, <code>hard_max_function_lines = 200</code>, <code>hard_max_module_lines = 2500</code>, and <code>hard_max_exceptions = 10</code> by default. Per-language tables under <code>[hard_limits.languages.&lt;lang&gt;]</code> override those limits for matching languages such as <code>python</code>, <code>rust</code>, <code>typescript</code>, <code>bash</code>, <code>go</code>, <code>c</code>, and <code>cpp</code>. Neither <code>accept</code>, <code>[[exception]]</code>, <code>budget_lines</code>, <code>ceiling_signoff</code>, nor <code>[sections]</code> can bypass them: <code>[sections.hard-limit]</code> is a config error and <code>accept hard-limit</code> exits <code>2</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="terminal-block">
+          <div class="block-label">Example: no-weakening digest &amp; un-overridable per-language hard limits</div>
+          <pre># Raising budget_lines or downgrading mode = "enforce" -> "observe" in enforce mode:
+$ agent-practice-sprawl check --no-update
+FAIL limit-weakening module.core.budget_lines: 200 -> 500 (digest a1b2c3d4e5f6)
+
+# Human approves the exact diff after review (any further edit invalidates the digest):
+$ agent-practice-sprawl check --no-update --approve-weakening a1b2c3d4e5f6
+WARN limit-weakening module.core.budget_lines: approved by cli, digest a1b2c3d4e5f6
+
+# Per-language [hard_limits.languages.python] blocks even when budget_lines is generous:
+$ agent-practice-sprawl accept hard-limit module-lines:app --reason 'try to bypass ceiling'
+agent-practice-sprawl: error: hard-limit entries are un-overridable (exit 2)</pre>
+        </div>
+        <h2>What Sprawl explicitly does NOT do, and why</h2>
+        <div class="callout callout-warn">
+          <div class="callout-title">Intentional boundaries</div>
+          <ul>
+            <li><strong>Does not replace language linters, typecheckers, or test suites:</strong> Sprawl runs pinned, isolated analyzers to track cross-file growth, duplication, complexity, and import boundaries. It does not run your compiler, typechecker, formatter, or unit tests. Keep those in your repository’s <code>justfile</code> (see <a href="builds.html">Builds</a>) so correctness gates and structural-growth gates stay cleanly separated.</li>
+            <li><strong>Does not auto-refactor code:</strong> Sprawl names the exact function, module, or crossing import and stops. Deciding how to split responsibilities, extract a module, or simplify branching is a design choice for a developer or agent, not an automated code rewrite.</li>
+            <li><strong>Does not allow <code>accept</code> to bypass <code>module-budget</code> or <code>[hard_limits]</code>:</strong> <code>accept</code> refuses <code>module-budget</code> findings and exits <code>2</code> on <code>hard-limit</code> ceilings. Allowing an agent to stamp “accepted” on an oversized module or a 40-branch function would let unmaintainable files grow without structural pushback.</li>
+            <li><strong>Does not permit silent self-raising of budgets or mode downgrades:</strong> If an agent could quietly raise its own <code>budget_lines</code>, widen a charter, batch-accept arbitrary exceptions, or flip <code>enforce</code> back to <code>observe</code> whenever a check fails, the guardrail would stop constraining work. Requiring a deterministic weakening digest, an explicit <code>--allow-batch &lt;N&gt;</code> count, or a scoped overseer grant ensures every loosened limit is reviewed and logged as an auditable <code>WARN limit-weakening</code> finding.</li>
+          </ul>
+        </div>
+        <h2>Deterministic vs. LLM-assisted breakdown</h2>
+        <div class="compare">
+          <div class="card card-after">
+            <h3>Deterministic: zero LLM calls</h3>
+            <ul>
+              <li><strong>All CLI commands and measurements:</strong> <code>init</code>, <code>measure</code>, <code>check</code> (<code>--no-update</code>, <code>--full</code>, <code>--strict</code>), <code>update</code>, <code>accept</code>, <code>exceptions</code>, <code>rules generate</code>, <code>plan-lint</code>, <code>adr-lint</code>, <code>perf</code>, <code>sh-scan</code>, <code>portfolio</code>, and <code>doc-sprawl</code> run locally with deterministic exit codes.</li>
+              <li><strong>Pinned static analyzers:</strong> <code>lizard</code>, <code>jscpd</code>, <code>grimp</code>, <code>ast-grep</code>, <code>import-linter</code>, <code>dependency-cruiser</code>, <code>cargo-deny</code>, <code>cargo-modules</code>, <code>shellcheck</code>, <code>ruff</code>, <code>pydoclint</code>, <code>complexipy</code>, and <code>eslint</code>.</li>
+              <li><strong>Enforcement and hooks:</strong> The no-weakening digest gate, <code>enforce</code> → <code>observe</code> downgrade block, <code>[guardrails]</code> caps and ISO expiry checks, <code>[hard_limits]</code>, the <code>PreToolUse</code> guard on <code>.agent-practice-sprawl/rules/</code>, and the opted-in <code>Stop</code> hook gate.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>LLM-assisted: optional plugin skills</h3>
+            <ul>
+              <li><strong>Planning and interpretation:</strong> The <code>agent-practice-sprawl</code> skill instructs agents to read <code>agent-practice-sprawl.toml</code> before editing, draft plan <code>## Complexity budget</code> and <code>## Library search</code> sections, and act on findings by refactoring rather than editing limits.</li>
+              <li><strong>Design alternatives:</strong> The <code>clean-room</code> and <code>performance-budgets</code> skills guide agents when a library license prevents copying code or when choosing a measurable performance budget.</li>
+              <li><strong>No bypass authority:</strong> Skills help an agent prepare evidence and ask the human owner or delegated overseer; no skill can weaken a limit, forge a digest, or bypass a deterministic gate.</li>
+            </ul>
+          </div>
+        </div>
         <h2>How it works</h2>
         <ol>
-        <li>After installing the checker, enter your Git project and initialize its measurements. Review <code>agent-practice-sprawl.toml</code> and the measured values in .agent-practice-sprawl/baseline.json. Commit both when they describe the starting point you want.
+        <li>After installing the checker, enter your Git project and initialize its measurements. Review <code>agent-practice-sprawl.toml</code>, write each module’s one-sentence <code>owns</code> charter, and inspect <code>.agent-practice-sprawl/baseline.json</code>. Commit both when they describe your starting point.
 <pre><code>agent-practice-sprawl init
 git add agent-practice-sprawl.toml .agent-practice-sprawl
 git commit -m "Record starting module budgets"</code></pre></li>
-        <li>Make an ordinary code change, then run the check without updating the baseline. Here is an example finding for a new function with 16 independent paths through the code.
+        <li>Make an ordinary code change, then run the check without updating the baseline. Here is an example finding for a new function with 16 independent paths through the code:
 <pre><code>agent-practice-sprawl check --no-update
 # FAIL functions src/app/core.py::grade: cyclomatic 16 (baseline none, limit 15)</code></pre></li>
-        <li>Open the named function and decide whether to simplify it. By default the checker reports findings in observe mode and exits successfully. In enforce mode a FAIL exits 1. Run the check again after your edit to confirm the result.</li>
+        <li>Simplify the function first, then rerun <code>check --no-update</code>, or run <code>update</code> after an improvement to tighten the baseline. If the team agrees one non-hard-limit finding should stay temporarily, record it with a 5+ word reason and an ISO expiry date (default 90 days): <code>agent-practice-sprawl accept functions 'src/app/core.py::grade' --reason 'Grade bands follow the published table' --expires 2027-03-11</code>. Switch <code>mode = "enforce"</code> once the baseline is clean.</li>
         </ol>
         <h2>Try it</h2>
         <pre><code>agent-practice-sprawl measure --help
 agent-practice-sprawl check --no-update</code></pre>
-        <h2>Install Sprawl</h2>
-        <p>
-          <code>--host none</code> installs the CLI only.
-          <code>--cli-only</code> is an older alias for that mode.
-          <code>--host auto</code> also registers the agent hosts found on PATH.
-        </p>
+        <h2>Install Sprawl with the unified four-host installer</h2>
+        <p><code>./install.sh</code> installs the <code>agent-practice-sprawl</code> CLI via <code>uv</code> and stages a content-hashed plugin copy under <code>~/.local/share/agent-practices/agent-practice-sprawl/current</code>, keeping the previous build so live agent sessions do not break. It registers up to four agent hosts: <strong>Claude Code</strong> (<code>claude</code>), <strong>Codex</strong> (<code>codex</code>, plus <code>agent-ops trust-codex-hooks</code> when available), <strong>Grok</strong> (<code>grok</code>, plus <code>~/.grok/hooks/agent-practice-sprawl-gate.json</code>), and <strong>Antigravity</strong> (<code>agy</code>). Prerequisites are Git, <code>uv</code> with Python 3.13+, Node.js 24 LTS with npm, plus Bash, <code>jq</code>, and <code>python3</code> on <code>PATH</code> for hooks.</p>
+        <ul>
+          <li><code>--host auto</code> (default): installs the CLI, stages the plugin, registers every supported host found on <code>PATH</code>, and skips missing ones.</li>
+          <li><code>--host all</code> or <code>--host claude,codex</code>: requires all four hosts or the listed subset on <code>PATH</code> before changing anything.</li>
+          <li><code>--host none</code> (aliases <code>--cli-only</code>, <code>--no-register</code>): installs the CLI and stages the plugin without registering any host.</li>
+          <li><code>--dry-run</code>, <code>--skip-cli</code>, and <code>--uninstall</code>: preview planned commands without changing the machine, refresh only plugin/host registrations, or cleanly remove registrations and CLI.</li>
+        </ul>
         <pre><code>git clone https://github.com/ntwest/agent-practice-sprawl.git
 cd agent-practice-sprawl
-./install.sh --host none
+sh ./install.sh --host auto --dry-run
+sh ./install.sh --host auto
 agent-practice-sprawl --help</code></pre>
         <h2>Project inputs</h2>
-        <p>The project config names modules, their paths, budgets and permitted imports. The committed baseline records existing measurements. The checker compares later changes with those values.</p>
+        <p><code>agent-practice-sprawl.toml</code> declares <code>[growth]</code> settings, <code>[guardrails]</code> caps, <code>[hard_limits]</code> ceilings, <code>[[module]]</code> charters and budgets, and dated <code>[[exception]]</code> entries. <code>.agent-practice-sprawl/baseline.json</code> holds the ratcheted measurements, and <code>.agent-practice-sprawl/rules/</code> holds generated native boundary configs. Commit all three; hand edits to config or baseline surface as <code>config-change</code> warnings until committed.</p>
         <h2>Apply it to a repository</h2>
-        <p>Install Git, uv and Node.js 24 with npm. Initialize from the project root and review its limits with the people who own the code. For a local end-of-session check, enable the <code>Stop</code> hook using .claude/agent-practice-sprawl-gate.local in that checkout. Personal multi-project settings live under ~/.config/agent-practice-sprawl/portfolio.toml by default.</p>
+        <p>Initialize from the project root, or pass <code>--paths 'plugins/x/**'</code> for part of a monorepo, and review limits with the people who own the code. Add a <code>just agent-practice-sprawl</code> recipe so humans, agents, and CI run the same command. For a local end-of-session check, opt in with an untracked <code>.claude/agent-practice-sprawl-gate.local</code> file listed in <code>.git/info/exclude</code>; the hook refuses to run if tracked. Personal multi-project settings live under <code>~/.config/agent-practice-sprawl/portfolio.toml</code> by default.</p>
         <h2>Standalone and with Ops</h2>
-        <p>Run the checker in a shell or CI. Ops is an optional program that assigns work and supervises agents. It can use the module names as worker write scopes. Garden, its reporting command, reads available check results into a digest so leads can see regressions across projects.</p>
+        <p>Run the checker completely standalone in any shell or CI pipeline. <a href="ops.html">Ops</a> is optional: when present, it reuses Sprawl’s module names as non-overlapping worker write scopes, supplies scoped <code>AGENT_PRACTICE_SPRAWL_APPROVAL_CONTEXT</code> grants for delegated overseer decisions, and folds Sprawl findings into Garden digests across repositories.</p>
         <h2>What ships</h2>
         <p>During setup, init prints an optional Git pre-commit hook that calls the project check before committing. The <code>PreToolUse</code> hook protects generated rule files before a host edits them. The <code>Stop</code> hook checks for regressions when the session finishes. Install the CLI alone for shell use or register the plugin for host hooks and skills.</p>
         <h3>Skills you can ask your agent to use</h3>

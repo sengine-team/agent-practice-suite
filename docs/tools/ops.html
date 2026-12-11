@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,163 +29,194 @@
       <article>
         <p class="eyebrow">Operations and knowledge</p>
         <h1>Ops</h1>
-        <p class="intro">Run a bounded plan and collect progress.</p>
+        <p class="intro">You want an agent to work on an approved change for an hour. How will it know which files it owns, when to stop, or where to leave a failed check? Ops records the plan, starts eligible workers, tracks their checks and keeps questions and results after a session closes.</p>
         <h2>How it works</h2>
-        <p>
-          Ops reads a Markdown plan with a Units section. A run tracks
-          deadlines, worker limits and progress. The route session handles
-          questions while workers complete units. Use status to see progress and
-          drain to wind down.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Pass your plan with --plan. Put owner policies in
-          agent-ops/config.toml under your XDG config directory. Herdr provides
-          worker sessions. Named module units also need the Sprawl CLI and a
-          project module map.
-        </p>
-        <p>
-          The XDG config directory is <code>$XDG_CONFIG_HOME</code> when set. It
-          defaults to <code>~/.config</code>.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            In a project set up for Ops, prepare a reviewed plan at
-            <code>docs/plans/run.md</code> with a <code>## Units</code> section.
-            When ready to launch its workers, start a one-hour run and inspect
-            its status.
-          </p>
-          <pre><code>agent-ops start 1h "work the backlog" --plan docs/plans/run.md --tick
-agent-ops status</code></pre>
-        </aside>
+        <ol>
+        <li>In a target Git checkout with a passing <code>just check</code> recipe, save this example as <code>docs/plans/run.md</code>. A unit is one piece of work with a scope and an executable check. In a repository without a module map, unassigned covers the checkout. The skeleton is the first unit that can run end to end.
+<pre><code>## Units
+| id | title | modules | depends_on | skeleton | check |
+| --- | --- | --- | --- | --- | --- |
+| retry | Document how to retry an import | unassigned | - | yes | `just check` |</code></pre></li>
+        <li>Review the plan and authorize the run. Herdr is the terminal workspace manager that opens a separate agent session for each worker. From an agent session in the checkout, start the run. The first scheduling pass reads the table, binds the calling session to handle questions and starts eligible work within the worker limit.
+<pre><code>agent-ops start 1h "Document import retry" --plan docs/plans/run.md --tick
+agent-ops status
+# Example excerpt before the worker claims its unit:
+# Units:
+#   retry          todo     Document how to retry an import (skeleton)</code></pre></li>
+        <li>A worker claims retry, edits in an isolated checkout, commits, and runs the unit’s approved check through <code>agent-ops units done retry</code>. A later scheduling pass integrates completed work. If a check fails, inspect the worker’s output and the unit state before retrying. To stop early, use drain with the run ID shown by status.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>agent-ops list
+agent-ops events</code></pre>
+        <p>Status shows the run ID, remaining time and unit progress. For example, retry can move from todo to claimed to done. Under <code>~/.local/state/agent-ops/</code> by default, runs/&lt;id&gt;/run.json holds the run and events.jsonl records events such as declare and pause.</p>
         <h2>Install Ops</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Run these commands in a separate checkout, then open your project in a new agent session.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-ops.git
 cd agent-practice-ops
 host=codex  # Choose claude, codex, grok, or agy.
 ./install.sh &quot;$host&quot;
 agent-ops --help</code></pre>
+        <h2>Project inputs</h2>
+        <p>Use a reviewed Markdown plan, a Git checkout and a command the worker can run to prove completion. For named module scopes, install Sprawl, a checker that measures source modules and records which paths belong to each one. Use a module name from the project’s <code>agent-practice-sprawl.toml</code>.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Name the objective, deadline, repository and executable acceptance
-          check in a reviewed plan. Give independent units separate write scopes
-          and declare shared dependencies. Inspect status and the unit evidence
-          before accepting the integrated change.
-        </p>
+        <p>Run the installer above for your agent host and open a fresh session in the target checkout. Put optional owner settings in agent-ops/config.toml under <code>XDG_CONFIG_HOME</code>, normally <code>~/.config</code>. Configure divisions there when you want leads to supervise related repositories.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Read local run records with the Ops CLI. Herdr hosts standing leads,
-          interactive dispatch, rotation and worker wakes.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Keep reviewed plans in the project. XDG agent-ops/config.toml holds
-          division membership, role permissions, tier targets and pause rules.
-          Runtime events, prompts, handoffs and briefs live under the agent-ops
-          state directory.
-        </p>
+        <p>For one project, the CLI can declare a run and read its files directly. For ongoing supervision, a standing desk is a named role with a continuing assignment, such as the lead for a group of repositories. The person or agent occupying the desk can change. The assignment and its written orders survive.</p>
+        <p>Divisions form an arbitrary parent-child tree. Set parent in a division’s config to name its parent division. One branch can own repositories directly. Another can have children and grandchildren before a worker ever starts. For example, books can own a catalog repo and supervise editions, which in turn supervises proofs. A sibling such as tools can own one repo and have no children. Run <code>agent-ops divisions</code> to see the configured tree. Run <code>agent-ops oversee books</code> to open or focus the books lead’s desk.</p>
+        <p>A durable inbox stores orders for a desk on disk while its session is busy or closed. In a configured books division, send and read an order with the commands below. On the receiving desk, substitute the returned ID for ID below. Acknowledging means the desk has seen the order. Completing means it has done the work.</p>
+        <pre><code>agent-ops handoff add books "Check retry" "Verify the documented retry command" --inbox
+agent-ops handoff list --division books --inbox
+agent-ops handoff ack ID
+# Verify the documented retry command before closing the order.
+agent-ops handoff done ID</code></pre>
+        <p>Garden is the Ops command that reads run events, division briefs and available project checks and writes a digest for the leads. A brief is a saved result, blocker or decision request. Run <code>agent-ops garden --since 24h</code> to produce <code>garden/latest.md</code> and reports under garden/divisions/ in the state directory. Read the digest to find which repo needs attention.</p>
         <h2>What ships</h2>
-        <p>
-          All four hosts register SessionStart, PreToolUse, PostToolUse and
-          Stop. Claude, Codex and Grok also register UserPromptSubmit. Claude
-          adds PostToolUseFailure, Grok adds SubagentStart and Antigravity adds
-          PreInvocation. Ops exposes a CLI. Herdr supplies sessions and optional
-          systemd user services schedule ticks.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>agent-ops</code></li>
-          <li><code>declare-run</code></li>
-          <li><code>garden-guardrails</code></li>
-          <li><code>maintain-verification-skill</code></li>
-          <li><code>orchestrate-run</code></li>
-          <li><code>oversee</code></li>
-          <li><code>prune-agent-prose</code></li>
-          <li><code>start-project-run</code></li>
-          <li><code>triage-alerts</code></li>
-        </ul>
-        <h2>Run and supervision commands</h2>
-        <p>
-          Run these commands after <code>agent-ops</code>. Use
-          <code>release</code> to give up a unit claim. Use
-          <code>dispatch --mode release</code> to start a release worker with
-          explicit grants.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">CLI commands</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Open and follow a run</th>
-              <td>
-                <code>start</code>, <code>status</code>, <code>resume</code>,
-                <code>end</code>, <code>list</code>, <code>events</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Plan and complete units</th>
-              <td>
-                <code>units init</code>, <code>units check</code>,
-                <code>units restore</code>, <code>units done</code>,
-                <code>units block</code>, <code>units unblock</code>,
-                <code>consult record</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Schedule, claim and integrate</th>
-              <td>
-                <code>tick</code>, <code>tick-schedule</code>,
-                <code>tick-dispatches</code>, <code>mode</code>,
-                <code>claim</code>, <code>release</code>, <code>need</code>,
-                <code>spawn</code>, <code>integrate</code>,
-                <code>reconcile-landing</code>, <code>drain</code>,
-                <code>integrator reset</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Operate standing desks</th>
-              <td>
-                <code>oversee</code>, <code>dispatch</code>,
-                <code>layout</code>, <code>divisions</code>, <code>clean</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Route work and record results</th>
-              <td>
-                <code>handoff add</code>, <code>handoff migrate-oversee</code>,
-                <code>handoff list</code>, <code>handoff ack</code>,
-                <code>handoff done</code>, <code>handoff deliver</code>,
-                <code>brief add</code>, <code>brief list</code>,
-                <code>brief resolve</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Route a decision</th>
-              <td>
-                <code>decisions tick</code>, <code>decisions list</code>,
-                <code>decisions scan</code>, <code>decisions next</code>,
-                <code>decisions verify</code>, <code>decisions qualify</code>,
-                <code>decisions local</code>, <code>decisions answer</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Review runs and host hooks</th>
-              <td>
-                <code>garden</code>, <code>trust-codex-hooks</code>,
-                <code>codex-hook-incidents</code>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
+        <p>A hook is a small program the agent host calls at an event. <code>SessionStart</code> binds the session to its work. <code>PreToolUse</code> checks a requested action against run limits and write scope. <code>PostToolUse</code> records the result. <code>Stop</code> checks whether the session can finish. Claude, Codex and Grok also receive owner input through <code>UserPromptSubmit</code>. Claude reports failed calls through <code>PostToolUseFailure</code>. Grok links new child sessions through <code>SubagentStart</code>. Antigravity supplies <code>PreInvocation</code> before the agent acts. Optional user systemd timers schedule dispatch passes and the morning digest.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>agent-ops</code></dt>
+        <dd>Read a run’s status and events to explain a pause or stop.</dd>
+        <dt><code>declare-run</code></dt>
+        <dd>Record the objective, time limit and constraints for unattended work.</dd>
+        <dt><code>garden-guardrails</code></dt>
+        <dd>Examine recurring failures in run reports and turn them into targeted checks.</dd>
+        <dt><code>maintain-verification-skill</code></dt>
+        <dd>Keep a repository’s instructions for proving its behavior current.</dd>
+        <dt><code>orchestrate-run</code></dt>
+        <dd>Split an approved plan into units, start workers and combine checked results.</dd>
+        </dl>
+        <h4>Operate standing desks</h4>
+        <dl>
+        <dt><code>oversee</code></dt>
+        <dd>Operate the continuing lead session and route incoming work.</dd>
+        <dt><code>prune-agent-prose</code></dt>
+        <dd>Check agent instruction files for duplicated or unnecessary directives.</dd>
+        <dt><code>start-project-run</code></dt>
+        <dd>Set up a bounded run in the intended project with an executable check.</dd>
+        <dt><code>triage-alerts</code></dt>
+        <dd>Trace alerts to their owning projects and gather the evidence a lead needs.</dd>
+        </dl>
+        <h3>Command reference</h3>
+        <p>Run each command after <code>agent-ops</code>. Append <code>--help</code> for its arguments.</p>
+        <dl>
+        <dt><code>start</code></dt>
+        <dd>Declare a run with an objective and deadline.</dd>
+        <dt><code>status</code></dt>
+        <dd>Show progress, remaining time and blockers for a run.</dd>
+        <dt><code>resume</code></dt>
+        <dd>Resume a paused run or session.</dd>
+        <dt><code>end</code></dt>
+        <dd>Close a run.</dd>
+        <dt><code>list</code></dt>
+        <dd>List runs with the newest first.</dd>
+        <dt><code>events</code></dt>
+        <dd>Read the event log to reconstruct what happened.</dd>
+        </dl>
+        <h4>Plan and check a unit</h4>
+        <dl>
+        <dt><code>units init</code></dt>
+        <dd>Load a plan’s Units table into the run.</dd>
+        <dt><code>units check</code></dt>
+        <dd>Compare the current unit definitions with the approved copy.</dd>
+        <dt><code>units restore</code></dt>
+        <dd>Restore unit definitions from the approved plan.</dd>
+        <dt><code>units done</code></dt>
+        <dd>Run the acceptance command and mark the claimed unit complete when it passes.</dd>
+        <dt><code>units block</code></dt>
+        <dd>Record why a unit cannot proceed.</dd>
+        <dt><code>units unblock</code></dt>
+        <dd>Return an eligible blocked unit to the queue.</dd>
+        <dt><code>consult record</code></dt>
+        <dd>Save a specialist’s ruling for a unit.</dd>
+        </dl>
+        <h4>Schedule workers and combine their changes</h4>
+        <dl>
+        <dt><code>tick</code></dt>
+        <dd>Run one scheduling pass to start ready work and integrate completed units.</dd>
+        <dt><code>tick-schedule</code></dt>
+        <dd>Queue scheduling passes through the user’s systemd service manager.</dd>
+        <dt><code>tick-dispatches</code></dt>
+        <dd>Integrate completed build dispatches.</dd>
+        <dt><code>mode</code></dt>
+        <dd>Bind the current session to a role with defined permissions.</dd>
+        <dt><code>claim</code></dt>
+        <dd>Take responsibility for one unit.</dd>
+        <dt><code>release</code></dt>
+        <dd>Give up the current unit claim.</dd>
+        <dt><code>need</code></dt>
+        <dd>Record what the unit needs to move forward.</dd>
+        <dt><code>spawn</code></dt>
+        <dd>Open a worker session for a unit.</dd>
+        <dt><code>integrate</code></dt>
+        <dd>Merge completed units in dependency order and check the result.</dd>
+        <dt><code>reconcile-landing</code></dt>
+        <dd>Record work that already reached the target branch.</dd>
+        <dt><code>drain</code></dt>
+        <dd>Ask workers to commit work in progress and stop.</dd>
+        <dt><code>integrator reset</code></dt>
+        <dd>Reset the session responsible for combining unit changes.</dd>
+        <dt><code>oversee</code></dt>
+        <dd>Open or focus a standing lead session.</dd>
+        <dt><code>dispatch</code></dt>
+        <dd>Assign one scoped task to a worker. Release workers need explicit grants to tag or push.</dd>
+        <dt><code>layout</code></dt>
+        <dd>Arrange the terminal workspaces in their configured order.</dd>
+        <dt><code>divisions</code></dt>
+        <dd>Show the configured hierarchy, repositories and outstanding work.</dd>
+        <dt><code>clean</code></dt>
+        <dd>Clean up finished worker panes.</dd>
+        </dl>
+        <h4>Send orders and file results</h4>
+        <dl>
+        <dt><code>handoff add</code></dt>
+        <dd>Queue a written order for a division or desk.</dd>
+        <dt><code>handoff migrate-oversee</code></dt>
+        <dd>Move eligible pending orders into the continuing lead’s inbox during migration.</dd>
+        <dt><code>handoff list</code></dt>
+        <dd>Read queued orders and their state.</dd>
+        <dt><code>handoff ack</code></dt>
+        <dd>Record that the recipient received an inbox message.</dd>
+        <dt><code>handoff done</code></dt>
+        <dd>Mark the order completed.</dd>
+        <dt><code>handoff deliver</code></dt>
+        <dd>Deliver queued notices to their leads.</dd>
+        <dt><code>brief add</code></dt>
+        <dd>File a result, decision request or blocker with a division.</dd>
+        <dt><code>brief list</code></dt>
+        <dd>Read the division’s briefs.</dd>
+        <dt><code>brief resolve</code></dt>
+        <dd>Close a brief once its issue is settled.</dd>
+        </dl>
+        <h4>Route a decision</h4>
+        <dl>
+        <dt><code>decisions tick</code></dt>
+        <dd>Collect outstanding questions and route recorded answers.</dd>
+        <dt><code>decisions list</code></dt>
+        <dd>List decisions and their delivery records.</dd>
+        <dt><code>decisions scan</code></dt>
+        <dd>Find open decision briefs and terminal dialogs.</dd>
+        <dt><code>decisions next</code></dt>
+        <dd>Show the current question for the owner.</dd>
+        <dt><code>decisions verify</code></dt>
+        <dd>Check that the dialog or brief is still current.</dd>
+        <dt><code>decisions qualify</code></dt>
+        <dd>Record the verified basis for asking the owner.</dd>
+        <dt><code>decisions local</code></dt>
+        <dd>Record how a division settled a question itself.</dd>
+        <dt><code>decisions answer</code></dt>
+        <dd>Save the owner’s actual answer.</dd>
+        </dl>
+        <h4>Review runs and host hooks</h4>
+        <dl>
+        <dt><code>garden</code></dt>
+        <dd>Compile a digest of recent runs, open briefs and available checks.</dd>
+        <dt><code>trust-codex-hooks</code></dt>
+        <dd>Verify and trust eligible local plugin hooks for Codex.</dd>
+        <dt><code>codex-hook-incidents</code></dt>
+        <dd>Record or inspect failures reported by a running Codex hook.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-ops"

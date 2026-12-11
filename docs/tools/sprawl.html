@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,24 +29,21 @@
       <article>
         <p class="eyebrow">Checks and documentation</p>
         <h1>Sprawl</h1>
-        <p class="intro">Detect growth beyond agreed module boundaries.</p>
+        <p class="intro">A patch adds one more branch to a function that is already hard to follow. Sprawl compares the code with measurements your team committed and points to the specific function, module or import that changed.</p>
         <h2>How it works</h2>
-        <p>
-          The checker measures the code, compares it with a committed baseline
-          and reports regressions such as higher complexity or a disallowed
-          import. A finding identifies the module or function for review.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Run agent-practice-sprawl init in your repository. Set module budgets
-          and import rules in agent-practice-sprawl.toml and commit the
-          generated baseline. Ops can read the same module names for work
-          assignments.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <pre><code>agent-practice-sprawl check --no-update</code></pre>
-        </aside>
+        <ol>
+        <li>After installing the checker, enter your Git project and initialize its measurements. Review <code>agent-practice-sprawl.toml</code> and the measured values in .agent-practice-sprawl/baseline.json. Commit both when they describe the starting point you want.
+<pre><code>agent-practice-sprawl init
+git add agent-practice-sprawl.toml .agent-practice-sprawl
+git commit -m "Record starting module budgets"</code></pre></li>
+        <li>Make an ordinary code change, then run the check without updating the baseline. Here is an example finding for a new function with 16 independent paths through the code.
+<pre><code>agent-practice-sprawl check --no-update
+# FAIL functions src/app/core.py::grade: cyclomatic 16 (baseline none, limit 15)</code></pre></li>
+        <li>Open the named function and decide whether to simplify it. By default the checker reports findings in observe mode and exits successfully. In enforce mode a FAIL exits 1. Run the check again after your edit to confirm the result.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>agent-practice-sprawl measure --help
+agent-practice-sprawl check --no-update</code></pre>
         <h2>Install Sprawl</h2>
         <p>
           Use the CLI-only command below for a single repo. For host
@@ -56,92 +53,57 @@
 cd agent-practice-sprawl
 sh ./install.sh --cli-only
 agent-practice-sprawl --help</code></pre>
+        <h2>Project inputs</h2>
+        <p>The project config names modules, their paths, budgets and permitted imports. The committed baseline records existing measurements. The checker compares later changes with those values.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Run init at the project root. Review the measured modules, allowed
-          imports and budgets with the people who own them. Commit the config
-          and baseline, then run check --no-update on the next patch. Inspect
-          the named finding before accepting a regression.
-        </p>
+        <p>Install Git, uv and Node.js 24 with npm. Initialize from the project root and review its limits with the people who own the code. For a local end-of-session check, enable the <code>Stop</code> hook using .claude/agent-practice-sprawl-gate.local in that checkout. Personal multi-project settings live under ~/.config/agent-practice-sprawl/portfolio.toml by default.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Measure a project against a baseline. Named modules scope worker
-          assignments. Garden can report regressions.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Commit agent-practice-sprawl.toml and
-          .agent-practice-sprawl/baseline.json. Start in observe mode. Enable
-          the Stop hook for this checkout with an untracked
-          .claude/agent-practice-sprawl-gate.local. Store personal portfolio
-          settings in XDG agent-practice-sprawl/portfolio.toml.
-        </p>
+        <p>Run the checker in a shell or CI. Ops is an optional program that assigns work and supervises agents. It can use the module names as worker write scopes. Garden, its reporting command, reads available check results into a digest so leads can see regressions across projects.</p>
         <h2>What ships</h2>
-        <p>
-          PreToolUse protects generated rules and Stop checks regressions. The
-          CLI provides the checker without MCP. Ops can read module names and
-          supply a verified approval context for delegated exceptions.
-          doc-sprawl can call Docs.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>agent-practice-sprawl</code></li>
-          <li><code>clean-room</code></li>
-          <li><code>performance-budgets</code></li>
-        </ul>
-        <h2>Checker commands</h2>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">Commands and results</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Establish the baseline</th>
-              <td>
-                <code>init</code>, <code>measure</code>, <code>check</code>.
-                Inspect module sizes, duplication, dependency cycles, imports
-                and API changes.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Record a reviewed change</th>
-              <td>
-                <code>update</code>, <code>accept</code>,
-                <code>exceptions</code>. Tighten improved budgets, record an
-                accepted regression or propose a dated import exception.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Check a design</th>
-              <td>
-                <code>rules generate</code>, <code>plan-lint</code>,
-                <code>adr-lint</code>, <code>library-search</code>. Generate
-                native boundary rules from charters, check plans and decisions,
-                and look for existing libraries.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Inspect specialized evidence</th>
-              <td>
-                <code>perf</code>, <code>sh-scan</code>, <code>warm</code>.
-                Measure performance against explicit budgets, trace shell calls,
-                or cache parser grammars.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Review several projects or documents</th>
-              <td>
-                <code>portfolio</code>, <code>doc-sprawl</code>. Compare
-                projects for copies and reuse risks, or preview documentation
-                cleanup.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
+        <p>During setup, init prints an optional Git pre-commit hook that calls the project check before committing. The <code>PreToolUse</code> hook protects generated rule files before a host edits them. The <code>Stop</code> hook checks for regressions when the session finishes. Install the CLI alone for shell use or register the plugin for host hooks and skills.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>agent-practice-sprawl</code></dt>
+        <dd>Use the project’s budgets when planning and checking changes.</dd>
+        <dt><code>clean-room</code></dt>
+        <dd>Plan an independent implementation when a library’s license prevents copying its code.</dd>
+        <dt><code>performance-budgets</code></dt>
+        <dd>Choose a measurable limit and verify that a change stays within it.</dd>
+        </dl>
+        <h3>Command reference</h3>
+        <p>Run each command after <code>agent-practice-sprawl</code>. Append <code>--help</code> for its arguments.</p>
+        <dl>
+        <dt><code>init</code></dt>
+        <dd>Measure the starting state and write a project configuration and baseline.</dd>
+        <dt><code>measure</code></dt>
+        <dd>Print a measurement for inspection.</dd>
+        <dt><code>check</code></dt>
+        <dd>Compare current measurements with the baseline.</dd>
+        <dt><code>update</code></dt>
+        <dd>Tighten the baseline after improvements.</dd>
+        <dt><code>accept</code></dt>
+        <dd>Record one allowed regression with a reason.</dd>
+        <dt><code>exceptions</code></dt>
+        <dd>List or propose exceptions to import rules.</dd>
+        <dt><code>rules generate</code></dt>
+        <dd>Generate native boundary rules from module descriptions.</dd>
+        <dt><code>plan-lint</code></dt>
+        <dd>Check a plan against its expected budget.</dd>
+        <dt><code>adr-lint</code></dt>
+        <dd>Check the decision records under docs/adr.</dd>
+        <dt><code>library-search</code></dt>
+        <dd>Search package registries for an existing library before adding an implementation.</dd>
+        <dt><code>perf</code></dt>
+        <dd>Run the performance measurements configured for this project.</dd>
+        <dt><code>sh-scan</code></dt>
+        <dd>List shell scripts, functions, sourced files and calls.</dd>
+        <dt><code>warm</code></dt>
+        <dd>Download the parser grammars used for measurements.</dd>
+        <dt><code>portfolio</code></dt>
+        <dd>Scan multiple projects for duplication and reuse opportunities.</dd>
+        <dt><code>doc-sprawl</code></dt>
+        <dd>Inventory Markdown and preview possible documentation cleanup.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-sprawl"

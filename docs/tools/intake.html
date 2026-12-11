@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,27 +29,18 @@
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Intake</h1>
-        <p class="intro">Turn an observation into a testable request.</p>
+        <p class="intro">A user reports “restart loses my place.” You need to learn what should survive and record an example the user recognizes before someone implements the wrong recovery behavior.</p>
         <h2>How it works</h2>
-        <p>
-          Describe what happened and what you wanted. The interview skill
-          records examples, reads them back for correction and links each
-          proposed request to its source. The owner decides which requests to
-          accept.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Give the agent a target repository and its feature-request template.
-          Intake uses the bundled template when the project has none. The
-          run-intake-backlog skill can turn ready work into a plan for Ops.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Ask: “Collect requirements for resuming an interrupted import. Keep
-            the original observation and give me one example I can test.”
-          </p>
-        </aside>
+        <ol>
+        <li>Install the interview skill in your target project as shown below. Start the agent there and say “Collect requirements for resuming an import. Yesterday it restarted at row one after I had imported 40 rows.”</li>
+        <li>The agent saves the observation in a dated interview file and asks what should happen to the last partially written row. You answer “Keep only committed rows.” It reads back an example: “After 40 committed rows, reopen the app. Import continues at 41.”</li>
+        <li>The agent checks for duplicates and links the interview to a Proposed request. Review both records and correct any misunderstanding. Accepting a request and authorizing implementation are separate owner decisions.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>git ls-files docs/interviews/ docs/feature-requests/
+# Example paths in a project using the bundled request format:
+# docs/feature-requests/2026-12-11-resume-import.md
+# docs/interviews/2026-12-11-resume-import.md</code></pre>
         <h2>Install Intake</h2>
         <p>
           Choose the block for your host. Copy skills into a project skills
@@ -71,45 +62,23 @@ cp -R plugin/skills/. &quot;$HOME/.claude/skills/&quot;</code></pre>
         <pre><code>target=/absolute/path/to/your/project
 mkdir -p "$target/.agents/skills"
 cp -R plugin/skills/collect-requirements "$target/.agents/skills/"</code></pre>
+        <h2>Project inputs</h2>
+        <p>Supply your observation and the target repository. The skill prefers the project’s request template and can use its bundled template. A project-local interview stays in that project. Shared or unassigned work can be captured centrally.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Describe one observed failure. Read back an example with an initial
-          state, an action and an expected result. Correct it before promoting
-          the Proposed request. Groom dependencies separately so a worker can
-          see which item is ready.
-        </p>
-        <h2>Decide whether an item can be built</h2>
-        <p>
-          If the report says “restart loses my place,” ask whether the user
-          expects the last completed row or the last completed file to survive.
-          Save the answer beside the example. Keep a Proposed item open while
-          the owner decides. Read-only investigation can establish what the
-          current importer does without authorizing an implementation.
-        </p>
+        <p>Use the project-only copy command in the install section for collect-requirements. To use all three skills in that project, copy each skill directory into .agents/skills/. Start a new session there and give the agent one observation.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Interview and groom a backlog. run-intake-backlog needs Ops to execute
-          units and Herdr to launch workers.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Keep project interviews under docs/interviews/ and link proposed
-          requests in docs/feature-requests/ or the existing tracker. The skill
-          uses the project template or its bundled fallback. family-repos.txt
-          helps locate shared intake. There is no per-user Intake configuration.
-        </p>
+        <p>You can interview, correct the record and groom a backlog locally. Ops is an optional program that schedules and tracks approved work units. Herdr is the terminal workspace manager that opens agent sessions for those units. Executing a prepared backlog through run-intake-backlog uses both.</p>
         <h2>What ships</h2>
-        <p>
-          Three skills share the interview and work records. The plugin provides
-          no CLI, hooks or MCP server. Ops can execute an authorized plan with
-          Units and Run policy sections.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>collect-requirements</code></li>
-          <li><code>groom-backlog</code></li>
-          <li><code>run-intake-backlog</code></li>
-        </ul>
+        <p>The package provides three conversational skills. There is no separate executable, lifecycle hook or tool server to configure.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>collect-requirements</code></dt>
+        <dd>Interview the owner, save their original observation and propose a checkable request.</dd>
+        <dt><code>groom-backlog</code></dt>
+        <dd>Find duplicates, unresolved questions and dependencies so the owner can see which items are ready.</dd>
+        <dt><code>run-intake-backlog</code></dt>
+        <dd>Turn ready requests into a plan with work units and an execution policy, then launch when authorized.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-intake"

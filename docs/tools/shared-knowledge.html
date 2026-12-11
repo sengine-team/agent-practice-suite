@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,29 +29,20 @@
       <article>
         <p class="eyebrow">Operations and knowledge</p>
         <h1>Shared Knowledge</h1>
-        <p class="intro">Keep verified facts in a Git checkout.</p>
+        <p class="intro">Yesterday someone verified where a project keeps its guide. Today a fresh session has to find it again. Shared Knowledge lets you save that observation once as a dated Markdown fact, then search it from another checkout.</p>
         <h2>How it works</h2>
-        <p>
-          Agents write and search Markdown facts offline through the knowledge
-          commands. Optional sync shares the checkout. Search first, then record
-          a verified fact with its project and writer so another session can
-          find it.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Run agent-knowledge setup after installation. Use the versioned
-          agent-knowledge/config.json under your XDG config directory to select
-          the facts repository and sync mode. An explicit --config overrides
-          KNOWLEDGE_CONFIG.
-        </p>
-        <p>
-          The XDG config directory is <code>$XDG_CONFIG_HOME</code> when set. It
-          defaults to <code>~/.config</code>.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <pre><code>knowledge-remember search --project sample import</code></pre>
-        </aside>
+        <ol>
+        <li>After installing and running setup below, enter a project named sample that contains <code>docs/guide.md</code>. Search for an existing fact and check the guide yourself.
+<pre><code>knowledge-remember search --scope project:sample guide
+test -f docs/guide.md</code></pre></li>
+        <li>If the check passes and this fact is new, save it. Use the writer label for the agent doing the work. This Codex example commits knowledge/facts/guide-location.md in the separate facts repository.
+<pre><code>printf '%s\n' 'The sample guide is in docs/guide.md.' | knowledge-remember fact guide-location --writer agent:codex --scope project:sample</code></pre></li>
+        <li>List the exact scope and read the saved file. The index line shows the slug (its stable short name), project and first body line. The full record also identifies the machine where you checked it.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>knowledge-remember index --scope project:sample
+# guide-location [sample]: The sample guide is in docs/guide.md.
+knowledge-remember show guide-location</code></pre>
         <h2>Install Shared Knowledge</h2>
         <p>
           Select the version you intend to run, build its archive and unpack it
@@ -60,7 +51,7 @@
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-shared-knowledge.git
 cd agent-practice-shared-knowledge
-git switch --detach c16c1a0  # Revision covered by this guide.
+git switch --detach f83dc08  # Revision covered by this guide.
 just package
 version=$(cat VERSION)
 releases="${XDG_DATA_HOME:-$HOME/.local/share}/agent-knowledge/releases"
@@ -71,68 +62,23 @@ cd "$releases/agent-knowledge-$version"
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
 agent-knowledge setup
 agent-knowledge doctor</code></pre>
+        <h2>Project inputs</h2>
+        <p>Typed scopes shipped in <code>f83dc08</code>. Choose one selector for a fact, such as <code>host:laptop</code>, <code>division:books</code>, <code>team:platform</code>, <code>project:sample</code>, <code>domain:storage</code> or <code>topic:backups</code>. The scope describes what the fact concerns. The separate machine field says where it was checked.</p>
+        <p>A write with <code>--project sample</code> means <code>--scope project:sample</code>. On a fact write, <code>--project .</code> infers the checkout name. Old project tags remain readable. An update retains the scope unless you replace it with --scope or clear it with <code>--no-scope</code>. Search boosts matching scopes while retaining other relevant hits. Index filters to exact scope matches.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Run doctor to locate the facts checkout. Search before writing. Record
-          the observation, how you checked it and the acting writer. Retrieve it
-          from a fresh session by slug. Use a proposal for a change to a shared
-          rule.
-        </p>
-        <h2>Choose a local or shared store</h2>
-        <p>
-          Leave sync off for a single laptop. Manual sync exchanges commits when
-          you run knowledge-sync. On-write sync attempts delivery after each
-          write and retains a local commit for retry if delivery fails. A
-          managed Git server adds separate writer, approver and owner roles. An
-          ordinary hosted Git remote uses that host’s push permissions.
-        </p>
+        <p>On Linux, install Bash, Git, jq, flock, GNU command-line tools and just. Configure a working Git author and committer. Run setup once, then doctor to see the facts checkout and effective settings. The default config is ~/.config/agent-knowledge/config.json. An explicit --config overrides KNOWLEDGE_CONFIG. When upgrading a shared store, update clients and validators before writing typed scopes so older writers cannot discard them.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Write and search local facts. Leads and workers can consult the same
-          facts checkout.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Set --config FILE, KNOWLEDGE_CONFIG or XDG
-          agent-knowledge/config.json, in that order. The default store is under
-          XDG data at agent-knowledge/facts. Select another with --repo or
-          KNOWLEDGE_REPO. Keep credentials in your own credential store.
-        </p>
+        <p>A local Git store works offline. Manual sync exchanges commits when you invoke knowledge-sync. On-write sync attempts delivery after each write and retains the local commit if delivery fails. Ops is an optional program that assigns and tracks agent work. Its leads and workers can look up facts by division, project or topic in the same store.</p>
         <h2>What ships</h2>
-        <p>
-          agent-knowledge provides setup and doctor. knowledge-remember supports
-          fact, propose, search, index, show and project. knowledge-review list
-          and facts inspect records. Its approve and reject commands require
-          managed sync. knowledge-sync exchanges commits with a configured Git
-          remote. SessionStart lists project facts. The stdio MCP tools are
-          knowledge_search, knowledge_index, knowledge_show, knowledge_fact and
-          knowledge_propose. Optional knowledge-semantic supplies serve,
-          refresh, search and health.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>using-knowledge</code></li>
-        </ul>
-        <h2>Project tags and proposed typed scopes</h2>
-        <p>
-          In the inspected version (c16c1a0), use
-          <code>--project sample</code> to tag or retrieve project facts.
-          <code>--project .</code> infers the project on CLI fact writes. An
-          update can retain the tag or clear it with <code>--no-project</code>.
-        </p>
-        <pre><code>knowledge-remember index --project sample</code></pre>
-        <p>
-          The proposed interface accepts one typed selector, such as
-          <code>--scope host:laptop</code>, <code>--scope division:apps</code>,
-          <code>--scope team:platform</code>,
-          <code>--scope project:sample</code>,
-          <code>--scope domain:storage</code> or
-          <code>--scope topic:backups</code>. The proposal keeps
-          <code>--project sample</code> compatible with
-          <code>--scope project:sample</code> and keeps machine provenance
-          separate. The inspected CLI and MCP schemas support project tags only.
-          Check the installed help before using a typed selector.
-        </p>
+        <p>agent-knowledge setup creates or adopts the facts checkout. doctor reports where commands will read and write. knowledge-remember fact writes a checked observation, propose submits a rule change for review, search ranks matches, index lists facts, show opens one by slug and project prints the inferred project name.</p>
+        <p><code>knowledge-review list</code> shows proposals. <code>knowledge-review facts</code> lists fact records. In managed sync mode approve applies a proposal and reject records its rejection. knowledge-sync exchanges local and remote Git commits. Ordinary Git remotes use the host’s push permissions. An optional managed Git server checks pushes in a pre-receive hook and gives writers, approvers and owners separate roles. Its post-receive hook mirrors accepted updates when the operator configures a mirror remote.</p>
+        <p>Install the optional agent plugin to use its skill and hook. From the unpacked release, run <code>scripts/build-plugin</code>. For Claude Code, register the resulting marketplace and install the plugin as shown below. The launcher needs Python 3.13 or later. The <code>SessionStart</code> hook looks up project facts when an agent opens a session. The using-knowledge skill tells the agent when to look up and record facts. The optional <code>knowledge-semantic</code> service supports meaning-based lookup: serve starts it, refresh updates its index, search queries it and health reports its condition.</p>
+        <p>Run these commands in the unpacked release to connect Claude Code to the facts store.</p>
+        <pre><code>markets="$PWD/dist/$(cat VERSION)"
+claude plugin marketplace add "$markets/claude"
+claude plugin install agent-knowledge@agent-knowledge-local
+claude mcp list</code></pre>
+        <p>An agent can also use the Model Context Protocol (MCP) over standard input and output. knowledge_search finds matching facts, knowledge_index lists their summaries, knowledge_show retrieves one record, knowledge_fact saves a verified fact and knowledge_propose submits a rule change. For example, call <code>knowledge_index</code> with <code>{"scope":"team:platform"}</code> to list that team’s facts. The plugin accepts the legacy project argument too.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-shared-knowledge"

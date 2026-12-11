@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,95 +29,78 @@
       <article>
         <p class="eyebrow">Checks and documentation</p>
         <h1>Builds</h1>
-        <p class="intro">
-          Give contributors and CI the same verification commands.
-        </p>
+        <p class="intro">Your import test passes locally, but CI fails. Builds helps you find the precise command CI used and put it behind a short name that works in both places.</p>
         <h2>How it works</h2>
-        <p>
-          The skills inspect existing recipes and CI jobs, then wrap the real
-          commands in project recipes. A contributor can run a focused test
-          while CI uses the full check, including its setup and arguments.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Keep the commands in your justfile and the tool settings in their
-          native files. An annotated pytest recipe lets the optional reminder
-          hook suggest the project command. Include Docs or Sprawl checks when
-          the project uses them.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Ask: “Find the CI checks for this checkout and show the recipe that
-            runs just the import tests.”
-          </p>
-        </aside>
+        <ol>
+        <li>In the target checkout, ask “Use agent-practice-builds. Trace the Python test job back to its working directory, environment and arguments.” Suppose it runs uv run pytest from the root with the locked environment already installed.</li>
+        <li>Ask the agent to expose that command in the project’s <code>justfile</code>. Here is a recipe for a project that uses pytest. The comment tells the optional reminder hook that the recipe accepts pytest arguments.
+<pre><code>set positional-arguments
+
+# agent-practice-builds: pytest
+test *args:
+    uv run pytest "$@"</code></pre></li>
+        <li>From the root run the recipe against one existing test. For a project with the file and case below, sample output is “1 passed, 3 deselected”. Run the full CI recipe too. A filter can pass while another test fails.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>just --list
+just test tests/test_import.py -k resume</code></pre>
         <h2>Install Builds</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Run these commands in a separate checkout, then open your project in a new agent session.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-builds.git
 cd agent-practice-builds
 host=codex  # Choose claude, codex, grok, or agy.
 sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Project inputs</h2>
+        <p>The source of truth is the current CI job, native test configuration and repository instructions. Preserve setup, environment, argument boundaries and working directory when you wrap an existing command.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Take a failing command from CI. Wrap it with its original working
-          directory and arguments in the justfile. Run the focused case and the
-          full recipe from a clean checkout. Now a worker can reproduce the
-          failure from its name alone.
-        </p>
-        <h2>Check that the recipe preserves arguments</h2>
-        <p>
-          If the tests already use pytest, try a filter through the marked
-          recipe and compare the selected tests with the original command. A
-          reminder that redirects a filter to a different test runner can
-          silently test the wrong thing. The recipe annotation tells the hook
-          which project explicitly supports pytest arguments.
-        </p>
+        <p>Install just and the project’s existing test dependencies. Commit the reviewed <code>justfile</code>. If workers need separate build directories, put <code>BUILD_SCRATCH_ROOT</code> in an ignored <code>.env.just</code> and route supported outputs there.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Run project checks and reproduce bugs. Workers and integration can
-          call the same recipe.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Commit the justfile and native tool configs. For isolated outputs, set
-          BUILD_SCRATCH_ROOT in an ignored .env.just. Put the marker #
-          agent-practice-builds: pytest immediately above the chosen recipe to
-          enable reminders.
-        </p>
+        <p>Run the recipe yourself to reproduce CI. Ops is an optional scheduler that gives agents work and checks whether it finished. Use the same recipe as the worker’s acceptance command and run the full suite on the combined result.</p>
         <h2>What ships</h2>
-        <p>
-          A PreToolUse hook recognizes direct pytest commands. Checkout helpers
-          include with-build-scratch, clean-build-scratch,
-          copy-build-scratch-env and wait-for-cpu. The plugin exports skills and
-          a reminder hook. Writing Code discovers project recipes. The
-          unattended route in route-task hands work to Ops.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>agent-practice-builds</code></li>
-          <li><code>bug-fix</code></li>
-          <li><code>create-verification-skill</code></li>
-          <li><code>investigate</code></li>
-          <li><code>kill-comments</code></li>
-          <li><code>local-code-review</code></li>
-          <li><code>migrate-features</code></li>
-          <li><code>mutation-testing</code></li>
-          <li><code>perf-hillclimb</code></li>
-          <li><code>route-task</code></li>
-          <li><code>setup-strict-checks</code></li>
-          <li><code>strict-config-checks</code></li>
-          <li><code>strict-lua-checks</code></li>
-          <li><code>strict-python-checks</code></li>
-          <li><code>strict-qml-checks</code></li>
-          <li><code>strict-rust-checks</code></li>
-          <li><code>strict-shell-checks</code></li>
-          <li><code>strict-typescript-checks</code></li>
-          <li><code>upgrade-deps</code></li>
-        </ul>
+        <p>The <code>PreToolUse</code> hook checks a proposed shell command before it runs and suggests the marked project recipe when an agent calls pytest directly. The hook needs Python 3.10 or later. The checkout helper with-build-scratch redirects supported outputs, clean-build-scratch removes scratch outputs, copy-build-scratch-env carries settings into another checkout, and wait-for-cpu waits for capacity before a heavy check.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>agent-practice-builds</code></dt>
+        <dd>Find the project’s actual checks and make them repeatable for contributors.</dd>
+        <dt><code>bug-fix</code></dt>
+        <dd>Reproduce a reported failure and verify the fix against the original case.</dd>
+        <dt><code>create-verification-skill</code></dt>
+        <dd>Write project-specific instructions an agent can follow to prove the product works.</dd>
+        <dt><code>investigate</code></dt>
+        <dd>Answer a question by inspecting the repository without editing it.</dd>
+        <dt><code>kill-comments</code></dt>
+        <dd>Remove redundant comments while preserving explanations maintainers need.</dd>
+        <dt><code>local-code-review</code></dt>
+        <dd>Review a proposed change locally before opening it for others.</dd>
+        <dt><code>migrate-features</code></dt>
+        <dd>Document existing features and how to exercise them.</dd>
+        <dt><code>mutation-testing</code></dt>
+        <dd>Make a controlled change to behavior and see whether the test catches it.</dd>
+        <dt><code>perf-hillclimb</code></dt>
+        <dd>Measure a performance change against a repeatable baseline.</dd>
+        <dt><code>route-task</code></dt>
+        <dd>Choose a workflow that fits the requested investigation, fix or implementation.</dd>
+        <dt><code>setup-strict-checks</code></dt>
+        <dd>Add project-wide checks and connect them to CI.</dd>
+        <dt><code>strict-config-checks</code></dt>
+        <dd>Validate build recipes, workflows and configuration files.</dd>
+        <dt><code>strict-lua-checks</code></dt>
+        <dd>Set up lint and format checks for Lua.</dd>
+        <dt><code>strict-python-checks</code></dt>
+        <dd>Configure Python formatting, lint and type checking.</dd>
+        <dt><code>strict-qml-checks</code></dt>
+        <dd>Check QML interface files using the project’s Qt tooling.</dd>
+        <dt><code>strict-rust-checks</code></dt>
+        <dd>Configure Rust formatting, compiler and Clippy checks.</dd>
+        <dt><code>strict-shell-checks</code></dt>
+        <dd>Check shell syntax, formatting and portability for the project’s shell dialect.</dd>
+        <dt><code>strict-typescript-checks</code></dt>
+        <dd>Configure TypeScript type checking and lint for the package.</dd>
+        <dt><code>upgrade-deps</code></dt>
+        <dd>Add a repeatable dependency-update recipe with project checks.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-builds"

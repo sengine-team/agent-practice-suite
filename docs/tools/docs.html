@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,207 +29,253 @@
       <article>
         <p class="eyebrow">Checks and documentation</p>
         <h1>Docs</h1>
-        <p class="intro">Find project decisions and check their links.</p>
+        <p class="intro">Someone decided how retries should work months ago. You need the original decision and the documents that rely on it. Docs indexes the Markdown in a Git project so you can find both.</p>
         <h2>How it works</h2>
-        <p>
-          The CLI indexes repository Markdown for search from the shell or an
-          MCP client. A documentation check reports issues such as broken
-          references. This gives an implementer a way to find the request behind
-          a change.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Run context-init in your target Git repository to create starting
-          files. Set repository options in agent-practice-docs.toml. Run reindex
-          after editing documents, then use check to inspect their health.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <pre><code>agent-practice-docs reindex --repo .
-agent-practice-docs search import --repo . --limit 3</code></pre>
-        </aside>
+        <ol>
+        <li>After installation, enter the root of a Git repository. Initialize its documentation and inspect the changes. The initializer supplies <code>AGENTS.md</code>, a <code>CLAUDE.md</code> pointer and <code>AGENT-PRACTICE-DOCS.md</code> where needed.
+<pre><code>agent-practice-docs context-init --repo .
+git status --short</code></pre></li>
+        <li>Review and stage the authored files you want indexed. Build the local index and search for a term in the starter guide. The search results include <code>AGENT-PRACTICE-DOCS.md</code>. The generated index lives under <code>.agent-practice-docs/</code>.
+<pre><code>git add AGENTS.md CLAUDE.md AGENT-PRACTICE-DOCS.md agent-practice-docs.toml
+agent-practice-docs reindex --repo .
+agent-practice-docs search retrieval --repo . --limit 3
+# Example match: AGENT-PRACTICE-DOCS.md  (active)</code></pre></li>
+        <li>Check the documents. A broken local reference can identify a file to fix before someone follows the link. Edit the source Markdown, rebuild the index and rerun the check.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>agent-practice-docs check --strict --summary --repo .</code></pre>
+        <p>Exit 0 means the check found no unbaselined errors. Warnings can still appear. Exit 1 means at least one unbaselined error remains.</p>
         <h2>Install Docs</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Use Bash and uv for the CLI installer. The last command uses just to register the tool with your agent. Start a new session in your project afterwards.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-docs.git
 cd agent-practice-docs
 sh ./install.sh local --host none
 host=codex  # Choose claude, codex, grok, or agy.
 just install-agent-practice-docs &quot;$host&quot;</code></pre>
+        <h2>Project inputs</h2>
+        <p>Use repository Markdown and <code>agent-practice-docs.toml</code> for project settings. Commit authored documents and ignore <code>.agent-practice-docs/</code>. Machine settings come from AGENT_PRACTICE_DOCS_CONFIG or the user’s agent-practice-docs/config.toml under the XDG config directory, normally <code>~/.config</code>. Private memory profiles use memory.toml.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          In the target Git root, run agent-practice-docs context-init --repo .
-          and review the scaffold. Stage the authored files, reindex, then
-          search for a decision by its subject. Follow its incoming links before
-          editing the feature that depends on it.
-        </p>
+        <p>Run the initialization and indexing commands above in your project. Search for a real decision by subject, then use neighbors to see which records link to it before changing the behavior.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Index and search project decisions. Workers can retrieve the same
-          decision after a handoff.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Commit AGENTS.md, its CLAUDE.md link, AGENT-PRACTICE-DOCS.md,
-          agent-practice-docs.toml and authored docs. Ignore the generated
-          .agent-practice-docs/ index. Machine settings use
-          AGENT_PRACTICE_DOCS_CONFIG or the XDG agent-practice-docs/config.toml.
-          Memory profiles use memory.toml.
-        </p>
+        <p>You can run every documentation query in the shell. Ops is an optional program that assigns tasks and records results across sessions. Its workers can use the same repository index to find a decision or resume from a saved handoff.</p>
         <h2>What ships</h2>
-        <p>
-          SessionStart takes a snapshot and Stop runs the completion check. The
-          CLI serves stdio MCP with agent-practice-docs mcp. The separate
-          writing-docs package provides write-readably and edit-for-readability
-          without prompt hooks. Sprawl can request a cleanup preview.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>edit-for-readability</code></li>
-          <li><code>write-readably</code></li>
-          <li><code>context-curator</code></li>
-          <li><code>create-handoff</code></li>
-          <li><code>doc-cleanup</code></li>
-          <li><code>doc-migrator</code></li>
-          <li><code>doc-retirer</code></li>
-          <li><code>pickup-handoff</code></li>
-          <li><code>status-reconciler</code></li>
-          <li><code>superpowers-adapter</code></li>
-          <li><code>using-agent-practice-docs</code></li>
-        </ul>
-        <h2>Commands and MCP tools</h2>
-        <p>Run these commands after <code>agent-practice-docs</code>.</p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">CLI commands</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Find and inspect</th>
-              <td>
-                <code>search</code>, <code>neighbors</code>, <code>show</code>,
-                <code>graph</code>, <code>status</code>,
-                <code>index-health</code>, <code>doctor md</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Create and maintain</th>
-              <td>
-                <code>new</code>, <code>context-init</code>,
-                <code>reindex</code>, <code>check</code>, <code>cleanup</code>,
-                <code>config show</code>, <code>migrate-docs plan</code>,
-                <code>doc-retirer plan</code>, <code>doc-retirer apply</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Continue a session</th>
-              <td>
-                <code>handoff name</code>, <code>handoff active</code>,
-                <code>handoff list</code>, <code>handoff check-pointers</code>,
-                <code>handoff scan</code>, <code>handoff retire</code>,
-                <code>handoff prune</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Work with memory</th>
-              <td>
-                <code>memory status</code>, <code>memory reindex</code>,
-                <code>memory search</code>, <code>memory show</code>,
-                <code>memory wakeup</code>, <code>memory promote plan</code>,
-                <code>memory promote apply</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Manage embeddings</th>
-              <td>
-                <code>warm</code>, <code>embed-daemon status</code>,
-                <code>embed-daemon loader-status</code>,
-                <code>embed-daemon start</code>, <code>embed-daemon stop</code>,
-                <code>embed-daemon kill</code>, <code>embed-daemon up</code>,
-                <code>embed-daemon warm</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Check an edit</th>
-              <td>
-                <code>writing standard</code>, <code>writing check</code>,
-                <code>writing prepare</code>, <code>writing verify-edit</code>,
-                <code>writing link-commits</code>,
-                <code>writing frozen-regions</code>, <code>writing verify</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Serve tools to an agent</th>
-              <td><code>mcp</code></td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          The stdio server prefixes each tool name with
-          <code>agent_practice_docs_</code>. For example, a client searches with
-          <code>agent_practice_docs_search</code>.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">MCP tool suffixes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Documents</th>
-              <td>
-                <code>search</code>, <code>neighbors</code>, <code>show</code>,
-                <code>graph</code>, <code>status</code>, <code>doctor_md</code>,
-                <code>context_init</code>, <code>reindex</code>,
-                <code>check</code>, <code>index_health</code>,
-                <code>cleanup</code>, <code>migrate_plan</code>,
-                <code>doc_retirer_plan</code>, <code>doc_retirer_apply</code>,
-                <code>list_issues</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Handoffs</th>
-              <td>
-                <code>handoff_name</code>, <code>handoff_active</code>,
-                <code>handoff_list</code>, <code>handoff_check_pointers</code>,
-                <code>handoff_scan</code>, <code>handoff_retire</code>,
-                <code>handoff_prune</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Memory</th>
-              <td>
-                <code>memory_status</code>, <code>memory_reindex</code>,
-                <code>memory_search</code>, <code>memory_show</code>,
-                <code>memory_wakeup</code>, <code>memory_promote_plan</code>,
-                <code>memory_promote_apply</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Semantic service</th>
-              <td>
-                <code>semantic_daemon_status</code>,
-                <code>semantic_daemon_ensure</code>,
-                <code>semantic_daemon_stop</code>,
-                <code>semantic_daemon_kill</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Writing</th>
-              <td>
-                <code>writing_standard</code>,
-                <code>writing_frozen_regions</code>, <code>writing_check</code>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <p>The <code>SessionStart</code> hook takes a documentation snapshot when a host session opens. The <code>Stop</code> hook runs the completion check when it ends. For an agent client that uses the Model Context Protocol (MCP), agent-practice-docs mcp serves document operations over standard input and output. To add the two prose-editing skills, run <code>sh ./install.sh writing-docs --host codex</code> in the installer checkout, substituting your agent host for Codex.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>using-agent-practice-docs</code></dt>
+        <dd>Find the project’s relevant evidence and learn which documentation checks to run.</dd>
+        <dt><code>context-curator</code></dt>
+        <dd>Refresh authored project context so the next session starts from current information.</dd>
+        <dt><code>create-handoff</code></dt>
+        <dd>Save unfinished work, evidence and next actions before a session ends.</dd>
+        <dt><code>pickup-handoff</code></dt>
+        <dd>Find the current handoff and resume work from its recorded state.</dd>
+        <dt><code>doc-cleanup</code></dt>
+        <dd>Preview and apply mechanical repairs to documentation.</dd>
+        <dt><code>doc-migrator</code></dt>
+        <dd>Plan a migration to the project’s documentation conventions.</dd>
+        <dt><code>doc-retirer</code></dt>
+        <dd>Retire an obsolete document while dealing with references that point to it.</dd>
+        <dt><code>status-reconciler</code></dt>
+        <dd>Resolve conflicting status fields by tracing the supporting evidence.</dd>
+        <dt><code>superpowers-adapter</code></dt>
+        <dd>Connect the Superpowers planning workflow to the repository’s documentation rules.</dd>
+        <dt><code>write-readably</code></dt>
+        <dd>Draft new prose for its intended reader and review it.</dd>
+        <dt><code>edit-for-readability</code></dt>
+        <dd>Improve an existing draft while preserving its facts and protected sections.</dd>
+        </dl>
+        <h3>Command reference</h3>
+        <p>Run each command after <code>agent-practice-docs</code>. Append <code>--help</code> for its arguments.</p>
+        <dl>
+        <dt><code>search</code></dt>
+        <dd>Find matching documents by words or subject.</dd>
+        <dt><code>neighbors</code></dt>
+        <dd>List the records that link to a document or that it links to.</dd>
+        <dt><code>show</code></dt>
+        <dd>Read a record’s metadata and body.</dd>
+        <dt><code>graph</code></dt>
+        <dd>Export document relationships.</dd>
+        <dt><code>status</code></dt>
+        <dd>See the index state and active search backend.</dd>
+        <dt><code>index-health</code></dt>
+        <dd>Inspect the current index before rebuilding it.</dd>
+        <dt><code>doctor md</code></dt>
+        <dd>Diagnose the state of repository Markdown.</dd>
+        </dl>
+        <h4>Maintain the project documents</h4>
+        <dl>
+        <dt><code>new</code></dt>
+        <dd>Create a document from a project template.</dd>
+        <dt><code>context-init</code></dt>
+        <dd>Write missing starter context files.</dd>
+        <dt><code>reindex</code></dt>
+        <dd>Rebuild the searchable document index.</dd>
+        <dt><code>check</code></dt>
+        <dd>Report broken references and other documentation problems.</dd>
+        <dt><code>cleanup</code></dt>
+        <dd>Preview mechanical repairs or apply the reviewed changes.</dd>
+        <dt><code>config show</code></dt>
+        <dd>Inspect effective semantic search settings.</dd>
+        <dt><code>migrate-docs plan</code></dt>
+        <dd>Preview the steps for migrating repository documentation.</dd>
+        <dt><code>doc-retirer plan</code></dt>
+        <dd>Preview what retiring a document would affect.</dd>
+        <dt><code>doc-retirer apply</code></dt>
+        <dd>Apply the reviewed retirement plan.</dd>
+        </dl>
+        <h4>Resume work across sessions</h4>
+        <dl>
+        <dt><code>handoff name</code></dt>
+        <dd>Choose a filename for a handoff.</dd>
+        <dt><code>handoff active</code></dt>
+        <dd>Find the handoff currently in use.</dd>
+        <dt><code>handoff list</code></dt>
+        <dd>List available handoff records.</dd>
+        <dt><code>handoff check-pointers</code></dt>
+        <dd>Find missing files in a handoff’s Pointers section.</dd>
+        <dt><code>handoff scan</code></dt>
+        <dd>Scan a handoff for text that looks like a secret.</dd>
+        <dt><code>handoff retire</code></dt>
+        <dd>Move the predecessor handoff into the archive.</dd>
+        <dt><code>handoff prune</code></dt>
+        <dd>Remove eligible retired handoffs under the command’s retention rules.</dd>
+        </dl>
+        <h4>Search and maintain private memory</h4>
+        <dl>
+        <dt><code>memory status</code></dt>
+        <dd>Inspect the configured private memory collections.</dd>
+        <dt><code>memory reindex</code></dt>
+        <dd>Rebuild the private memory index.</dd>
+        <dt><code>memory search</code></dt>
+        <dd>Search the allowed memory collections.</dd>
+        <dt><code>memory show</code></dt>
+        <dd>Read one memory result.</dd>
+        <dt><code>memory wakeup</code></dt>
+        <dd>Retrieve starting context for a new session.</dd>
+        <dt><code>memory promote plan</code></dt>
+        <dd>Preview how selected memory could become an authored record.</dd>
+        <dt><code>memory promote apply</code></dt>
+        <dd>Apply an approved promotion.</dd>
+        </dl>
+        <h4>Run the optional meaning-based search service</h4>
+        <dl>
+        <dt><code>warm</code></dt>
+        <dd>Download and load the model used to find similar text.</dd>
+        <dt><code>embed-daemon status</code></dt>
+        <dd>Check whether the background embedding service is running.</dd>
+        <dt><code>embed-daemon loader-status</code></dt>
+        <dd>Inspect progress loading the model.</dd>
+        <dt><code>embed-daemon start</code></dt>
+        <dd>Start the service.</dd>
+        <dt><code>embed-daemon stop</code></dt>
+        <dd>Ask it to shut down.</dd>
+        <dt><code>embed-daemon kill</code></dt>
+        <dd>Force the service to stop.</dd>
+        <dt><code>embed-daemon up</code></dt>
+        <dd>Bring the service up for use.</dd>
+        <dt><code>embed-daemon warm</code></dt>
+        <dd>Load the model into the service before a search.</dd>
+        </dl>
+        <h4>Check an edit</h4>
+        <dl>
+        <dt><code>writing standard</code></dt>
+        <dd>Read the applicable writing rules.</dd>
+        <dt><code>writing check</code></dt>
+        <dd>Scan a document for readability and reference issues.</dd>
+        <dt><code>writing prepare</code></dt>
+        <dd>Create a candidate copy for editing with protected sections identified.</dd>
+        <dt><code>writing verify-edit</code></dt>
+        <dd>Compare the candidate to its source and optionally apply a passing edit.</dd>
+        <dt><code>writing link-commits</code></dt>
+        <dd>Print text with verified Git commit links.</dd>
+        <dt><code>writing frozen-regions</code></dt>
+        <dd>Identify text an edit must preserve.</dd>
+        <dt><code>writing verify</code></dt>
+        <dd>Check changed documents for damage to protected sections.</dd>
+        </dl>
+        <h4>Connect an agent client</h4>
+        <dl>
+        <dt><code>mcp</code></dt>
+        <dd>Start the standard-input/output server used by agent clients.</dd>
+        </dl>
+        <h3>Tools an agent can call over MCP</h3>
+        <dl>
+        <dt><code>agent_practice_docs_check</code></dt>
+        <dd>Report broken references and other documentation problems.</dd>
+        <dt><code>agent_practice_docs_cleanup</code></dt>
+        <dd>Preview mechanical repairs or apply the reviewed changes.</dd>
+        <dt><code>agent_practice_docs_context_init</code></dt>
+        <dd>Preview missing starter context files, or create them with apply and confirm.</dd>
+        <dt><code>agent_practice_docs_doc_retirer_apply</code></dt>
+        <dd>Apply the reviewed retirement plan.</dd>
+        <dt><code>agent_practice_docs_doc_retirer_plan</code></dt>
+        <dd>Preview what retiring a document would affect.</dd>
+        <dt><code>agent_practice_docs_doctor_md</code></dt>
+        <dd>Diagnose the state of repository Markdown.</dd>
+        <dt><code>agent_practice_docs_graph</code></dt>
+        <dd>Export document relationships.</dd>
+        <dt><code>agent_practice_docs_handoff_active</code></dt>
+        <dd>Find the handoff currently in use.</dd>
+        <dt><code>agent_practice_docs_handoff_check_pointers</code></dt>
+        <dd>Find missing files in a handoff’s Pointers section.</dd>
+        <dt><code>agent_practice_docs_handoff_list</code></dt>
+        <dd>List available handoff records.</dd>
+        <dt><code>agent_practice_docs_handoff_name</code></dt>
+        <dd>Choose a filename for a handoff.</dd>
+        <dt><code>agent_practice_docs_handoff_prune</code></dt>
+        <dd>Remove eligible retired handoffs under the command’s retention rules.</dd>
+        <dt><code>agent_practice_docs_handoff_retire</code></dt>
+        <dd>Move the predecessor handoff into the archive.</dd>
+        <dt><code>agent_practice_docs_handoff_scan</code></dt>
+        <dd>Scan a handoff for text that looks like a secret.</dd>
+        <dt><code>agent_practice_docs_index_health</code></dt>
+        <dd>Inspect the current index before rebuilding it.</dd>
+        <dt><code>agent_practice_docs_list_issues</code></dt>
+        <dd>List documentation issues, optionally filtered by type.</dd>
+        <dt><code>agent_practice_docs_memory_promote_apply</code></dt>
+        <dd>Apply an approved promotion.</dd>
+        <dt><code>agent_practice_docs_memory_promote_plan</code></dt>
+        <dd>Preview how selected memory could become an authored record.</dd>
+        <dt><code>agent_practice_docs_memory_reindex</code></dt>
+        <dd>Rebuild the private memory index.</dd>
+        <dt><code>agent_practice_docs_memory_search</code></dt>
+        <dd>Search the allowed memory collections.</dd>
+        <dt><code>agent_practice_docs_memory_show</code></dt>
+        <dd>Read one memory result.</dd>
+        <dt><code>agent_practice_docs_memory_status</code></dt>
+        <dd>Inspect the configured private memory collections.</dd>
+        <dt><code>agent_practice_docs_memory_wakeup</code></dt>
+        <dd>Retrieve starting context for a new session.</dd>
+        <dt><code>agent_practice_docs_migrate_plan</code></dt>
+        <dd>Preview the steps for migrating repository documentation.</dd>
+        <dt><code>agent_practice_docs_neighbors</code></dt>
+        <dd>List the records that link to a document or that it links to.</dd>
+        <dt><code>agent_practice_docs_reindex</code></dt>
+        <dd>Rebuild the searchable document index.</dd>
+        <dt><code>agent_practice_docs_search</code></dt>
+        <dd>Find matching documents by words or subject.</dd>
+        <dt><code>agent_practice_docs_semantic_daemon_ensure</code></dt>
+        <dd>Bring the service up for use.</dd>
+        <dt><code>agent_practice_docs_semantic_daemon_kill</code></dt>
+        <dd>Force the service to stop.</dd>
+        <dt><code>agent_practice_docs_semantic_daemon_status</code></dt>
+        <dd>Check whether the background embedding service is running.</dd>
+        <dt><code>agent_practice_docs_semantic_daemon_stop</code></dt>
+        <dd>Ask it to shut down.</dd>
+        <dt><code>agent_practice_docs_show</code></dt>
+        <dd>Read a record’s metadata and body.</dd>
+        <dt><code>agent_practice_docs_status</code></dt>
+        <dd>See the index state and active search backend.</dd>
+        <dt><code>agent_practice_docs_writing_check</code></dt>
+        <dd>Scan a document for readability and reference issues.</dd>
+        <dt><code>agent_practice_docs_writing_frozen_regions</code></dt>
+        <dd>Identify text an edit must preserve.</dd>
+        <dt><code>agent_practice_docs_writing_standard</code></dt>
+        <dd>Read the applicable writing rules.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-docs"

@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Verify local browsing, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual.
+description: Verify local browsing, the five developer guides, all manual links, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual.
 ---
 
 # Verify the suite manual
@@ -51,7 +51,7 @@ For a feature-map change, stage the documents, then run `agent-practice-docs rei
 
 ## Evidence
 
-The browser prints Pass for each completed feature ID and names every practice it opens. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun.
+The browser prints Pass for each completed feature ID and names every practice it opens. It follows each local HTML link in Chromium, checks fragment targets and stylesheets, and compares each external source href with its canonical repository address. External availability requires network access and stays Unrun. Record Pass for `feat.validate-manual` when `just check` exits zero and lychee reports zero errors. Record Fail with the failed assertion or diagnostic. Record Unrun with the missing prerequisite for a check that could not start. Publishing has an external side effect and stays Unrun.
 
 ## Cleanup
 
@@ -74,4 +74,5 @@ printf '%s\n' "$evidence"
 | docs/features/offline-manual.md | docs/index.html, docs/style.css |
 | docs/features/practice-directory.md | docs/index.html, docs/tools/*.html |
 | docs/features/integration-walkthrough.md | docs/index.html, docs/tools/*.html |
+| docs/features/developer-guides.md | docs/index.html, docs/guides/*.html, docs/tools/*.html |
 | docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |

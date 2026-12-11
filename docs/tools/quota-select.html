@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -58,12 +63,61 @@
             (<code>fetchedAtMs</code>) and a <code>limits</code> array. Each
             weekly limit supplies its label, used fraction
             (<code>percent</code>) and ISO reset time (<code>resetsAt</code>).
-            Use <code>Weekly (7-day)</code>, <code>Weekly</code> or <code>Monthly allowance</code> as the label. Omit the title or set it to <code>Weekly</code>. The picker skips records older than 30 minutes.
+            Use <code>Weekly (7-day)</code>, <code>Weekly</code> or
+            <code>Monthly allowance</code> as the label. Omit the title or set
+            it to <code>Weekly</code>. The picker skips records older than 30
+            minutes.
           </p>
           <pre><code>agent-practice-quota-select pick --task build --cache usage --no-refresh</code></pre>
         </aside>
+        <h2>Install Quota Select</h2>
         <p>
-          Source checkout · <code>agent-practice-quota-select/README.md</code>
+          Run the installer from the practice checkout. Keep project work in
+          your target repository.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-quota-select.git
+cd agent-practice-quota-select
+uv tool install --editable .
+agent-practice-quota-select --help</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Choose the task profile and point the picker at fresh usage records.
+          Read status to see exclusions, then pick with the same profile and
+          cache. An empty choice is actionable evidence that the run needs a
+          fresh record or an eligible provider.
+        </p>
+        <h2>Interpret a pick before launching</h2>
+        <p>
+          For example, a provider with 40 percent remaining and a reset in four
+          hours scores 10. Another with 60 percent and twelve hours scores 5. If
+          both qualify and no override is active, the first wins. When the
+          command returns a null agent, inspect the skip reasons and timestamps
+          before retrying.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Rank providers using recorded quota. Ops can use the eligible provider
+          for dispatch or leader rotation.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Set --profiles FILE or use XDG
+          agent-practice-quota-select/profiles.toml. Bundled profiles provide
+          defaults. --cache DIR selects compatible inputs and --no-refresh
+          reuses them. The target repository needs no files.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          The CLI exposes pick and status. The Python API includes UsageDirs,
+          score_agent, choose, score_all and pick_agent. Invalid task/profile
+          exits 2 and no eligible provider exits 3. The package ships no host
+          skills, hooks or MCP server.
+        </p>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-quota-select"
+            >Source repository ↗</a
+          >
         </p>
       </article>
     </main>

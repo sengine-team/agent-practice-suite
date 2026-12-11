@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -46,8 +51,47 @@
             checking whether a change worked.
           </p>
         </aside>
+        <h2>Install Building</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-building"
+          Clone the collection and list the reports and references. Reading
+          needs only a checkout.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-building.git
+cd agent-practice-building
+git ls-files reports references</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Open reports/agent-verification-patterns.md. Pick a failure your tests
+          could miss. Compare the task, input and recorded result in
+          tests/skill-pilot.md before adopting its method. Put the check that
+          fits in your own verification plan.
+        </p>
+        <h2>Use a pilot to choose a check</h2>
+        <p>
+          In tests/skill-pilot.md, compare the original input, the guided plan
+          and the recorded score. Identify the action the pilot actually
+          exercised. If it only inspected a plan, the result can inform your
+          design review. A claim about restarting an application still needs a
+          runtime check against your own app.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Read worked verification studies. Consult the same evidence when
+          choosing a worker check.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          The checkout contains reports, references, research notes and archived
+          pilot inputs. A consuming repository needs no settings.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          Read the collection directly. The contributor recipe just diagrams
+          renders its figures. For maintained design skills, use Architecture.
+        </p>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-building"
             >Source repository ↗</a
           >
         </p>

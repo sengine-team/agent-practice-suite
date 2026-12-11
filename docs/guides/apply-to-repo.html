@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adopt the suite in a repository · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <h1>Adopt the suite in a repository</h1>
+        <p class="intro">
+          Start with the check a contributor already trusts. Add a practice when
+          it removes a repeated instruction or makes a failure easier to see.
+        </p>
+        <h2>1. Give the project one reproducible check</h2>
+        <p>
+          Open the current CI job and find the exact commands it runs, including
+          setup, working directory and arguments. Ask
+          <a href="../tools/builds.html">Builds</a> to wrap those commands in a
+          justfile. For example, a Python project whose suite already runs with
+          uv can begin with the recipe below. Run just check locally, then point
+          CI at the same recipe.
+        </p>
+        <pre><code>check:
+    uv run pytest</code></pre>
+        <h2>2. Record the current module boundaries</h2>
+        <p>
+          Run these commands in the target checkout. Review the measured
+          baseline and name the modules that own storage and UI. Commit the TOML
+          and baseline. On the next change, a new forbidden import or an
+          increase over budget can be traced to that patch.
+          <a href="../tools/sprawl.html">Sprawl</a>.
+        </p>
+        <pre><code>agent-practice-sprawl init
+agent-practice-sprawl check --no-update</code></pre>
+        <h2>3. Make decisions searchable from the shell and agent</h2>
+        <p>
+          Scaffold project context with <a href="../tools/docs.html">Docs</a>.
+          Review and stage the authored files so the index includes them. After
+          reindexing, search for a term from an actual decision. Ask the
+          registered MCP server the same question in a session opened at this
+          root. Expect the same document path.
+        </p>
+        <pre><code>agent-practice-docs context-init --repo .
+# Review and stage the authored project files.
+agent-practice-docs reindex --repo .
+agent-practice-docs check --strict --summary --repo .
+agent-practice-docs search import --repo . --limit 3</code></pre>
+        <h2>4. Have the language skill run the project gate</h2>
+        <p>
+          Install the
+          <a href="../tools/writing-code.html">Writing Code</a> plugin for the
+          changed language. Ask it to show the selected check before editing. If
+          it selects a workspace-wide command for one package, declare the
+          intended gate in the language conventions file. Verify the first patch
+          through that same entry point.
+        </p>
+        <h2>5. Record the user action that proves the feature</h2>
+        <p>
+          Use the Builds create-verification-skill skill to write
+          .agents/skills/verify-app/SKILL.md. Use migrate-features to document
+          existing behavior in docs/features/. For an importer, name the
+          starting file, how to interrupt it, how to reopen it and the number of
+          records expected afterward. Drive the normal entry point, keep the
+          observed result, and record anything you could not run.
+        </p>
+        <h2>6. Turn the next observation into an accepted change</h2>
+        <p>
+          Ask <a href="../tools/intake.html">Intake</a> to collect requirements.
+          Link the interview to the proposed request and its acceptance example.
+          Groom the backlog with the developer who owns the behavior. Once
+          accepted, a small item can go straight to a local coding session.
+        </p>
+        <h2>7. Add supervision when units can run independently</h2>
+        <p>
+          For a backlog with several ready items, give each unit an owner, a
+          named module and a command that demonstrates completion. Declare
+          dependencies for shared interfaces. Use
+          <a href="ops-and-garden.html">Ops and Garden</a> when the team wants
+          worktree dispatch, integration and a durable queue. A single laptop
+          project can stop after any preceding step.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

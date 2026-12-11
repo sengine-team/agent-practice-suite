@@ -1,6 +1,6 @@
 # Agent Practices Suite
 
-The [suite manual](docs/index.html) explains how twelve Agent Practices projects fit together. Choose a practice in the directory to find its purpose, project inputs and a first example. The [workflow guide](docs/index.html#workflow) follows an interrupted file import from request to verification.
+The [suite manual](docs/index.html) explains how twelve Agent Practices projects fit together. Start with [installation](docs/guides/install.html) or [adopting the suite in a repository](docs/guides/apply-to-repo.html). The [comparison](docs/guides/standalone-vs-ops.html) shows which practices work on a single laptop. For supervised work, read [Ops and Garden](docs/guides/ops-and-garden.html) and the [worked scenarios](docs/guides/workflows.html). The workflow on the home page follows an interrupted file import from request to verification.
 
 ## Read the manual locally
 

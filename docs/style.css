@@ -272,3 +272,30 @@ a:hover {
     gap: 2rem;
   }
 }
+
+header .bar,
+nav {
+  flex-wrap: wrap;
+}
+nav {
+  justify-content: flex-start;
+  gap: 0.45rem 1rem;
+  padding-block: 0.5rem;
+}
+.reader pre {
+  background: #ebefdf;
+  padding: 1rem;
+}
+.catalog {
+  columns: 2 15rem;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem;
+}

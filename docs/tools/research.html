@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -48,8 +53,48 @@
             README. Use its examples to prepare an Intake interview.
           </p>
         </aside>
+        <h2>Install Research</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-research"
+          Clone the collection to read it. The optional verification command
+          checks the source inventory.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-research.git
+cd agent-practice-research
+just verify</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Choose a topic in the README. Follow the chapter link and use
+          inventory.tsv to identify the archive member and digest. Run just
+          verify in the collection, then cite the specific source in the project
+          decision or Intake interview.
+        </p>
+        <h2>Keep a citation someone else can reproduce</h2>
+        <p>
+          Use the topic index to narrow the question, then use the chapter index
+          to locate the passage. Record the archive and member path with the
+          quotation. A colleague can use the inventory digest to verify the same
+          bytes before applying the recommendation to a different project.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Trace a source or quotation. A lead can cite the same source when
+          reviewing a proposed policy.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          The collection owns its archives and inventory. A consuming project
+          needs no config. Samples under sources/ belong to the documented
+          harness.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          just verify checks the 48 archived source files and README links. The
+          collection exports no skills, CLI, hooks or MCP server. Intake and Ops
+          readers can consult the evidence directly.
+        </p>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-research"
             >Source repository ↗</a
           >
         </p>

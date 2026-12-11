@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -49,8 +54,59 @@
             what the user sees after reopening the app.”
           </p>
         </aside>
+        <h2>Install Architecture</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-architecture"
+          Run the installer from the practice checkout. Keep project work in
+          your target repository.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-architecture.git
+cd agent-practice-architecture
+host=codex  # Choose claude, codex, grok, or agy.
+sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Ask the agent to trace a failed import from the button to storage.
+          Agree on who owns the checkpoint, then reopen the app and drive the
+          same flow. A later worker can use the agreed example as an acceptance
+          check.
+        </p>
+        <h2>What to hand to the implementer</h2>
+        <p>
+          For the import example, name the module that writes the checkpoint,
+          the interface the UI calls and the point at which a retry becomes
+          safe. Give the implementer the original failure and the expected
+          result after a restart. A reviewer can then test those decisions
+          without reconstructing the design conversation.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Design and verify a user flow. Give a worker the module contract and
+          the recovery example.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          The skills use existing design notes and decision records. They
+          require no user settings or target scaffold.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          Skills only. Diagramming can illustrate the chosen flow. Docs can
+          retrieve the decision and Sprawl can check its import boundary.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>decision-records</code></li>
+          <li><code>design-a-user-flow</code></li>
+          <li><code>design-module-boundaries</code></li>
+          <li><code>design-programmatic-interfaces</code></li>
+          <li><code>refactor-into-modules</code></li>
+          <li><code>scope-budget</code></li>
+          <li><code>verify-user-flow</code></li>
+          <li><code>work-within-a-module</code></li>
+        </ul>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-architecture"
             >Source repository ↗</a
           >
         </p>

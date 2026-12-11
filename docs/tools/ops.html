@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -54,8 +59,136 @@
           <pre><code>agent-ops start 1h "work the backlog" --plan docs/plans/run.md --tick
 agent-ops status</code></pre>
         </aside>
+        <h2>Install Ops</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-runs"
+          Run the installer from the practice checkout. Keep project work in
+          your target repository.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-ops.git
+cd agent-practice-ops
+host=codex  # Choose claude, codex, grok, or agy.
+./install.sh &quot;$host&quot;
+agent-ops --help</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Name the objective, deadline, repository and executable acceptance
+          check in a reviewed plan. Give independent units separate write scopes
+          and declare shared dependencies. Inspect status and the unit evidence
+          before accepting the integrated change.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Read local run records with the Ops CLI. Herdr hosts standing leads,
+          interactive dispatch, rotation and worker wakes.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Keep reviewed plans in the project. XDG agent-ops/config.toml holds
+          division membership, role permissions, tier targets and pause rules.
+          Runtime events, prompts, handoffs and briefs live under the agent-ops
+          state directory.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          All four hosts register SessionStart, PreToolUse, PostToolUse and
+          Stop. Claude, Codex and Grok also register UserPromptSubmit. Claude
+          adds PostToolUseFailure, Grok adds SubagentStart and Antigravity adds
+          PreInvocation. Ops exposes a CLI. Herdr supplies sessions and optional
+          systemd user services schedule ticks.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>agent-ops</code></li>
+          <li><code>declare-run</code></li>
+          <li><code>garden-guardrails</code></li>
+          <li><code>maintain-verification-skill</code></li>
+          <li><code>orchestrate-run</code></li>
+          <li><code>oversee</code></li>
+          <li><code>prune-agent-prose</code></li>
+          <li><code>start-project-run</code></li>
+          <li><code>triage-alerts</code></li>
+        </ul>
+        <h2>Run and supervision commands</h2>
+        <p>
+          Run these commands after <code>agent-ops</code>. Use
+          <code>release</code> to give up a unit claim. Use
+          <code>dispatch --mode release</code> to start a release worker with
+          explicit grants.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">CLI commands</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Open and follow a run</th>
+              <td>
+                <code>start</code>, <code>status</code>, <code>resume</code>,
+                <code>end</code>, <code>list</code>, <code>events</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Plan and complete units</th>
+              <td>
+                <code>units init</code>, <code>units check</code>,
+                <code>units restore</code>, <code>units done</code>,
+                <code>units block</code>, <code>units unblock</code>,
+                <code>consult record</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Schedule, claim and integrate</th>
+              <td>
+                <code>tick</code>, <code>tick-schedule</code>,
+                <code>tick-dispatches</code>, <code>mode</code>,
+                <code>claim</code>, <code>release</code>, <code>need</code>,
+                <code>spawn</code>, <code>integrate</code>,
+                <code>reconcile-landing</code>, <code>drain</code>,
+                <code>integrator reset</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Operate standing desks</th>
+              <td>
+                <code>oversee</code>, <code>dispatch</code>,
+                <code>layout</code>, <code>divisions</code>, <code>clean</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Route work and record results</th>
+              <td>
+                <code>handoff add</code>, <code>handoff migrate-oversee</code>,
+                <code>handoff list</code>, <code>handoff ack</code>,
+                <code>handoff done</code>, <code>handoff deliver</code>,
+                <code>brief add</code>, <code>brief list</code>,
+                <code>brief resolve</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Route a decision</th>
+              <td>
+                <code>decisions tick</code>, <code>decisions list</code>,
+                <code>decisions scan</code>, <code>decisions next</code>,
+                <code>decisions verify</code>, <code>decisions qualify</code>,
+                <code>decisions local</code>, <code>decisions answer</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Review runs and host hooks</th>
+              <td>
+                <code>garden</code>, <code>trust-codex-hooks</code>,
+                <code>codex-hook-incidents</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-ops"
             >Source repository ↗</a
           >
         </p>

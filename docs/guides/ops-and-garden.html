@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run Ops and Garden · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <h1>Run Ops and Garden</h1>
+        <p class="intro">
+          A developer approves the outcome and the scope. Leads route the work,
+          workers return executable evidence, and Garden shows which recurring
+          failures deserve a better check.
+        </p>
+        <h2>Route work through three levels</h2>
+        <p>
+          The standing oversee session receives the owner’s objective and routes
+          it to the lead responsible for the repository. The division lead keeps
+          its own desk in Herdr and assigns work. A build worker commits in an
+          isolated Git worktree. Investigation can read the selected checkout or
+          subdirectory in place. A timed run is one batch that a standing lead
+          can launch.
+        </p>
+        <p>
+          Define the division in
+          <code>${XDG_CONFIG_HOME:-$HOME/.config}/agent-ops/config.toml</code>.
+          For example, replace the checkout path below with your own absolute
+          path. Run <code>agent-ops divisions</code> to check the mapping before
+          starting the desk with <code>agent-ops oversee ui</code>.
+        </p>
+        <pre><code>[divisions.interface]
+short = "ui"
+description = "User interface and importer"
+cwd = "/work/importer"
+repos = ["/work/importer"]</code></pre>
+        <h2>Give the next session a durable instruction</h2>
+        <p>
+          For a configured division, queue the title and requested outcome.
+          Replace UI with its configured short name. The handoff is stored
+          outside the terminal. Use --inbox for out-of-band receipt. The
+          receiver reads the saved instruction even if its terminal is busy.
+          Acknowledgment records receipt. Complete the handoff when the
+          requested evidence exists.
+        </p>
+        <pre><code>agent-ops handoff add UI &quot;Importer recovery&quot; &quot;Plan the accepted recovery work and report its verification.&quot; --inbox
+agent-ops handoff deliver
+agent-ops handoff list --division UI --inbox</code></pre>
+        <p>
+          Save the ID printed by the add command. The receiver runs
+          <code>agent-ops handoff ack ID</code> to record receipt and
+          <code>agent-ops handoff done ID</code> after delivery of the result. A
+          repeated producer can pass the same <code>--receipt</code> value to
+          identify its retry.
+        </p>
+        <p>
+          Use an info brief for a result, a decision brief for an unresolved
+          choice and a blocker brief for work that cannot proceed. Include the
+          project, run, commit and check result. This lets the lead recover the
+          evidence without copying chat between terminals.
+        </p>
+        <h2>Turn the accepted backlog into executable units</h2>
+        <p>
+          Intake supplies the backlog, acceptance examples and dependencies. Put
+          a <code>## Units</code> table in the plan with each unit’s scope,
+          dependencies and executable check. A <code>## Run policy</code> can
+          name backlog paths, worker limits and hard stops. Use Sprawl module
+          names to bound writes. Route a shared interface change ahead of its
+          consumers. Quota Select can choose an eligible host and model from
+          fresh usage data.
+        </p>
+        <p>
+          For example, the following excerpt allows two writers. Replace the
+          example modules with names from the project’s Sprawl configuration and
+          supply recipes that exist in its justfile. If the reader guide depends
+          on the new storage contract, put <code>recovery</code> in its
+          <code>depends_on</code> column.
+        </p>
+        <pre><code>## Run policy
+- max_workers: 2
+
+## Units
+| id | title | modules | depends_on | skeleton | check |
+|----|-------|---------|------------|----------|-------|
+| recovery | Resume import | storage | - | no | `just test-restart` |
+| guide | Document existing controls | manual | - | no | `just check-docs` |</code></pre>
+        <h2>Launch and inspect the run</h2>
+        <p>
+          With a reviewed plan and authorization, run this from the target
+          checkout. A tick launches ready units within the cap, tracks claims,
+          checks collisions and integrates producers first. Workers run their
+          unit checks. Use the project’s Builds CI recipe on the integrated
+          change. A conflict, failed check or missing decision belongs in the
+          run record.
+        </p>
+        <pre><code>agent-ops start 1h &quot;Recover interrupted imports&quot; --plan docs/plans/run.md --tick
+agent-ops status
+agent-ops brief list</code></pre>
+        <h2>Route decisions and rotate the lead</h2>
+        <p>
+          Use agent-ops decisions scan to find outstanding questions. Verify
+          that the question is current and qualify it with evidence. Resolve a
+          delegated choice locally or route one open question to the owner.
+          Record the answer and its delivery. Other independent units can
+          continue. Before rotation, checkpoint the lead’s pending work. The
+          replacement reads the handoff and startup snapshot. From Herdr,
+          confirm the new lead is ready and can name the next outstanding item.
+          If its startup stops at hook review, inspect the blocker and recover
+          the checkpoint from the previous lead.
+        </p>
+        <pre><code>agent-ops decisions list
+agent-ops decisions next
+<span># After the checkpoint, substitute the existing leader pane ID.</span>
+agent-ops oversee UI --rotate --handoff-pane PANE</code></pre>
+        <h2>Separate integration from a release</h2>
+        <p>
+          A passing integration gives the owner a checked commit. Release mode
+          requires a separately approved repository, tag, commit and remote ref.
+          Its --allow-tag and --allow-push options bind the worker to those
+          grants. The ordinary agent-ops release command gives up a unit claim.
+          Use dispatch --mode release for an authorized release worker.
+        </p>
+        <h2>Use Garden to reduce next week’s supervision</h2>
+        <p>
+          Run the digest after a batch. Read garden/latest.md under the Ops
+          state directory and inspect the division report. Garden brings
+          together run traces, briefs, Sprawl findings, documentation and
+          nightly reviews. It reports observations. A subsequent change to the
+          project can turn one into a repeatable check.
+        </p>
+        <pre><code>agent-ops garden
+agent-ops brief list</code></pre>
+        <p>
+          For example, if two workers declare recovery complete after a unit
+          test but the app duplicates a row, use garden-guardrails to add a
+          restart check at the real entry point. Use prune-agent-prose to test
+          whether the old reminder still contributes after that check exists.
+          Use triage-alerts to identify the responsible repository for a failing
+          scheduled check and bring the owner the pending decision or repair. In
+          the next run, compare the new receipt with the original failure.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

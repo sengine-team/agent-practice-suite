@@ -16,8 +16,8 @@ Read how the practices work together on import recovery.
 
 ## How to get to it
 
-Choose Workflow from the navigation on any practice page.
-On the home page, Workflow jumps to the same guide at `#workflow`.
+Choose “Import example” from the navigation on any practice page.
+On the home page, “Import example” jumps to the same guide at `#workflow`.
 
 ## Driving it
 

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose standalone or Ops · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <h1>Choose standalone or Ops</h1>
+        <p class="intro">
+          Use standalone practices for one developer and one repository. Add Ops
+          for work that needs scheduling, handoffs or supervision across
+          sessions.
+        </p>
+        <h2>What a single project can use</h2>
+        <p>
+          Ten practices work independently of Ops. Intake also works locally for
+          interviews and grooming. The last row describes what Ops itself can do
+          before you connect Herdr.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Practice</th>
+              <th scope="col">Single project</th>
+              <th scope="col">With Ops</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a href="../tools/architecture.html">Architecture</a>
+              </th>
+              <td>Design and verify a user flow.</td>
+              <td>
+                Give a worker the module contract and the recovery example.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/building.html">Building</a></th>
+              <td>Read worked verification studies.</td>
+              <td>Consult the same evidence when choosing a worker check.</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/builds.html">Builds</a></th>
+              <td>Run project checks and reproduce bugs.</td>
+              <td>Workers and integration can call the same recipe.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="../tools/diagramming.html">Diagramming</a>
+              </th>
+              <td>Render a local diagram.</td>
+              <td>
+                Attach the same editable source and image to a worker handoff.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/docs.html">Docs</a></th>
+              <td>Index and search project decisions.</td>
+              <td>Workers can retrieve the same decision after a handoff.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="../tools/quota-select.html">Quota Select</a>
+              </th>
+              <td>Rank providers using recorded quota.</td>
+              <td>
+                Ops can use the eligible provider for dispatch or leader
+                rotation.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/research.html">Research</a></th>
+              <td>Trace a source or quotation.</td>
+              <td>
+                A lead can cite the same source when reviewing a proposed
+                policy.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="../tools/shared-knowledge.html">Shared Knowledge</a>
+              </th>
+              <td>Write and search local facts.</td>
+              <td>Leads and workers can consult the same facts checkout.</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/sprawl.html">Sprawl</a></th>
+              <td>Measure a project against a baseline.</td>
+              <td>
+                Named modules scope worker assignments. Garden can report
+                regressions.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="../tools/writing-code.html">Writing Code</a>
+              </th>
+              <td>Implement and check one language change.</td>
+              <td>A worker uses the same language tools and project checks.</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/intake.html">Intake</a></th>
+              <td>Interview and groom a backlog.</td>
+              <td>
+                run-intake-backlog needs Ops to execute units and Herdr to
+                launch workers.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="../tools/ops.html">Ops</a></th>
+              <td>Read local run records with the Ops CLI.</td>
+              <td>
+                Herdr hosts standing leads, interactive dispatch, rotation and
+                worker wakes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>Choose by the job in front of you</h2>
+        <p>
+          For one failing test, use Builds and the language plugin. For an
+          unclear requirement, use Intake and Architecture. For repeated
+          structural drift, commit a Sprawl baseline. Each produces something a
+          colleague can inspect in the project without a standing supervisor.
+        </p>
+        <h2>Where the dependency changes</h2>
+        <p>
+          The transition comes when someone must schedule, isolate and integrate
+          several assignments or route a decision while the developer is away.
+          Ops keeps that state. Herdr provides live sessions, worker launches,
+          pane observation and leader replacement. Local Ops records, status,
+          briefs and session hooks work without Herdr. Optional systemd timers
+          automate the tick and Garden schedule.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

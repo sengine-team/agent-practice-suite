@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -45,8 +50,69 @@
             the original observation and give me one example I can test.”
           </p>
         </aside>
+        <h2>Install Intake</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-intake"
+          Choose the block for your host. Copy skills into a project skills
+          directory for project-only use.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-intake.git
+cd agent-practice-intake
+# Grok
+grok plugin install ./plugin --trust
+# Antigravity
+agy plugin install ./plugin
+# Codex (user skills)
+mkdir -p &quot;$HOME/.agents/skills&quot;
+cp -R plugin/skills/. &quot;$HOME/.agents/skills/&quot;
+# Claude Code (user skills)
+mkdir -p &quot;$HOME/.claude/skills&quot;
+cp -R plugin/skills/. &quot;$HOME/.claude/skills/&quot;</code></pre>
+        <p>For a single Codex project, run the following from the Intake checkout. Set <code>target</code> to the existing project’s root. Copy just the interview skill if that is all the project uses.</p>
+        <pre><code>target=/absolute/path/to/your/project
+mkdir -p "$target/.agents/skills"
+cp -R plugin/skills/collect-requirements "$target/.agents/skills/"</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Describe one observed failure. Read back an example with an initial
+          state, an action and an expected result. Correct it before promoting
+          the Proposed request. Groom dependencies separately so a worker can
+          see which item is ready.
+        </p>
+        <h2>Decide whether an item can be built</h2>
+        <p>
+          If the report says “restart loses my place,” ask whether the user
+          expects the last completed row or the last completed file to survive.
+          Save the answer beside the example. Keep a Proposed item open while
+          the owner decides. Read-only investigation can establish what the
+          current importer does without authorizing an implementation.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Interview and groom a backlog. run-intake-backlog needs Ops to execute
+          units and Herdr to launch workers.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Keep project interviews under docs/interviews/ and link proposed
+          requests in docs/feature-requests/ or the existing tracker. The skill
+          uses the project template or its bundled fallback. family-repos.txt
+          helps locate shared intake. There is no per-user Intake configuration.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          Three skills share the interview and work records. The plugin provides
+          no CLI, hooks or MCP server. Ops can execute an authorized plan with
+          Units and Run policy sections.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>collect-requirements</code></li>
+          <li><code>groom-backlog</code></li>
+          <li><code>run-intake-backlog</code></li>
+        </ul>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-intake"
             >Source repository ↗</a
           >
         </p>

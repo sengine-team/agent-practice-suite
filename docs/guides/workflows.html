@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Follow three developer workflows · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <h1>Follow three developer workflows</h1>
+        <p class="intro">
+          Choose the scenario closest to your day. Each starts with a
+          developer’s request and ends with evidence another person can check.
+        </p>
+        <h2>Fix a bug in one session</h2>
+        <p>
+          An importer appends duplicate rows after restart. Give the agent a
+          fixture with three distinct rows. Interrupt after the first saved row,
+          reopen the app, and finish the import. Expect three rows, each present
+          once. Four rows show that the saved row was appended again. Use Builds
+          bug-fix to reproduce the duplicate through the normal entry point. Use
+          the language skill to repair checkpoint handling, then run the same
+          fixture, the focused project check and CI. Keep the before and after
+          counts with the patch. If the developer requests a new resume button,
+          capture its behavior with Intake and Architecture before changing the
+          UI.
+        </p>
+        <p>
+          The developer can review one command and its observed result. The next
+          contributor can rerun it from the repository. See
+          <a href="../tools/builds.html">Builds</a> ·
+          <a href="../tools/writing-code.html">Writing Code</a> ·
+          <a href="../tools/architecture.html">Architecture</a>.
+        </p>
+        <h2>Onboard a repository while shipping a change</h2>
+        <p>
+          Suppose a colleague knows the right test invocation but CI hides it in
+          a long job. Pair on the first just recipe and reproduce the CI result.
+          Baseline Sprawl before changing the importer. Index the decision about
+          restart behavior with Docs. Add the actual reopen-and-count flow to
+          verify-app and the feature map. Have a second session find the
+          decision and run the check using only the checkout.
+        </p>
+        <p>
+          Success means the second session can identify the owning module,
+          reproduce the gate and show the recovered count. Add interview records
+          for remaining ideas. Follow
+          <a href="apply-to-repo.html">the repository adoption guide</a> for the
+          commands.
+        </p>
+        <h2>Run independent work and close the Garden cycle</h2>
+        <p>
+          A division has accepted a storage fix and a separate documentation
+          change. The lead records each unit’s module and check, identifies any
+          shared dependency and sets a worker cap. Ops opens isolated worktrees.
+          The storage worker supplies a commit and the three-row restart
+          receipt. The documentation worker supplies a commit and the result of
+          its link check. A conflict returns to the lead. An unresolved product
+          choice travels through the decision queue while independent work
+          continues.
+        </p>
+        <p>
+          After integration, rerun the restart check on the combined tree.
+          Record the receipt and close the handoff. In Garden, trace a recurring
+          missing-fixture failure back to its command. Add a deterministic
+          fixture setup to the project recipe and exercise it from a clean
+          checkout. The next run can verify setup itself. See
+          <a href="ops-and-garden.html">the Ops and Garden guide</a>.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

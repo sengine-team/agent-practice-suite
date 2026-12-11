@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Install the practices · Agent Practices</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
+        >
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <h1>Install the practices</h1>
+        <p class="intro">
+          Install only the practices you plan to use. Most work in a single
+          checkout with your existing agent and project tools.
+        </p>
+        <h2>Choose a checkout and host</h2>
+        <p>
+          Start with the practice that will help on your next change. The
+          example installs Builds. Run it once from a directory where you keep
+          tools. Choose the CLI you already use: Claude Code
+          (<code>claude</code>), Codex (<code>codex</code>), Grok
+          (<code>grok</code>) or Antigravity (<code>agy</code>).
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-builds.git
+cd agent-practice-builds
+host=codex  # Choose claude, codex, grok, or agy.
+sh ./install.sh &quot;$host&quot;</code></pre>
+        <p>
+          Restart the host in your target repository. Ask it to use the Builds
+          skill to identify the command CI already runs. Claude and Codex
+          register a local marketplace. Grok and Antigravity install the plugin
+          directory. Codex users can review the installed hooks with
+          <code>/hooks</code>.
+        </p>
+        <h2>Choose the installer for each practice</h2>
+        <p>
+          Each link gives the clone command, installer and first project task.
+          Run checkout commands in the named tool repository. Run adoption
+          commands in the project whose behavior you want to change.
+        </p>
+        <ul>
+          <li>
+            <a href="../tools/architecture.html">Architecture</a> — the same
+            four-host installer as Builds.
+          </li>
+          <li>
+            <a href="../tools/diagramming.html">Diagramming</a> — set up Java
+            and Graphviz, check the renderer, then select a host.
+          </li>
+          <li>
+            <a href="../tools/ops.html">Ops</a> — install a committed revision
+            for one host. Configure Herdr when you want live workers.
+          </li>
+          <li>
+            <a href="../tools/intake.html">Intake</a> — install the plugin for
+            Grok or Antigravity, or copy skills for Claude or Codex.
+          </li>
+          <li>
+            <a href="../tools/writing-code.html">Writing Code</a> — build the
+            local marketplaces, choose a language, and register its host roles
+            and hooks. Antigravity has no documented installer for this package.
+          </li>
+          <li>
+            <a href="../tools/sprawl.html">Sprawl</a> — install the uv CLI alone
+            or include host registration.
+          </li>
+          <li>
+            <a href="../tools/quota-select.html">Quota Select</a> — install an
+            editable uv tool and supply usage records.
+          </li>
+          <li>
+            <a href="../tools/building.html">Building</a> — clone and read the
+            reports.
+          </li>
+          <li>
+            <a href="../tools/research.html">Research</a> — clone and follow the
+            source inventory.
+          </li>
+        </ul>
+        <h2>Connect Docs to your agent</h2>
+        <p>
+          Install the Docs CLI from its own checkout with uv available. Choose
+          your host on the second line. Claude and Codex get host plugins. The
+          Grok and Antigravity recipes register the stdio MCP command. For an
+          ACP client, use the acp recipe to print the server entry.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-docs.git
+cd agent-practice-docs
+sh ./install.sh local --host none
+host=codex  # Choose claude, codex, grok, or agy.
+just install-agent-practice-docs &quot;$host&quot;
+agent-practice-docs --help</code></pre>
+        <p>
+          The registered server runs <code>agent-practice-docs mcp</code>. In a
+          fresh session in an indexed project, ask for a document by title with
+          <code>agent_practice_docs_search</code>. Compare its path with a CLI
+          search. The optional writing skills install separately using
+          <code>sh ./install.sh writing-docs --host "$host"</code>.
+          <a href="../tools/docs.html">Docs</a>.
+        </p>
+        <h2>Set up Shared Knowledge and its optional MCP server</h2>
+        <p>
+          Use Linux with Bash, Git, jq, flock and a configured Git identity.
+          Build from the revision you intend to run. The example unpacks the
+          archive in a permanent user data directory. Keep the install there
+          while using its launchers.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-shared-knowledge.git
+cd agent-practice-shared-knowledge
+git switch --detach c16c1a0  # Revision covered by this guide.
+just package
+version=$(cat VERSION)
+releases=&quot;${XDG_DATA_HOME:-$HOME/.local/share}/agent-knowledge/releases&quot;
+mkdir -p &quot;$releases&quot;
+tar -xzf &quot;dist/agent-knowledge-$version.tar.gz&quot; -C &quot;$releases&quot;
+cd &quot;$releases/agent-knowledge-$version&quot;
+./install.sh --user
+export PATH=&quot;$HOME/.local/bin:$PATH&quot;
+agent-knowledge setup
+agent-knowledge doctor</code></pre>
+        <p>
+          To add host tools, build the adapters from the unpacked release. The
+          MCP launcher needs Python 3.13+. Run the block for your host. Claude
+          loads MCP from the plugin. Codex requires its own registration. On
+          Grok, add the MCP command if the installed plugin does not expose its
+          tools.
+        </p>
+        <pre><code>scripts/build-plugin
+markets=&quot;$PWD/dist/$(cat VERSION)&quot;
+# Claude
+claude plugin marketplace add &quot;$markets/claude&quot;
+claude plugin install agent-knowledge@agent-knowledge-local
+claude mcp list
+# Codex
+codex plugin marketplace add &quot;$markets/codex&quot;
+codex plugin add agent-knowledge@agent-knowledge-local
+codex mcp add knowledge -- &quot;$markets/codex/plugins/agent-knowledge/mcp/knowledge-mcp&quot;
+codex mcp get knowledge
+# Grok
+grok plugin install &quot;$markets/claude/plugins/agent-knowledge&quot; --trust
+grok mcp add knowledge -- &quot;$markets/claude/plugins/agent-knowledge/mcp/knowledge-mcp&quot;
+grok mcp doctor knowledge
+# Antigravity plugin
+agy plugin install &quot;$PWD/plugin&quot;</code></pre>
+        <p>
+          Compare <code>knowledge_index</code> in the agent with
+          <code>knowledge-remember index --project sample</code> in the shell.
+          Grok SessionStart delivery to the model is unverified.
+          <a href="../tools/shared-knowledge.html">Shared Knowledge</a>.
+        </p>
+        <h2>Keep personal settings outside the project</h2>
+        <p>
+          Commit checks, module boundaries, document settings and feature
+          examples so the next developer can reproduce them. Each user chooses
+          hosts, profiles, remotes and local storage. XDG_CONFIG_HOME defaults
+          to ~/.config, XDG_DATA_HOME to ~/.local/share and XDG_STATE_HOME to
+          ~/.local/state. The suite needs no copy of another operator’s private
+          configuration.
+        </p>
+        <p>
+          For a local installation, leave Knowledge sync off, use a checkout you
+          own, and review host hooks in your own session. Choose a quota profile
+          only if you have compatible usage data. Add Ops divisions and role
+          permissions when you have work to supervise. The individual practice
+          pages name the settings each tool reads.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Suite</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

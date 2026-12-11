@@ -11,6 +11,7 @@ last_verified: 2026-12-11
 | [Offline manual](offline-manual.md) | Open the styled manual from disk and skip to its content. | human, llm | ui |
 | [Practice directory](practice-directory.md) | Find a practice, read its example and return to the directory. | human, llm | ui |
 | [Integration walkthrough](integration-walkthrough.md) | Trace an interrupted import from request to verification. | human, llm | ui |
+| [Developer guides](developer-guides.md) | Choose a guide and follow its project or source links. | human, llm | ui |
 | [Manual checks](manual-checks.md) | Validate the HTML and check local links and fragments. | human, llm | cli |
 
 ## Coverage

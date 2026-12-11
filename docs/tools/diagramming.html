@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -46,8 +51,61 @@
             the application reads the saved position.”
           </p>
         </aside>
+        <h2>Install Diagramming</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-diagramming"
+          Run the installer from the practice checkout. Keep project work in
+          your target repository.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-diagramming.git
+cd agent-practice-diagramming
+mise trust mise.toml
+mise trust plugin/skills/explain-with-plantuml/runtime/mise.toml
+mise install
+plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check-bundled
+host=codex  # Choose claude, codex, grok, or agy.
+sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Choose a question a reader cannot answer from the prose. For recovery,
+          show where the importer writes the checkpoint and where it reads it on
+          restart. Render the diagram, follow the arrows against the code and
+          store the .puml and SVG beside the passage with alt text.
+        </p>
+        <h2>Review the drawing against the implementation</h2>
+        <p>
+          For an interrupted import, label the durable write and the next read.
+          Ask a second reader where recovery resumes. If the reader cannot tell
+          whether a row or a batch is committed, revise the labels in the
+          PlantUML source and render again. Keep the checked SVG with the text
+          that uses it.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Render a local diagram. Attach the same editable source and image to a
+          worker handoff.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Keep the diagram with the document. The bundled launcher uses the
+          renderer runtime. For system Java 17+ and Graphviz set
+          AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1. PLANTUML_PREFIX selects
+          the optional standalone launcher prefix.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          The plantuml launcher and setup-plantuml support local rendering. The
+          plugin ships skills without hooks or an MCP server. Architecture can
+          supply the flow and Building has worked examples.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>explain-with-plantuml</code></li>
+          <li><code>illustrate-doc</code></li>
+          <li><code>scan-diagrams</code></li>
+        </ul>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-diagramming"
             >Source repository ↗</a
           >
         </p>

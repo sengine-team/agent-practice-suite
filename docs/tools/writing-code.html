@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -46,8 +51,74 @@
             import recovery, then run the project’s checks.”
           </p>
         </aside>
+        <h2>Install Writing Code</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-writing-code"
+          Build once with Python 3.12+ and just. Choose one host block. Replace
+          writing-python with the language plugin you need. The checkout
+          documents Claude, Codex and Grok support.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-writing-code.git
+cd agent-practice-writing-code
+just build
+# Claude Code
+claude plugin marketplace add &quot;$PWD/dist/claude-local&quot;
+claude plugin install writing-python@agent-practice-writing-code-local
+# Codex
+codex plugin marketplace add &quot;$PWD/dist/codex-local&quot;
+codex plugin add writing-python@agent-practice-writing-code-local
+bash dist/codex-local/plugins/writing-python/hooks/codex/install_codex_hooks.sh
+# Grok hook installer
+bash dist/claude-local/plugins/writing-python/hooks/grok/install_grok_hooks.sh</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Select the plugin that owns the changed file. Ask it to resolve the
+          gate before editing. For TypeScript, check that the selected package
+          owns the file. After the edit, inspect the command, result and any
+          reviewer finding before accepting the change.
+        </p>
+        <h2>Read the completion evidence</h2>
+        <p>
+          A post-edit check covers the touched file. Read the final project gate
+          as well. In a Python change, for example, Ruff may accept the edit
+          while a restart test still fails. Ask for the selected recipe, the
+          failing case and the reviewer’s disposition. That gives the next
+          session a reproducible starting point.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Implement and check one language change. A worker uses the same
+          language tools and project checks.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Declare overrides in python-, rust- or cpp-conventions.toml,
+          package-local typescript-conventions.toml, or shell-conventions.toml.
+          Opt in to hooks with an untracked .claude/&lt;plugin&gt;-gate.local
+          and the matching language config. Install the language tools
+          separately.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          Each language has an implementer and reviewer with prefixes bash,
+          posix-shell, cpp, python, rust and ts. PostToolUse checks touched
+          files and may format them. Stop reports checks. Gate resolvers
+          discover Builds recipes or explicit project settings. The plugins ship
+          no product CLI or MCP server.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>writing-bash</code></li>
+          <li><code>writing-cpp</code></li>
+          <li><code>writing-posix-shell</code></li>
+          <li><code>writing-python</code></li>
+          <li><code>writing-rust</code></li>
+          <li><code>writing-app-state</code></li>
+          <li><code>writing-react</code></li>
+          <li><code>writing-typescript</code></li>
+        </ul>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-writing-code"
             >Source repository ↗</a
           >
         </p>

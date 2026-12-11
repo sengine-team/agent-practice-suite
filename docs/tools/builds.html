@@ -14,8 +14,13 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a
-          ><a href="../index.html#workflow">Workflow</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
@@ -47,8 +52,75 @@
             runs just the import tests.”
           </p>
         </aside>
+        <h2>Install Builds</h2>
         <p>
-          <a href="https://github.com/sengine-team/agent-practice-builds"
+          Run the installer from the practice checkout. Keep project work in
+          your target repository.
+        </p>
+        <pre><code>git clone https://github.com/ntwest/agent-practice-builds.git
+cd agent-practice-builds
+host=codex  # Choose claude, codex, grok, or agy.
+sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Apply it to a repository</h2>
+        <p>
+          Take a failing command from CI. Wrap it with its original working
+          directory and arguments in the justfile. Run the focused case and the
+          full recipe from a clean checkout. Now a worker can reproduce the
+          failure from its name alone.
+        </p>
+        <h2>Check that the recipe preserves arguments</h2>
+        <p>
+          If the tests already use pytest, try a filter through the marked
+          recipe and compare the selected tests with the original command. A
+          reminder that redirects a filter to a different test runner can
+          silently test the wrong thing. The recipe annotation tells the hook
+          which project explicitly supports pytest arguments.
+        </p>
+        <h2>Standalone and with Ops</h2>
+        <p>
+          Run project checks and reproduce bugs. Workers and integration can
+          call the same recipe.
+        </p>
+        <h2>Repository files and user settings</h2>
+        <p>
+          Commit the justfile and native tool configs. For isolated outputs, set
+          BUILD_SCRATCH_ROOT in an ignored .env.just. Put the marker #
+          agent-practice-builds: pytest immediately above the chosen recipe to
+          enable reminders.
+        </p>
+        <h2>What ships</h2>
+        <p>
+          A PreToolUse hook recognizes direct pytest commands. Checkout helpers
+          include with-build-scratch, clean-build-scratch,
+          copy-build-scratch-env and wait-for-cpu. The plugin exports skills and
+          a reminder hook. Writing Code discovers project recipes. The
+          unattended route in route-task hands work to Ops.
+        </p>
+        <p>Skills in this distribution</p>
+        <ul class="catalog">
+          <li><code>agent-practice-builds</code></li>
+          <li><code>bug-fix</code></li>
+          <li><code>create-verification-skill</code></li>
+          <li><code>investigate</code></li>
+          <li><code>kill-comments</code></li>
+          <li><code>local-code-review</code></li>
+          <li><code>migrate-features</code></li>
+          <li><code>mutation-testing</code></li>
+          <li><code>perf-hillclimb</code></li>
+          <li><code>route-task</code></li>
+          <li><code>setup-strict-checks</code></li>
+          <li><code>strict-config-checks</code></li>
+          <li><code>strict-lua-checks</code></li>
+          <li><code>strict-python-checks</code></li>
+          <li><code>strict-qml-checks</code></li>
+          <li><code>strict-rust-checks</code></li>
+          <li><code>strict-shell-checks</code></li>
+          <li><code>strict-typescript-checks</code></li>
+          <li><code>upgrade-deps</code></li>
+        </ul>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> ·
+          <a href="https://github.com/ntwest/agent-practice-builds"
             >Source repository ↗</a
           >
         </p>

@@ -4,13 +4,14 @@ dup_min_lines = 8
 source = [
   "install-suite.sh",
   "suite-doctor.sh",
+  "scripts/**/*.py",
   "suite-manifest.json",
   "docs/**/*.html",
   "docs/**/*.css",
   "docs/features/**/*.md",
   ".agents/skills/verify-app/**",
 ]
-tests = ["tests/**/*.bash"]
+tests = ["tests/**/*.bash", "tests/**/*.py"]
 generated = []
 vendor = []
 
@@ -27,6 +28,14 @@ tests = ["tests/test_suite_doctor.bash"]
 budget_lines = 1256
 reason = "Suite doctor health checker and tests on 2026-12-11, measured lines plus 15%."
 owns = "Check host plugin registries, staged hashes, symlinks, and Antigravity plugin bundles."
+
+[[module]]
+name = "manual-sync"
+paths = ["scripts/check_manual_sync.py"]
+tests = ["tests/test_manual_sync.py"]
+budget_lines = 1998
+reason = "Manual inventory checker and fixture tests, measured together with 15% headroom."
+owns = "Compare the suite manual and manifest with the skills, commands and installer options in sibling checkouts."
 
 [[module]]
 name = "tests"
@@ -58,15 +67,15 @@ owns = "Explain install, repository adoption, standalone or Ops, garden, and wor
 [[module]]
 name = "manual-directory"
 paths = ["docs/tools/**"]
-budget_lines = 1642
-reason = "Twelve practice pages on 2026-12-11, measured lines plus 15%."
+budget_lines = 2521
+reason = "Twelve practice pages after the December 11 manual expansion, 2192 measured lines plus 15%."
 owns = "Describe each of the twelve practices in the suite directory."
 
 [[module]]
 name = "verify-app"
 paths = [".agents/skills/verify-app/**", "docs/features/**"]
-budget_lines = 395
-reason = "Feature map and offline browser driver on 2026-12-11, measured lines plus 15%."
+budget_lines = 458
+reason = "Feature map including manual sync and the offline browser driver, measured lines plus 15%."
 owns = "Map shipped features to verification steps and check manual pages in Chromium."
 
 [[module]]

@@ -27,9 +27,8 @@ _SKILL_GLOBS = (
 )
 _SCAN_ROOTS = ("src", "scripts", "plugin/scripts")
 _HOST_MODES = frozenset({"auto", "all", "none"})
-_ALIAS_FLAGS = ("--cli-only", "--no-register", "--user", "--with-writing-docs")
 _HOST_ALT = re.compile(r"--host(?:=|\s+)((?:[A-Za-z0-9_-]+\|)+[A-Za-z0-9_<>-]+)")
-_HOST_VALUE = re.compile(r"--host(?:\s+|=)([A-Za-z0-9-]+)")
+_HOST_VALUE = re.compile(r"--host(?:\s+|=)([a-z][a-z0-9-]*(?:[,|][a-z][a-z0-9-]*)*)")
 _HOST_WORD = r"auto|all|none|claude|codex|grok|agy"
 _HOST_COMMA = re.compile(
     rf"(?:{_HOST_WORD})(?:\s*\([^)]*\))?(?:\s*,\s*(?:{_HOST_WORD})(?:\s*\([^)]*\))?)+",
@@ -85,6 +84,10 @@ class PageInventory:
     skills: frozenset[str]
     commands: frozenset[str]
     install_text: str
+    code: frozenset[str] = frozenset()
+    install_code: frozenset[str] = frozenset()
+    has_skill_list: bool = False
+    has_command_list: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,7 @@ class ModuleInfo:
     functions: dict[str, ast.FunctionDef]
     import_functions: dict[str, tuple[str, str]]
     import_modules: dict[str, str]
+    parser_names: frozenset[str]
     typer_names: set[str]
     import_typers: dict[str, tuple[str, str]]
 
@@ -134,7 +138,7 @@ def _load_manifest(suite_root: Path) -> Manifest:
         raise CheckError(message)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         message = f"invalid suite-manifest.json: {exc}"
         raise CheckError(message) from exc
     if not isinstance(raw, dict):
@@ -150,26 +154,34 @@ def _load_manifest(suite_root: Path) -> Manifest:
     if not isinstance(practices_raw, dict):
         message = "suite-manifest.json practices must be an object"
         raise CheckError(message)
-    practices: list[Practice] = []
-    for practice_id, body in practices_raw.items():
-        if not isinstance(practice_id, str) or not isinstance(body, dict):
-            message = f"practice {practice_id} must be an object"
-            raise CheckError(message)
-        repo = body.get("repo")
-        flag = body.get("flag")
-        attaches = body.get("attaches_to")
-        practices.append(
-            Practice(
-                practice_id=practice_id,
-                repo=repo if isinstance(repo, str) else None,
-                flag=flag if isinstance(flag, str) else None,
-                attaches_to=attaches if isinstance(attaches, str) else None,
-            ),
-        )
+    practices = [_read_practice(key, body) for key, body in practices_raw.items()]
     return Manifest(
         hosts=frozenset(hosts_raw),
         practices=tuple(sorted(practices, key=lambda item: item.practice_id)),
     )
+
+
+def _read_practice(practice_id: str, body: object) -> Practice:
+    if Path(practice_id).name != practice_id or practice_id in {"", ".", ".."}:
+        raise CheckError(f"invalid practice id {practice_id!r}")
+    if not isinstance(body, dict):
+        raise CheckError(f"practice {practice_id} must be an object")
+    repo = body.get("repo")
+    if isinstance(repo, str) and repo:
+        if Path(repo).name != repo or repo in {".", ".."}:
+            raise CheckError(f"practice {practice_id} needs a sibling repository name")
+        return Practice(practice_id, repo, None, None)
+    flag = body.get("flag")
+    attaches = body.get("attaches_to")
+    if (
+        repo is None
+        and isinstance(flag, str)
+        and flag
+        and isinstance(attaches, str)
+        and attaches
+    ):
+        return Practice(practice_id, None, flag, attaches)
+    raise CheckError(f"practice {practice_id} needs a repo or an attached flag")
 
 
 class _PageParser(HTMLParser):
@@ -180,6 +192,10 @@ class _PageParser(HTMLParser):
         self.skills: set[str] = set()
         self.commands: set[str] = set()
         self._install: list[str] = []
+        self._code: set[str] = set()
+        self._install_code: set[str] = set()
+        self._has_skill_list = False
+        self._has_command_list = False
         self._capture: str = ""
         self._heading: str = ""
         self._heading_text: list[str] = []
@@ -194,7 +210,7 @@ class _PageParser(HTMLParser):
             self._heading_text = []
         elif tag == "dt":
             self._in_dt = True
-        elif tag == "code" and self._in_dt and self._capture in {"skill", "command"}:
+        elif tag == "code":
             self._in_code = True
             self._code_text = []
 
@@ -204,10 +220,14 @@ class _PageParser(HTMLParser):
             self._finish_heading(tag, "".join(self._heading_text).strip())
             self._heading = ""
         elif tag == "code" and self._in_code:
-            text = " ".join("".join(self._code_text).split())
-            if text and self._capture == "skill":
+            snippet = "".join(self._code_text).strip()
+            text = " ".join(snippet.split())
+            self._code.add(snippet)
+            if self._capture == "install":
+                self._install_code.add(snippet)
+            if text and self._in_dt and self._capture == "skill":
                 self.skills.add(text)
-            elif text and self._capture == "command":
+            elif text and self._in_dt and self._capture == "command":
                 self.commands.add(text)
             self._in_code = False
         elif tag == "dt":
@@ -219,18 +239,19 @@ class _PageParser(HTMLParser):
             self._heading_text.append(data)
         elif self._in_code:
             self._code_text.append(data)
-        elif self._capture == "install":
+        if self._capture == "install" and not self._heading:
             self._install.append(data)
 
     def _finish_heading(self, tag: str, title: str) -> None:
         if tag == "h2" and title.startswith("Install"):
             self._capture = "install"
-            self._install = []
         elif tag == "h2":
             self._capture = ""
         elif tag == "h3" and title == _SKILL_HEADING:
+            self._has_skill_list = True
             self._capture = "skill"
         elif tag == "h3" and title == _COMMAND_HEADING:
+            self._has_command_list = True
             self._capture = "command"
         elif tag == "h3" and self._capture in {"skill", "command"}:
             self._capture = ""
@@ -241,12 +262,17 @@ class _PageParser(HTMLParser):
             skills=frozenset(self.skills),
             commands=frozenset(self.commands),
             install_text="".join(self._install),
+            code=frozenset(self._code),
+            install_code=frozenset(self._install_code),
+            has_skill_list=self._has_skill_list,
+            has_command_list=self._has_command_list,
         )
 
 
 def _read_page(path: Path) -> PageInventory:
     parser = _PageParser()
     parser.feed(path.read_text(encoding="utf-8"))
+    parser.close()
     return parser.inventory()
 
 
@@ -259,45 +285,6 @@ def _shipped_skills(repo: Path) -> frozenset[str]:
                 continue
             names.add(path.parent.name)
     return frozenset(names)
-
-
-_PROSE_BEFORE_FLAG = frozenset(
-    {
-        "a",
-        "alias",
-        "aliases",
-        "and",
-        "for",
-        "name",
-        "names",
-        "or",
-        "the",
-        "to",
-        "usage",
-        "use",
-        "with",
-    },
-)
-
-
-def _flag_present(text: str, flag: str) -> bool:
-    return re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", text) is not None
-
-
-def _installer_flag_present(text: str, flag: str) -> bool:
-    """Return whether flag is an installer option, not another program's argument."""
-    pattern = re.compile(rf"(?<![\w-]){re.escape(flag)}(?![\w-])")
-    return any(
-        _option_mention(text[: match.start()]) for match in pattern.finditer(text)
-    )
-
-
-def _option_mention(before: str) -> bool:
-    token = re.search(r"([A-Za-z0-9_./+-]+)\s*$", before)
-    if token is None:
-        return True
-    word = token.group(1)
-    return word.startswith("-") or word.casefold() in _PROSE_BEFORE_FLAG
 
 
 def _host_tokens(text: str) -> frozenset[str]:
@@ -318,25 +305,18 @@ def _host_tokens(text: str) -> frozenset[str]:
 
 
 def _read_installer(repo: Path) -> str:
-    """Return install.sh, or the one local script a thin wrapper execs."""
+    """Read install.sh and its delegated installer, if present."""
     path = repo / "install.sh"
     if not path.is_file():
         return ""
     text = path.read_text(encoding="utf-8")
-    if _host_tokens(text) or _alias_flags(text, installer=True):
-        return text
     match = _DELEGATE.search(text)
     if match is None:
         return text
     delegated = repo / "scripts" / match.group(1)
     if not delegated.is_file():
         return text
-    return delegated.read_text(encoding="utf-8")
-
-
-def _alias_flags(text: str, *, installer: bool = False) -> frozenset[str]:
-    present = _installer_flag_present if installer else _flag_present
-    return frozenset(flag for flag in _ALIAS_FLAGS if present(text, flag))
+    return text + "\n" + delegated.read_text(encoding="utf-8")
 
 
 def _join_command(parent: str, name: str) -> str:
@@ -366,18 +346,28 @@ def _literal_rows(node: ast.expr) -> tuple[tuple[str, ...], ...] | None:
     return tuple(rows)
 
 
-def _is_parser_ctor(call: ast.Call) -> bool:
+def _is_parser_ctor(call: ast.Call, custom_names: frozenset[str]) -> bool:
     func = call.func
-    name = (
-        func.id
-        if isinstance(func, ast.Name)
-        else func.attr
-        if isinstance(func, ast.Attribute)
-        else ""
-    )
-    return name == "ArgumentParser" or (
-        name.endswith("Parser") and name != "add_parser"
-    )
+    return (
+        isinstance(func, ast.Name)
+        and (func.id == "ArgumentParser" or func.id in custom_names)
+    ) or (isinstance(func, ast.Attribute) and func.attr == "ArgumentParser")
+
+
+def _custom_parser_names(tree: ast.Module) -> frozenset[str]:
+    """Return local classes that inherit from argparse.ArgumentParser."""
+    names = {"ArgumentParser"}
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        if any(
+            (isinstance(base, ast.Name) and base.id in names)
+            or (isinstance(base, ast.Attribute) and base.attr == "ArgumentParser")
+            for base in node.bases
+        ):
+            names.add(node.name)
+    names.remove("ArgumentParser")
+    return frozenset(names)
 
 
 def _python_files(repo: Path) -> list[Path]:
@@ -401,9 +391,15 @@ def _parse_modules(repo: Path) -> dict[str, ModuleInfo]:
     modules: dict[str, ModuleInfo] = {}
     for path in _python_files(repo):
         try:
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        except (OSError, SyntaxError):
-            continue
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            message = f"cannot read Python source {path}: {exc}"
+            raise CheckError(message) from exc
+        try:
+            tree = ast.parse(source, filename=str(path))
+        except SyntaxError as exc:
+            message = f"invalid Python source {path}: {exc.msg}"
+            raise CheckError(message) from exc
         rel = path.relative_to(repo).as_posix()
         functions = {
             node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
@@ -415,6 +411,7 @@ def _parse_modules(repo: Path) -> dict[str, ModuleInfo]:
             functions=functions,
             import_functions={},
             import_modules={},
+            parser_names=_custom_parser_names(tree),
             typer_names=_assigned_typer_names(tree),
             import_typers={},
         )
@@ -664,8 +661,17 @@ class _Walker:
         self.commands: set[str] = set()
         self._stack: set[tuple[str, str]] = set()
 
-    def collect(self) -> None:
-        """Walk every module body and module-level function."""
+    def collect(self, roots: set[tuple[str, str]] | None = None) -> None:
+        """Walk every CLI function, or every function without declared scripts."""
+        if roots is not None:
+            for rel, name in roots:
+                module = self._modules.get(rel)
+                if module is None:
+                    continue
+                func = module.functions.get(name)
+                if func is not None:
+                    self._function(module, func, None)
+            return
         for module in self._modules.values():
             self._body(module.tree.body, {}, module)
             for func in module.functions.values():
@@ -677,15 +683,17 @@ class _Walker:
         func: ast.FunctionDef,
         passed: EnvValue | None,
     ) -> None:
-        path = passed.path if isinstance(passed, Parser) else "ROOT"
-        key = (f"{module.rel}:{func.name}", path)
+        key = (module.rel, func.name)
         if key in self._stack:
             return
         self._stack.add(key)
-        env: dict[str, EnvValue] = {}
-        if passed is not None and func.args.args:
-            env[func.args.args[0].arg] = passed
-        self._body(func.body, env, module)
+        try:
+            env: dict[str, EnvValue] = {}
+            if passed is not None and func.args.args:
+                env[func.args.args[0].arg] = passed
+            self._body(func.body, env, module)
+        finally:
+            self._stack.remove(key)
 
     def _body(
         self, body: list[ast.stmt], env: dict[str, EnvValue], module: ModuleInfo
@@ -750,7 +758,7 @@ class _Walker:
             return built
         passed = self._first_parser_arg(call, env, module)
         callee = _callee(self._modules, module, call.func)
-        if callee is not None and passed is not None:
+        if callee is not None:
             self._function(callee[0], callee[1], passed)
         return None
 
@@ -771,9 +779,9 @@ class _Walker:
         self,
         call: ast.Call,
         env: dict[str, EnvValue],
-        _module: ModuleInfo,
+        module: ModuleInfo,
     ) -> EnvValue | None:
-        if _is_parser_ctor(call):
+        if _is_parser_ctor(call, module.parser_names):
             return Parser("parser", "")
         func = call.func
         if not isinstance(func, ast.Attribute) or not isinstance(func.value, ast.Name):
@@ -967,8 +975,9 @@ def _project_scripts(repo: Path) -> dict[str, str]:
         return {}
     try:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError):
-        return {}
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+        message = f"invalid {path}: {exc}"
+        raise CheckError(message) from exc
     project = raw.get("project")
     if not isinstance(project, dict):
         return {}
@@ -998,6 +1007,24 @@ def _script_typer_targets(
     return found
 
 
+def _script_argparse_targets(
+    repo: Path, modules: dict[str, ModuleInfo]
+) -> set[tuple[str, str]]:
+    """Return declared console-script functions that are not Typer app objects."""
+    found: set[tuple[str, str]] = set()
+    for target in _project_scripts(repo).values():
+        module_name, sep, attr = target.partition(":")
+        if sep != ":":
+            continue
+        module = _module_for_dotted(modules, module_name)
+        if module is None or attr in module.typer_names:
+            continue
+        function = _lookup_function(modules, module.rel, attr, set())
+        if function is not None:
+            found.add((function[0].rel, function[1].name))
+    return found
+
+
 def _walk_typer(
     key: tuple[str, str],
     prefix: str,
@@ -1009,10 +1036,15 @@ def _walk_typer(
     if key in seen:
         return
     seen.add(key)
-    for name in commands.get(key, set()):
-        found.add(_join_command(prefix, name))
-    for dest, group in edges.get(key, []):
-        _walk_typer(dest, _join_command(prefix, group), commands, edges, found, seen)
+    try:
+        for name in commands.get(key, set()):
+            found.add(_join_command(prefix, name))
+        for dest, group in edges.get(key, []):
+            _walk_typer(
+                dest, _join_command(prefix, group), commands, edges, found, seen
+            )
+    finally:
+        seen.remove(key)
 
 
 def _leaf_commands(commands: set[str]) -> frozenset[str]:
@@ -1024,28 +1056,22 @@ def _leaf_commands(commands: set[str]) -> frozenset[str]:
     )
 
 
-def _script_points_at_typer(repo: Path, modules: dict[str, ModuleInfo]) -> bool:
-    for target in _project_scripts(repo).values():
-        module_name, sep, attr = target.partition(":")
-        if sep != ":":
-            continue
-        module = _module_for_dotted(modules, module_name)
-        if module is not None and attr in module.typer_names:
-            return True
-    return False
-
-
 def commands_in_repo(repo: Path) -> frozenset[str]:
     """Return shipped CLI subcommands, or console script names when there are none."""
     modules = _parse_modules(repo)
-    found = set(_typer_roots(repo, modules))
-    if not _script_points_at_typer(repo, modules):
-        walker = _Walker(modules)
+    typer_commands = _typer_roots(repo, modules)
+    found = set(typer_commands)
+    scripts = _project_scripts(repo)
+    argparse_targets = _script_argparse_targets(repo, modules)
+    walker = _Walker(modules)
+    if scripts and typer_commands and argparse_targets:
+        walker.collect(argparse_targets)
+    elif not (scripts and typer_commands):
         walker.collect()
-        found.update(walker.commands)
+    found.update(walker.commands)
     if found:
         return _leaf_commands(found)
-    return frozenset(_project_scripts(repo))
+    return frozenset(scripts)
 
 
 def _compare_names(
@@ -1062,14 +1088,55 @@ def _compare_names(
     return findings
 
 
+_LONG_FLAG = re.compile(r"--[a-z][a-z0-9-]*")
+_CASE_OPTIONS = re.compile(
+    r"(?m)^\s*((?:-[-\w]+(?:=\*)?|\w+)(?:\s*\|\s*(?:-[-\w]+(?:=\*)?|\w+))*)\)"
+)
+_COMMON_OPTIONS = {"--host", "--help"}
+
+
+def _installer_options(text: str) -> set[str]:
+    options: set[str] = set()
+    declarations = _CASE_OPTIONS.findall(text)
+    declarations.extend(re.findall(r"(?im)^.*?usage:[^\n]*install\.sh([^\n]*)", text))
+    declarations.extend(
+        re.findall(r"""\.add_argument\(\s*((?:["']-[\w-]+["']\s*,?\s*)+)""", text)
+    )
+    declarations.extend(
+        re.findall(
+            r"(?im)^[ \t]*# *(--[\w-]+(?: (?:and|or) --[\w-]+)*) (?:are|is) (?:names?|aliases?) for ",
+            text,
+        )
+    )
+    for declaration in declarations:
+        options.update(_LONG_FLAG.findall(declaration))
+    return options - _COMMON_OPTIONS
+
+
+def _page_options(page: PageInventory, shipped: set[str]) -> frozenset[str]:
+    documented: set[str] = set()
+    for snippet in page.code:
+        if not snippet:
+            continue
+        first = snippet.split(maxsplit=1)[0]
+        flag = _LONG_FLAG.match(first)
+        if flag and (snippet in page.install_code or flag[0] in shipped):
+            documented.add(flag[0])
+        for line in snippet.splitlines():
+            invocation = re.match(
+                r"(?:bash |sh )?(?:\./)?install\.sh\s+(.*)", line.strip()
+            )
+            if invocation:
+                documented.update(_LONG_FLAG.findall(invocation[1]))
+    return frozenset(documented - _COMMON_OPTIONS)
+
+
 def _compare_flags(
     practice: Practice,
     manifest: Manifest,
     installer: str,
     page: PageInventory,
 ) -> list[Finding]:
-    if installer == "":
-        return []
     findings: list[Finding] = []
     tokens = _host_tokens(installer)
     if tokens:
@@ -1082,18 +1149,20 @@ def _compare_flags(
             findings.append(
                 Finding("removed", "flag", practice.practice_id, f"--host={name}")
             )
-    known_hosts = manifest.hosts | _HOST_MODES | tokens
     documented_hosts = frozenset(
-        name for name in _HOST_VALUE.findall(page.install_text) if name in known_hosts
+        name
+        for values in _HOST_VALUE.findall(page.install_text)
+        for name in re.split(r"[,|]", values)
+        if name not in {"value", "csv"}
     )
     for name in sorted(documented_hosts - tokens):
         findings.append(
             Finding("removed", "flag", practice.practice_id, f"--host={name}")
         )
-    shipped_alias = _alias_flags(installer, installer=True)
-    documented_alias = _alias_flags(page.install_text)
+    shipped = _installer_options(installer)
+    documented = _page_options(page, shipped)
     findings.extend(
-        _compare_names(practice.practice_id, "flag", shipped_alias, documented_alias),
+        _compare_names(practice.practice_id, "flag", frozenset(shipped), documented),
     )
     return findings
 
@@ -1134,10 +1203,10 @@ def _flag_practice_findings(
     )
     if attached is None or attached.repo is None:
         return [Finding("removed", "flag", practice.practice_id, practice.flag)]
+    if not (repos_root / attached.repo).is_dir():
+        return []
     text = _read_installer(repos_root / attached.repo)
-    if text == "":
-        return [Finding("removed", "flag", practice.practice_id, practice.flag)]
-    if _flag_present(text, practice.flag):
+    if practice.flag in _installer_options(text):
         return []
     return [Finding("removed", "flag", practice.practice_id, practice.flag)]
 
@@ -1145,6 +1214,8 @@ def _flag_practice_findings(
 def check_sync(suite_root: Path, repos_root: Path) -> tuple[Finding, ...]:
     """Compare the suite manual and manifest with practice checkouts."""
     manifest = _load_manifest(suite_root)
+    if not _siblings_present(repos_root, manifest):
+        raise CheckError(f"no sibling checkouts under {repos_root}")
     findings = _page_findings(suite_root, manifest.practices)
     for practice in manifest.practices:
         findings.extend(
@@ -1159,29 +1230,25 @@ def check_sync(suite_root: Path, repos_root: Path) -> tuple[Finding, ...]:
             )
             continue
         page_path = suite_root / "docs" / "tools" / f"{practice.practice_id}.html"
-        page = (
-            _read_page(page_path)
-            if page_path.is_file()
-            else PageInventory(
-                frozenset(),
-                frozenset(),
-                "",
-            )
-        )
+        if not page_path.is_file():
+            continue
+        page = _read_page(page_path)
+        skills = _shipped_skills(repo)
+        commands = commands_in_repo(repo)
         findings.extend(
             _compare_names(
                 practice.practice_id,
                 "skill",
-                _shipped_skills(repo),
-                page.skills,
+                skills,
+                page.skills if page.has_skill_list else skills & page.code,
             ),
         )
         findings.extend(
             _compare_names(
                 practice.practice_id,
                 "command",
-                commands_in_repo(repo),
-                page.commands,
+                commands,
+                page.commands if page.has_command_list else commands & page.code,
             ),
         )
         findings.extend(_compare_flags(practice, manifest, _read_installer(repo), page))
@@ -1204,25 +1271,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     suite_arg: object = args.suite_root
     suite_root = (
-        suite_arg
+        suite_arg.resolve()
         if isinstance(suite_arg, Path)
         else Path(__file__).resolve().parents[1]
     )
-    try:
-        manifest = _load_manifest(suite_root)
-    except CheckError as exc:
-        print(str(exc), file=sys.stderr)
-        return 2
     repos_arg: object = args.repos_root
     repos_root = (
         repos_arg if isinstance(repos_arg, Path) else default_repos_root(suite_root)
     )
-    if not _siblings_present(repos_root, manifest):
-        print(f"no sibling checkouts under {repos_root}", file=sys.stderr)
-        return 2
     try:
         findings = check_sync(suite_root, repos_root)
-    except CheckError as exc:
+    except (CheckError, OSError, UnicodeError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     if not findings:

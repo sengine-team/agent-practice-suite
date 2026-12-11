@@ -16,17 +16,19 @@ The checker reports skills, commands, and install flags that a practice page and
 
 ## How to get to it
 
-From the repository root, run `just manual-sync`.
+From the repository root, use Python 3.12 or later to run `just manual-sync`.
 The same check is `python3 scripts/check_manual_sync.py`.
 
 ## Driving it
 
 1. `just test` and `just ci` run the fixture tests. Those tests build temporary repositories and must exit zero.
-2. `just manual-sync` reads `suite-manifest.json`, each page in `docs/tools/`, and the sibling checkout named by that practice. It prints one sorted line per difference.
-3. Exit 0 means the inventories match. Exit 1 means at least one difference. Exit 2 means the manifest cannot be read, or no sibling checkout exists under the repos root.
+2. `just manual-sync` reads `suite-manifest.json`, each page in `docs/tools/`, and the sibling checkout named by that practice. It compares named entries in the skill and command lists. On pages without those lists, an exact name in inline code counts as documented. It prints one sorted line per difference.
+3. Exit 0 means the inventories match. Exit 1 means at least one difference. Exit 2 means the checker could not read its inputs or find any sibling checkouts under the repos root.
 
 ## Gotchas
 
 `just manual-sync` is not part of `just ci`. A sibling checkout can be ahead of the published manual, and the checker does not edit those pages.
 `building` and `research` ship no `install.sh`. A missing checkout is reported. A checkout with no installer matches a page that lists no host flags.
+Command discovery reads Python argparse and Typer registrations and console script names. The checker reads installer option declarations and examples without executing sibling code. Dynamic commands and options can escape this comparison.
+
 The repos root is the parent of the `agent-practice-suite` directory. Pass `--suite-root` and `--repos-root` to check another tree.

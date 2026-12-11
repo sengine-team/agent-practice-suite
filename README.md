@@ -34,7 +34,7 @@ The installer test uses temporary directories and does not clone the practice re
 just ci
 ```
 
-`just ci` runs the manual checks, the installer tests, and `agent-practice-sprawl check --strict --no-update`.
+`just ci` runs the manual checks, installer and doctor tests, Python 3.12+ manual sync fixtures, and `agent-practice-sprawl check --strict --no-update`. Run `just manual-sync` separately to compare the manual with the sibling practice checkouts.
 
 ## Publish on GitHub Pages
 

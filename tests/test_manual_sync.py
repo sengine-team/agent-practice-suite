@@ -3,35 +3,20 @@
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, override
+from typing import override
 
-if TYPE_CHECKING:
-    from types import ModuleType
+from scripts import check_manual_sync as CHECKER
 
 SUITE = Path(__file__).resolve().parents[1]
 SCRIPT = SUITE / "scripts" / "check_manual_sync.py"
-
-
-def load_checker() -> ModuleType:
-    """Load the checker module from its script path."""
-    spec = importlib.util.spec_from_file_location("check_manual_sync", SCRIPT)
-    if spec is None or spec.loader is None:
-        message = f"cannot load {SCRIPT}"
-        raise AssertionError(message)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-CHECKER = load_checker()
 
 
 def write_page(
@@ -66,33 +51,22 @@ def write_page(
 class ManualSyncTests(unittest.TestCase):
     """The checker reports drift and stays quiet when inventories match."""
 
-    _tmp: tempfile.TemporaryDirectory[str]
-    root: Path
-    suite: Path
-    repos: Path
+    @cached_property
+    def root(self) -> Path:
+        return Path(self.enterContext(tempfile.TemporaryDirectory()))
 
-    @override
-    def __init__(self, methodName: str = "runTest") -> None:
-        super().__init__(methodName)
-        self._prepare()
+    @property
+    def suite(self) -> Path:
+        return self.root / "suite"
+
+    @property
+    def repos(self) -> Path:
+        return self.root / "repos"
 
     @override
     def setUp(self) -> None:
-        self._prepare()
-
-    def _prepare(self) -> None:
-        if hasattr(self, "_tmp"):
-            self._tmp.cleanup()
-        self._tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self._tmp.name)
-        self.suite = self.root / "suite"
-        self.repos = self.root / "repos"
         self.suite.mkdir()
         self.repos.mkdir()
-
-    @override
-    def tearDown(self) -> None:
-        self._tmp.cleanup()
 
     def manifest(
         self, practices: dict[str, object], hosts: list[str] | None = None
@@ -296,7 +270,7 @@ class ManualSyncTests(unittest.TestCase):
         (scripts / "install.py").write_text(
             'HOSTS = ("claude", "codex")\n'
             'help = "auto (default), all, none, claude, codex"\n'
-            "systemctl --user daemon-reload\n",
+            'note = "systemctl --user daemon-reload"\n',
             encoding="utf-8",
         )
         tools = self.suite / "docs" / "tools"
@@ -375,6 +349,157 @@ class ManualSyncTests(unittest.TestCase):
         self.manifest({"docs": {"repo": "agent-practice-docs"}})
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
 
+    def test_command_walk_preserves_shared_typer_group_paths(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        src = repo / "src" / "pkg"
+        src.mkdir(parents=True)
+        (src / "cli.py").write_text(
+            "import typer\n"
+            "\n"
+            "app = typer.Typer()\n"
+            "shared = typer.Typer()\n"
+            "\n"
+            "@shared.command()\n"
+            "def status() -> None:\n"
+            "    return None\n"
+            "\n"
+            "app.add_typer(shared, name='first')\n"
+            "app.add_typer(shared, name='second')\n",
+            encoding="utf-8",
+        )
+        (repo / "pyproject.toml").write_text(
+            "[project]\n"
+            'name = "demo"\n'
+            'version = "0"\n'
+            "\n"
+            "[project.scripts]\n"
+            'demo = "pkg.cli:app"\n',
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            CHECKER.commands_in_repo(repo),
+            frozenset({"first status", "second status"}),
+        )
+
+    def test_command_walk_stops_recursive_parser_registration(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        src = repo / "src"
+        src.mkdir()
+        (src / "cli.py").write_text(
+            "import argparse\n"
+            "\n"
+            "class _Parser(argparse.ArgumentParser):\n"
+            "    pass\n"
+            "\n"
+            "def add_loop(subparsers: object) -> None:\n"
+            "    child = subparsers.add_parser('loop')\n"
+            "    add_loop(child.add_subparsers())\n"
+            "\n"
+            "def build_parser() -> argparse.ArgumentParser:\n"
+            "    parser = _Parser()\n"
+            "    add_loop(parser.add_subparsers())\n"
+            "    return parser\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"loop"}))
+
+    def test_command_walk_follows_public_pipeline_and_usage_registration(self) -> None:
+        repo = self.practice_repo("agent-practice-ops")
+        src = repo / "plugin" / "scripts" / "agent_ops"
+        src.mkdir(parents=True)
+        (src / "cli.py").write_text(
+            "import argparse\n"
+            "from agent_ops.pipeline_cli import register\n"
+            "from agent_ops.token_usage import configure_usage_parser\n"
+            "\n"
+            "def build_parser() -> argparse.ArgumentParser:\n"
+            "    parser = argparse.ArgumentParser()\n"
+            "    sub = parser.add_subparsers()\n"
+            "    register(sub)\n"
+            "    configure_usage_parser(sub.add_parser('usage'))\n"
+            "    return parser\n",
+            encoding="utf-8",
+        )
+        (src / "pipeline_cli.py").write_text(
+            "def register(subparsers: object) -> None:\n"
+            "    subparsers.add_parser('pipeline')\n",
+            encoding="utf-8",
+        )
+        (src / "token_usage.py").write_text(
+            "def configure_usage_parser(parser: object) -> None:\n"
+            "    parser.add_argument('--since')\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            CHECKER.commands_in_repo(repo), frozenset({"pipeline", "usage"})
+        )
+
+    def test_command_walk_combines_declared_typer_and_argparse_clis(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        src = repo / "src" / "pkg"
+        src.mkdir(parents=True)
+        (src / "typer_cli.py").write_text(
+            "import typer\n"
+            "\n"
+            "app = typer.Typer()\n"
+            "\n"
+            "@app.command()\n"
+            "def status() -> None:\n"
+            "    return None\n",
+            encoding="utf-8",
+        )
+        (src / "argparse_cli.py").write_text(
+            "import argparse\n"
+            "\n"
+            "def build_parser() -> argparse.ArgumentParser:\n"
+            "    parser = argparse.ArgumentParser()\n"
+            "    sub = parser.add_subparsers()\n"
+            "    sub.add_parser('check')\n"
+            "    return parser\n"
+            "\n"
+            "def main() -> None:\n"
+            "    build_parser()\n",
+            encoding="utf-8",
+        )
+        (src / "unrelated.py").write_text(
+            "import argparse\n"
+            "\n"
+            "def serve() -> None:\n"
+            "    parser = argparse.ArgumentParser()\n"
+            "    sub = parser.add_subparsers()\n"
+            "    sub.add_parser('internal')\n",
+            encoding="utf-8",
+        )
+        (repo / "pyproject.toml").write_text(
+            "[project]\n"
+            'name = "demo"\n'
+            'version = "0"\n'
+            "\n"
+            "[project.scripts]\n"
+            'demo = "pkg.typer_cli:app"\n'
+            'demo-check = "pkg.argparse_cli:main"\n',
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            CHECKER.commands_in_repo(repo), frozenset({"check", "status"})
+        )
+
+    def test_command_walk_reports_invalid_python_source(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        src = repo / "src"
+        src.mkdir()
+        (src / "cli.py").write_text("def invalid(:\n", encoding="utf-8")
+        with self.assertRaisesRegex(
+            CHECKER.CheckError, r"invalid Python source.*cli.py"
+        ):
+            CHECKER.commands_in_repo(repo)
+
+    def test_command_walk_reports_invalid_pyproject_toml(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        (repo / "pyproject.toml").write_text("[project\n", encoding="utf-8")
+        with self.assertRaisesRegex(CHECKER.CheckError, r"invalid .*pyproject.toml"):
+            CHECKER.commands_in_repo(repo)
+
     def test_reference_only_repo_without_an_installer_matches(self) -> None:
         self.practice_repo("agent-practice-building")
         tools = self.suite / "docs" / "tools"
@@ -436,6 +561,60 @@ class ManualSyncTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 1)
         self.assertEqual(completed.stdout, "missing skill docs write-readably\n")
         self.assertEqual(completed.stderr, "")
+
+    def test_prose_inventory_and_reference_only_flags(self) -> None:
+        repo = self.practice_repo("demo")
+        skill = repo / "skills" / "lookup"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").touch()
+        (repo / "pyproject.toml").write_text('[project.scripts]\npick="demo:main"')
+        tools = self.suite / "docs" / "tools"
+        tools.mkdir(parents=True)
+        (tools / "demo.html").write_text(
+            "<p>The <code>lookup</code> skill uses <code>pick</code>.</p>"
+            "<h2>Install</h2><p>Use <code>--cli-only</code> or <code>--host codex,retired</code>.</p>"
+        )
+        self.manifest({"demo": {"repo": "demo"}})
+        findings = CHECKER.check_sync(self.suite, self.repos)
+        self.assertEqual(
+            [item.line for item in findings],
+            [
+                "removed flag demo --cli-only",
+                "removed flag demo --host=codex",
+                "removed flag demo --host=retired",
+            ],
+        )
+
+    def test_installer_options_in_examples_and_attached_practices(self) -> None:
+        repo = self.practice_repo("demo")
+        (repo / "install.sh").write_text(
+            "case $1 in\n--check-renderer|--with-extra) exit 0 ;;\nesac\n"
+        )
+        tools = self.suite / "docs" / "tools"
+        tools.mkdir(parents=True)
+        (tools / "demo.html").write_text(
+            "<h2>Install Demo</h2><pre><code>cd demo\nsh ./install.sh --check-renderer"
+            "\nuv tool install --reinstall demo</code></pre><code>--retired</code>"
+        )
+        self.manifest(
+            {
+                "demo": {"repo": "demo"},
+                "extra": {"attaches_to": "demo", "flag": "--with-extra"},
+            }
+        )
+        lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
+        self.assertEqual(
+            lines, ["missing flag demo --with-extra", "removed flag demo --retired"]
+        )
+        (tools / "demo.html").unlink()
+        lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
+        self.assertEqual(lines, ["missing page demo docs/tools/demo.html"])
+
+    def test_unreadable_manifest_reports_error(self) -> None:
+        (self.suite / "suite-manifest.json").write_bytes(b"\xff")
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(CHECKER.main(["--suite-root", str(self.suite)]), 2)
+        self.assertIn("suite-manifest.json", errors.getvalue())
 
     def test_default_repos_root_is_the_parent_of_agent_practice_suite(self) -> None:
         suite = Path("/tmp/agent-practice-suite/.worktrees/dispatch-example")

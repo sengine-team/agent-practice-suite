@@ -20,6 +20,8 @@ set -o pipefail
 
 Use Node.js 24.8 or later, npm, just, lychee 0.24.2, and the Playwright Node package with a compatible Chromium.
 
+The manual sync fixtures need Python 3.12 or later. Run them with the installer and doctor tests using `just test`. Use `just manual-sync` for the separate comparison with sibling checkouts.
+
 The installer tests need Bash 5.2 or later, jq, flock, and a writable temporary directory that permits execution. Set TMPDIR before Launch if the default temporary filesystem uses noexec.
 
 If Playwright is installed outside the checkout, set NODE_PATH to its parent node_modules directory.

@@ -1,5 +1,6 @@
 {
   "graph_rule": 1,
+  "identity_origin": "580de549087b6dda75f1bf4119fe79b45c482df4",
   "sections": {
     "arch-dead-shim": {},
     "arch-middle-man": {},
@@ -105,6 +106,11 @@
       },
       "docs/tools/builds.html <> docs/tools/sprawl.html": {
         "value": 9
+      },
+      "docs/tools/docs.html <> docs/tools/ops.html": {
+        "accepted": "2026-12-11",
+        "reason": "Preserve the shared manual markup already shipped in the Docs and Ops pages at d51e68e.",
+        "value": 13
       },
       "docs/tools/ops.html <> docs/tools/quota-select.html": {
         "value": 9

@@ -7,7 +7,7 @@ check:
 test:
     bash tests/test_install_suite.bash
     bash tests/test_suite_doctor.bash
-    python3 -m unittest tests.test_manual_sync
+    python3 -B -m unittest discover -s tests -p test_manual_sync.py
 
 # Compare the twelve practice pages with sibling checkouts.
 manual-sync:
@@ -17,6 +17,6 @@ manual-sync:
 agent-practice-sprawl *ARGS:
     agent-practice-sprawl check {{ARGS}}
 
-# Run the local gate: manual checks, installer tests, and Sprawl.
+# Run the local gate: manual checks, fixture tests, and Sprawl.
 ci: check test
     agent-practice-sprawl check --strict --no-update

@@ -45,22 +45,12 @@ test -f docs/guide.md</code></pre></li>
 knowledge-remember show guide-location</code></pre>
         <h2>Install Shared Knowledge</h2>
         <p>
-          Select the version you intend to run, build its archive and unpack it
-          before running its installer. The launchers refer to this stable
-          location.
+          The installer stages a release under your data directory and registers each agent host you select. <code>--setup</code> creates or adopts the facts checkout. <code>--host none</code> installs the commands without a host plugin. <code>--user</code> remains an alias for that mode.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-shared-knowledge.git
 cd agent-practice-shared-knowledge
-git switch --detach f83dc08  # Revision covered by this guide.
-just package
-version=$(cat VERSION)
-releases="${XDG_DATA_HOME:-$HOME/.local/share}/agent-knowledge/releases"
-mkdir -p "$releases"
-tar -xzf "dist/agent-knowledge-$version.tar.gz" -C "$releases"
-cd "$releases/agent-knowledge-$version"
-./install.sh --user
+./install.sh --host auto --setup
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
-agent-knowledge setup
 agent-knowledge doctor</code></pre>
         <h2>Project inputs</h2>
         <p>Typed scopes shipped in <code>f83dc08</code>. Choose one selector for a fact, such as <code>host:laptop</code>, <code>division:books</code>, <code>team:platform</code>, <code>project:sample</code>, <code>domain:storage</code> or <code>topic:backups</code>. The scope describes what the fact concerns. The separate machine field says where it was checked.</p>
@@ -72,12 +62,7 @@ agent-knowledge doctor</code></pre>
         <h2>What ships</h2>
         <p>agent-knowledge setup creates or adopts the facts checkout. doctor reports where commands will read and write. knowledge-remember fact writes a checked observation, propose submits a rule change for review, search ranks matches, index lists facts, show opens one by slug and project prints the inferred project name.</p>
         <p><code>knowledge-review list</code> shows proposals. <code>knowledge-review facts</code> lists fact records. In managed sync mode approve applies a proposal and reject records its rejection. knowledge-sync exchanges local and remote Git commits. Ordinary Git remotes use the host’s push permissions. An optional managed Git server checks pushes in a pre-receive hook and gives writers, approvers and owners separate roles. Its post-receive hook mirrors accepted updates when the operator configures a mirror remote.</p>
-        <p>Install the optional agent plugin to use its skill and hook. From the unpacked release, run <code>scripts/build-plugin</code>. For Claude Code, register the resulting marketplace and install the plugin as shown below. The launcher needs Python 3.13 or later. The <code>SessionStart</code> hook looks up project facts when an agent opens a session. The using-knowledge skill tells the agent when to look up and record facts. The optional <code>knowledge-semantic</code> service supports meaning-based lookup: serve starts it, refresh updates its index, search queries it and health reports its condition.</p>
-        <p>Run these commands in the unpacked release to connect Claude Code to the facts store.</p>
-        <pre><code>markets="$PWD/dist/$(cat VERSION)"
-claude plugin marketplace add "$markets/claude"
-claude plugin install agent-knowledge@agent-knowledge-local
-claude mcp list</code></pre>
+        <p><code>./install.sh --host auto</code> registers Claude Code, Codex, Grok, and Antigravity when those programs are on PATH. The launcher needs Python 3.13 or later. The <code>SessionStart</code> hook looks up project facts when an agent opens a session. The using-knowledge skill tells the agent when to look up and record facts. The optional <code>knowledge-semantic</code> service supports meaning-based lookup: serve starts it, refresh updates its index, search queries it and health reports its condition.</p>
         <p>An agent can also use the Model Context Protocol (MCP) over standard input and output. knowledge_search finds matching facts, knowledge_index lists their summaries, knowledge_show retrieves one record, knowledge_fact saves a verified fact and knowledge_propose submits a rule change. For example, call <code>knowledge_index</code> with <code>{"scope":"team:platform"}</code> to list that team’s facts. The plugin accepts the legacy project argument too.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·

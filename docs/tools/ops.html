@@ -55,8 +55,7 @@ agent-ops events</code></pre>
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-ops.git
 cd agent-practice-ops
-host=codex  # Choose claude, codex, grok, or agy.
-./install.sh &quot;$host&quot;
+./install.sh --host auto
 agent-ops --help</code></pre>
         <h2>Project inputs</h2>
         <p>Use a reviewed Markdown plan, a Git checkout and a command the worker can run to prove completion. For named module scopes, install Sprawl, a checker that measures source modules and records which paths belong to each one. Use a module name from the project’s <code>agent-practice-sprawl.toml</code>.</p>

@@ -49,16 +49,11 @@ ls docs/retry.*
         <p>Change “40” to “80” in the example and update the resume row to 81. Render again and open the SVG to check both labels.</p>
         <h2>Install Diagramming</h2>
         <p>
-          Run these commands in a separate checkout, then open your project in a new agent session.
+          Install Java and Graphviz, or provide them with mise. Then run the installer in a separate checkout. <code>--check-renderer</code> verifies PlantUML before registration.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-diagramming.git
 cd agent-practice-diagramming
-mise trust mise.toml
-mise trust plugin/skills/explain-with-plantuml/runtime/mise.toml
-mise install
-plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check-bundled
-host=codex  # Choose claude, codex, grok, or agy.
-sh ./install.sh &quot;$host&quot;</code></pre>
+./install.sh --host auto --check-renderer</code></pre>
         <h2>Project inputs</h2>
         <p>Supply a question the drawing should answer, the code or document to trace, and the destination for the source and image.</p>
         <h2>Apply it to a repository</h2>

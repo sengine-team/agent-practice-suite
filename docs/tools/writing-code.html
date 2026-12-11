@@ -44,20 +44,11 @@ just typecheck
 just test</code></pre>
         <h2>Install Writing Code</h2>
         <p>
-          Build once with Python 3.12+ and just, then run the block for your host. Claude Code and Codex install the language plugin. The Grok block installs only its edit and stop hooks. Replace <code>writing-python</code> with your chosen language plugin.
+          Python 3.12 or later and just are required. The installer registers the languages you name for each agent host on PATH. <code>--host none</code> builds artifacts without registering a host.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-writing-code.git
 cd agent-practice-writing-code
-just build
-# Claude Code
-claude plugin marketplace add &quot;$PWD/dist/claude-local&quot;
-claude plugin install writing-python@agent-practice-writing-code-local
-# Codex
-codex plugin marketplace add &quot;$PWD/dist/codex-local&quot;
-codex plugin add writing-python@agent-practice-writing-code-local
-bash dist/codex-local/plugins/writing-python/hooks/codex/install_codex_hooks.sh
-# Grok hook installer
-bash dist/claude-local/plugins/writing-python/hooks/grok/install_grok_hooks.sh</code></pre>
+./install.sh --host auto --lang python,rust</code></pre>
         <h2>Project inputs</h2>
         <p>Use existing commands for the package that owns the changed file. Explicit overrides go in <code>python-conventions.toml</code>, <code>rust-conventions.toml</code>, <code>cpp-conventions.toml</code>, package-local <code>typescript-conventions.toml</code>, or <code>shell-conventions.toml</code>. A gate is the set of commands the project requires before accepting a change. The Python table is <code>[gate]</code>. Bash and POSIX shell use <code>[bash.gate]</code> and <code>[posix.gate]</code>.</p>
         <h2>Apply it to a repository</h2>

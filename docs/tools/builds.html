@@ -50,8 +50,7 @@ just test tests/test_import.py -k resume</code></pre>
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-builds.git
 cd agent-practice-builds
-host=codex  # Choose claude, codex, grok, or agy.
-sh ./install.sh &quot;$host&quot;</code></pre>
+./install.sh --host codex</code></pre>
         <h2>Project inputs</h2>
         <p>The source of truth is the current CI job, native test configuration and repository instructions. Preserve setup, environment, argument boundaries and working directory when you wrap an existing command.</p>
         <h2>Apply it to a repository</h2>

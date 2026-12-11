@@ -43,21 +43,11 @@
 # docs/interviews/2026-12-11-resume-import.md</code></pre>
         <h2>Install Intake</h2>
         <p>
-          Choose the block for your host. Copy skills into a project skills
-          directory for project-only use.
+          Run the installer in a separate checkout. It registers the skills for each agent host you select. The copy command below is for one project and is not part of host installation.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-intake.git
 cd agent-practice-intake
-# Grok
-grok plugin install ./plugin --trust
-# Antigravity
-agy plugin install ./plugin
-# Codex (user skills)
-mkdir -p &quot;$HOME/.agents/skills&quot;
-cp -R plugin/skills/. &quot;$HOME/.agents/skills/&quot;
-# Claude Code (user skills)
-mkdir -p &quot;$HOME/.claude/skills&quot;
-cp -R plugin/skills/. &quot;$HOME/.claude/skills/&quot;</code></pre>
+./install.sh --host auto</code></pre>
         <p>For a single Codex project, run the following from the Intake checkout. Set <code>target</code> to the existing project’s root. Copy just the interview skill if that is all the project uses.</p>
         <pre><code>target=/absolute/path/to/your/project
 mkdir -p "$target/.agents/skills"

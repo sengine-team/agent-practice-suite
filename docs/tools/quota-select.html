@@ -45,11 +45,11 @@ jq -n --argjson now "$(date +%s%3N)" --arg reset "$(date -u -d '+4 hours' +%FT%T
         <p>Without an override, the empty cache yields JSON with a null agent, skip reasons and exit 3. An invalid profile or task exits 2.</p>
         <h2>Install Quota Select</h2>
         <p>
-          Run these commands in a separate checkout, then open your project in a new agent session.
+          The installer wraps <code>uv tool install</code>. Quota Select is a CLI. A <code>--host</code> value is accepted and does not register a plugin.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-quota-select.git
 cd agent-practice-quota-select
-uv tool install --editable .
+./install.sh --host none
 agent-practice-quota-select --help</code></pre>
         <h2>Project inputs</h2>
         <p>For real usage, point --cache to your collector’s directory of &lt;agent&gt;-limits*.json files. Each weekly entry has a label of Weekly (7-day), Weekly or Monthly allowance, and its title is absent or Weekly. Supply fresh provider limit records and a task from <code>profiles.toml</code>. Use --profiles FILE to select your own. Otherwise the picker checks ~/.config/agent-practice-quota-select/profiles.toml (under <code>XDG_CONFIG_HOME</code> when set), then its bundled profiles.</p>

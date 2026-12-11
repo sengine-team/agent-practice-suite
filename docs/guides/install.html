@@ -116,8 +116,7 @@
           <pre>$ mkdir -p ~/tools &amp;&amp; cd ~/tools
 $ git clone https://github.com/ntwest/agent-practice-builds.git
 $ cd agent-practice-builds
-$ host=codex  # Pick the CLI you use: claude, codex, grok, or agy
-$ sh ./install.sh "$host"
+$ ./install.sh --host codex  # Or claude, grok, agy, or auto
 Registered local plugin: agent-practice-builds (host: codex)
 Installed skills: agent-practice-builds, bug-fix, investigate, ...
 Installed hook: PreToolUse (pytest reminder)</pre>
@@ -143,6 +142,33 @@ Installed hook: PreToolUse (pytest reminder)</pre>
           </p>
         </div>
 
+        <h2>Install a profile with one command</h2>
+        <p>
+          The suite checkout can install several practices together. It clones
+          or updates the selected repositories and runs each
+          <code>./install.sh</code>. Building and Research stay reference-only.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Standalone profile, the default</div>
+          <pre>$ git clone https://github.com/ntwest/agent-practice-suite.git
+$ cd agent-practice-suite
+$ ./install-suite.sh --host auto</pre>
+        </div>
+        <p>
+          <code>--profile core</code>, also accepted as
+          <code>--profile minimal</code>, installs Builds, Architecture, Intake,
+          Writing Code, and Sprawl. <code>standalone</code> adds Docs with the
+          writing-docs skills, Diagramming, and Shared Knowledge.
+          <code>full</code> also installs Ops and Quota Select. Ops runs first
+          so later Codex hook installers can trust their hooks.
+          <code>--dry-run</code> prints the plan and changes nothing.
+          <code>--list</code> prints the practices in a profile.
+          <code>--practices builds,docs</code> installs only those ids.
+          Checkouts already on disk can be reused with
+          <code>--source-dir</code>. Otherwise the installer stores them under
+          <code>$XDG_DATA_HOME/agent-practices/repos/</code>.
+        </p>
+
         <h2>Pick the next practices by what you need</h2>
         <p>
           Each package lives in its own repository. Run clone and install
@@ -165,17 +191,19 @@ Installed hook: PreToolUse (pytest reminder)</pre>
             <span class="badge">Standalone</span> — static structure checker
             that catches oversized files, complexity spikes, and forbidden
             imports between folders. Uses Python’s <code>uv</code> tool runner
-            (a fast Python environment and CLI installer). You can install just
-            the CLI (<code>sh ./install.sh --cli-only</code>) or include agent
-            host registration.
+            (a fast Python environment and CLI installer).
+            <code>./install.sh --host none</code> installs the CLI only.
+            <code>--cli-only</code> remains an alias for that mode.
+            <code>--host auto</code> also registers the agent hosts found on
+            PATH.
           </li>
           <li>
             <a href="../tools/writing-code.html">Writing Code</a>
             <span class="badge">Standalone</span> — language-specific coding and
             review playbooks (such as Python and Rust) that run your project’s
             strict checks before finishing. Builds local marketplaces per
-            language and registers host roles and hooks. (Antigravity does not
-            currently have a documented installer for this package.)
+            language and registers host roles and hooks for Claude, Codex, Grok,
+            and Antigravity.
           </li>
           <li>
             <a href="../tools/architecture.html">Architecture</a>
@@ -251,16 +279,15 @@ Installed hook: PreToolUse (pytest reminder)</pre>
           (<code>agent-practice-docs mcp</code>) so your coding agent can search
           project decisions directly instead of grepping random files. Make sure
           <code>uv</code> (Python tool manager) and <code>just</code> are on
-          your <code>PATH</code> first.
+          your <code>PATH</code> first. <code>just install</code> accepts the
+          same arguments as <code>./install.sh</code>.
         </p>
         <div class="terminal-block">
           <div class="block-label">Install Docs CLI and register your host</div>
           <pre>$ cd ~/tools
 $ git clone https://github.com/ntwest/agent-practice-docs.git
 $ cd agent-practice-docs
-$ sh ./install.sh local --host none
-$ host=codex  # Choose claude, codex, grok, or agy
-$ just install-agent-practice-docs "$host"
+$ ./install.sh --host auto
 $ agent-practice-docs --help
 Usage: agent-practice-docs [OPTIONS] COMMAND [ARGS]...
   search, reindex, check, context-init, mcp, ...</pre>
@@ -280,7 +307,7 @@ Usage: agent-practice-docs [OPTIONS] COMMAND [ARGS]...
           <code>agent-practice-docs search &lt;term&gt;</code> in your shell —
           both should point to the exact same file. To also install the optional
           readability writing skills, run
-          <code>sh ./install.sh writing-docs --host "$host"</code>.
+          <code>./install.sh --host auto --with-writing-docs</code>.
         </p>
 
         <h2>Set up Shared Knowledge (optional cross-repo facts)</h2>
@@ -292,58 +319,21 @@ Usage: agent-practice-docs [OPTIONS] COMMAND [ARGS]...
           <code>flock</code>, and a configured Git user name and email.
         </p>
         <p>
-          The block below builds a versioned release tarball from a specific
-          revision and unpacks it into a permanent folder under
-          <code>~/.local/share/agent-knowledge/releases</code>. Keep that folder
-          in place, because the installed launchers point to it.
+          The installer stages a release under your data directory and registers
+          each agent host you select. <code>--setup</code> creates or adopts the
+          facts checkout. <code>--host none</code> installs the commands without
+          registering a host. <code>--user</code> remains an alias for that mode.
         </p>
         <div class="terminal-block">
-          <div class="block-label">Build and install Shared Knowledge</div>
+          <div class="block-label">Install Shared Knowledge and register your host</div>
           <pre>$ cd ~/tools
 $ git clone https://github.com/ntwest/agent-practice-shared-knowledge.git
 $ cd agent-practice-shared-knowledge
-$ git switch --detach c16c1a0  # Revision covered by this guide
-$ just package
-$ version=$(cat VERSION)
-$ releases="${XDG_DATA_HOME:-$HOME/.local/share}/agent-knowledge/releases"
-$ mkdir -p "$releases"
-$ tar -xzf "dist/agent-knowledge-$version.tar.gz" -C "$releases"
-$ cd "$releases/agent-knowledge-$version"
-$ ./install.sh --user
+$ ./install.sh --host auto --setup
 $ export PATH="$HOME/.local/bin:$PATH"
-$ agent-knowledge setup
 $ agent-knowledge doctor
 OK: git identity configured
 OK: knowledge checkout ready</pre>
-        </div>
-        <p>
-          To also let your coding agent search Shared Knowledge via MCP (needs
-          Python 3.13+), build the host adapters from the unpacked release
-          directory and run only the lines for the coding agent CLI you use:
-        </p>
-        <div class="terminal-block">
-          <div class="block-label">Register Shared Knowledge with your agent host</div>
-          <pre>$ scripts/build-plugin
-$ markets="$PWD/dist/$(cat VERSION)"
-
-# Claude Code (loads MCP automatically from the plugin)
-$ claude plugin marketplace add "$markets/claude"
-$ claude plugin install agent-knowledge@agent-knowledge-local
-$ claude mcp list
-
-# Codex (register plugin and MCP server separately)
-$ codex plugin marketplace add "$markets/codex"
-$ codex plugin add agent-knowledge@agent-knowledge-local
-$ codex mcp add knowledge -- "$markets/codex/plugins/agent-knowledge/mcp/knowledge-mcp"
-$ codex mcp get knowledge
-
-# Grok (register MCP manually if the plugin does not expose it)
-$ grok plugin install "$markets/claude/plugins/agent-knowledge" --trust
-$ grok mcp add knowledge -- "$markets/claude/plugins/agent-knowledge/mcp/knowledge-mcp"
-$ grok mcp doctor knowledge
-
-# Antigravity
-$ agy plugin install "$PWD/plugin"</pre>
         </div>
         <p>
           Verify it by comparing the agent’s <code>knowledge_index</code> tool

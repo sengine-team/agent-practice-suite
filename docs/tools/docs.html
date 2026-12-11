@@ -47,13 +47,11 @@ agent-practice-docs search retrieval --repo . --limit 3
         <p>Exit 0 means the check found no unbaselined errors. Warnings can still appear. Exit 1 means at least one unbaselined error remains.</p>
         <h2>Install Docs</h2>
         <p>
-          Use Bash and uv for the CLI installer. The last command uses just to register the tool with your agent. Start a new session in your project afterwards.
+          Use Bash and uv. <code>just install</code> accepts the same arguments as <code>./install.sh</code>. Start a new session in your project afterwards.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-docs.git
 cd agent-practice-docs
-sh ./install.sh local --host none
-host=codex  # Choose claude, codex, grok, or agy.
-just install-agent-practice-docs &quot;$host&quot;</code></pre>
+./install.sh --host auto</code></pre>
         <h2>Project inputs</h2>
         <p>Use repository Markdown and <code>agent-practice-docs.toml</code> for project settings. Commit authored documents and ignore <code>.agent-practice-docs/</code>. Machine settings come from AGENT_PRACTICE_DOCS_CONFIG or the user’s agent-practice-docs/config.toml under the XDG config directory, normally <code>~/.config</code>. Private memory profiles use memory.toml.</p>
         <h2>Apply it to a repository</h2>
@@ -61,7 +59,7 @@ just install-agent-practice-docs &quot;$host&quot;</code></pre>
         <h2>Standalone and with Ops</h2>
         <p>You can run every documentation query in the shell. Ops is an optional program that assigns tasks and records results across sessions. Its workers can use the same repository index to find a decision or resume from a saved handoff.</p>
         <h2>What ships</h2>
-        <p>The <code>SessionStart</code> hook takes a documentation snapshot when a host session opens. The <code>Stop</code> hook runs the completion check when it ends. For an agent client that uses the Model Context Protocol (MCP), agent-practice-docs mcp serves document operations over standard input and output. To add the two prose-editing skills, run <code>sh ./install.sh writing-docs --host codex</code> in the installer checkout, substituting your agent host for Codex.</p>
+        <p>The <code>SessionStart</code> hook takes a documentation snapshot when a host session opens. The <code>Stop</code> hook runs the completion check when it ends. For an agent client that uses the Model Context Protocol (MCP), agent-practice-docs mcp serves document operations over standard input and output. To add the two prose-editing skills, run <code>./install.sh --host auto --with-writing-docs</code> in the installer checkout.</p>
         <h3>Skills you can ask your agent to use</h3>
         <dl>
         <dt><code>using-agent-practice-docs</code></dt>

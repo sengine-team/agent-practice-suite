@@ -46,12 +46,13 @@ git commit -m "Record starting module budgets"</code></pre></li>
 agent-practice-sprawl check --no-update</code></pre>
         <h2>Install Sprawl</h2>
         <p>
-          Use the CLI-only command below for a single repo. For host
-          registration, use sh ./install.sh in its place.
+          <code>--host none</code> installs the CLI only.
+          <code>--cli-only</code> is an older alias for that mode.
+          <code>--host auto</code> also registers the agent hosts found on PATH.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-sprawl.git
 cd agent-practice-sprawl
-sh ./install.sh --cli-only
+./install.sh --host none
 agent-practice-sprawl --help</code></pre>
         <h2>Project inputs</h2>
         <p>The project config names modules, their paths, budgets and permitted imports. The committed baseline records existing measurements. The checker compares later changes with those values.</p>

@@ -6,6 +6,10 @@ The [suite manual](docs/index.html) explains how twelve Agent Practices projects
 
 Open `docs/index.html` in a browser. The pages and stylesheet use relative links and work offline. Source repository links may require access.
 
+## Install the practices
+
+[install-suite.sh](install-suite.sh) clones or updates the selected practice repositories and runs each `./install.sh`. `./install-suite.sh --help` lists the `core`, `standalone`, and `full` profiles. `minimal` is an alias of `core`. Building and Research are reference collections and are not installed.
+
 ## Check a change
 
 Install Node.js 24.8 or later with npm, just and lychee 0.24.2. Run the checks from this checkout.
@@ -15,6 +19,12 @@ just check
 ```
 
 The first check fetches HTML Validate through npm and validates every HTML page. The second checks local links and fragment identifiers in the manual and this README. It skips external URLs.
+
+```sh
+bash tests/test_install_suite.bash
+```
+
+The installer test uses temporary directories and does not clone the practice repositories.
 
 ## Publish on GitHub Pages
 

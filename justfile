@@ -3,10 +3,15 @@ check:
     npx --yes html-validate@11.28.0 'docs/**/*.html'
     lychee --offline --include-fragments README.md 'docs/**/*.html'
 
-# Run the suite installer and doctor tests.
+# Run the installer, doctor, and manual sync tests.
 test:
     bash tests/test_install_suite.bash
     bash tests/test_suite_doctor.bash
+    python3 -m unittest tests.test_manual_sync
+
+# Compare the twelve practice pages with sibling checkouts.
+manual-sync:
+    python3 scripts/check_manual_sync.py
 
 # Compare the tree with the Sprawl baseline.
 agent-practice-sprawl *ARGS:

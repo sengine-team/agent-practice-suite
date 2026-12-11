@@ -29,26 +29,91 @@
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Architecture</h1>
-        <p class="intro">An import stops after saving 40 rows. The developer wiring up Retry needs to know whether to resume at row 41 or start again. Architecture helps the team decide what the user should see and who must save enough information to make it happen.</p>
+        <p class="intro">Architecture is eight skills a coding agent follows. Five of them return a design you can review before anyone writes the code. That design covers what a person should see, who owns the authoritative state, what another program can call, how large the plan may grow, and why you chose it. <code>refactor-into-modules</code> and <code>work-within-a-module</code> then change the code. <code>verify-user-flow</code> drives the running product and records what happened. This page’s walkthrough is an import that stops after saving 40 rows. Retry has to resume at row 41, and the importer has to save the row and the checkpoint together.</p>
         <h2>How it works</h2>
         <ol>
-        <li>Open the target checkout in your coding agent. After installing the skills below, ask “Use design-a-user-flow. Trace an interrupted import through this app. Show the last saved row and what happens when I reopen it.”</li>
-        <li>The agent follows the button, importer and storage calls in your source. It asks about any recovery behavior the code leaves undecided. An example agreement is “Rows 1–40 survive a restart. Retry starts at 41. The importer saves the row and checkpoint together.”</li>
-        <li>Ask “Use decision-records to save our agreed recovery contract in <code>docs/adr/import-recovery.md</code>.” Review the proposed record and its reason. After implementation, ask the agent to stop an import, reopen the app, retry and count the rows. Record the observed count alongside the expected count.</li>
+          <li>Open the target checkout in your coding agent. After installing the skills below, ask “Use design-a-user-flow. Trace an interrupted import through this app. Show the last saved row and what happens when I reopen it.”</li>
+          <li>The agent follows the button, importer and storage calls in your source. It asks about any recovery behavior the code leaves undecided. An example agreement is “Rows 1–40 survive a restart. Retry starts at 41. The importer saves the row and checkpoint together.”</li>
+          <li>Ask “Use decision-records to save our agreed recovery contract in <code>docs/adr/import-recovery.md</code>.” Review the proposed record and its reason. After implementation, ask the agent to use <code>verify-user-flow</code> to stop an import, reopen the app, retry and count the rows. Record the observed count alongside the expected count.</li>
         </ol>
+        <p>The first prompt designs the path. The file records why you chose it. The restart count is the check against the running app. <code>design-a-user-flow</code> traces each action and the operation that saves or reads data behind it, and it raises a question when the answer would change the design or the acceptance check. Rows 1–40 are this page’s walkthrough. The skill’s own example is import 042.</p>
+        <h2>What each skill decides</h2>
+        <p>Install all eight skills together. Several link into the shared reference files under <code>design-a-user-flow</code>, so a folder copied on its own has broken links. A project can use the set with no configuration file. Ask for a skill by name, or describe the decision and let the agent choose.</p>
+        <dl>
+          <dt><code>design-a-user-flow</code></dt>
+          <dd>Designs the person’s path, including errors, keyboard focus, and recovery. In the skill’s example, file A is saved, B needs a new source, and C is waiting. After relaunch, with no import ID, the person opens Recent imports, chooses import 042, replaces B, and resumes. A keeps its original saved item ID, which shows the resume did not replace it. When the product promises programmatic access, both paths use the same operations. When it promises a handoff, a fresh client finds the work and continues.</dd>
+          <dt><code>design-module-boundaries</code></dt>
+          <dd>Gives each rule and each piece of authoritative state one owner. A derived cache, index, or view is not that state. It records who may write the authoritative state, how other parts read it, and each dependency as the caller and the contract it calls. It looks for cycles, writes that skip the owner, and the same rule copied into two callers. Before changing an existing boundary, the agent reads the earlier decision. A working prototype that needs those boundaries in steps uses <code>refactor-into-modules</code>.</dd>
+          <dt><code>design-programmatic-interfaces</code></dt>
+          <dd>Gives scripts, agents, and other programs the same domain operations a UI uses when the product has one, including when there is no UI. The surface can be a library, a command, a service, or a tool binding. Resources a caller must reopen get stable IDs. If a write can commit and then lose its reply, the contract offers lookup by a request reference known before submission, or a safe replay that returns the original outcome without repeating the edit. A caller-supplied key stored with the write is one lookup method.</dd>
+          <dt><code>refactor-into-modules</code></dt>
+          <dd>Moves one responsibility at a time out of tangled working code. It captures today’s behavior first, including partial failure and retry, then moves the rule and the right to write it together. The old entry point stays as a thin adapter where callers need compatibility. The slice is finished when that responsibility has one owner, the intended callers have moved, and the checks pass.</dd>
+          <dt><code>work-within-a-module</code></dt>
+          <dd>Makes a bounded change inside one module that already owns its behavior and public interface. Before editing, the agent records which paths may change, which are only for reading, and which are protected. It asks before editing another owner’s files, an excluded path, or a new promise the user can see. A failing check does not widen that permission. The report lists the boundary, every changed path, and each required outcome with its evidence.</dd>
+          <dt><code>scope-budget</code></dt>
+          <dd>Writes a short budget into the plan before you approve it. The budget lists each new responsibility, interface, and dependency, about how much code it adds, the outcome it serves, and its first caller. It also lists removals, any temporary adapter with the condition for deleting it, and substantive options the team rejected. It uses limits the project already states. Where the project states none, the agent proposes a budget and discusses an increase before work goes outside the agreed scope. Before adding parsing, communication between processes, authentication, retries, filesystem watching, or time handling, the agent checks code and libraries the project already has.</dd>
+          <dt><code>decision-records</code></dt>
+          <dd>Writes a record when a future maintainer could reasonably choose differently and would need the reason first. A rename, a bug fix, or building an agreed design usually belongs in the commit or the release notes. Advice stays in the conversation until you ask for a file. The record starts with the choice, the constraint, the alternative people considered, and the cost they accepted. In a project that uses Agent Practice Docs, the agent searches earlier decisions and their status before reopening one. Otherwise it looks in the project’s decision log, ADRs, or linked design docs.</dd>
+          <dt><code>verify-user-flow</code></dt>
+          <dd>Drives the running product through the agreed steps and records what it saw. Each check is Pass, Fail, or Unrun with a reason. Failed attempts stay next to a later success. When the project has feature notes or a verification skill, the agent reads those first. This skill checks the flow the design skills already agreed.</dd>
+        </dl>
+        <h2>What Architecture leaves to other practices</h2>
+        <p>The skills decide the design and name the companion that should do the next job. Each companion is a separate install. Without that companion, the agent follows your project’s conventions.</p>
+        <h3>Budgets and permitted imports</h3>
+        <p><a href="sprawl.html">Sprawl</a> measures the code, compares it with a baseline you committed, and can fail a check when a budget or a permitted import is broken. <code>scope-budget</code> writes the budget into the plan. When the project uses Sprawl, that skill runs Sprawl’s plan check. If the tool is missing, it records the check as still pending and uses the limits the project already states. <code>design-module-boundaries</code> records permitted imports in the project’s own format. When the project uses Sprawl, it also checks that tool’s module charters and line budgets.</p>
+        <p>Architecture’s contributor gate runs Sprawl on the Architecture repository only. It compares that repository’s growth and module budgets, and it does not update the baseline. The result says nothing about your project. The skills record the design. Sprawl does the measuring.</p>
+        <h3>Pictures of the design</h3>
+        <p><a href="diagramming.html">Diagramming</a> chooses the drawing tool, draws the picture, and renders it. Architecture decides when a picture helps and what it must show. Decision 0002, accepted on 2026-12-01, made that split after both plugins had started teaching how to draw and could disagree. If Diagramming is not installed, the agent still delivers the design, lists what the picture must show, and marks the drawing open.</p>
+        <p>A test in the Architecture repository fails if any shipped skill names a drawing tool or a render command. When Diagramming is installed, the handoff is <code>agent-practice-diagramming:explain-with-plantuml</code> for a design question, <code>agent-practice-diagramming:illustrate-doc</code> for a passage, and <code>agent-practice-diagramming:scan-diagrams</code> for places a picture would help.</p>
+        <h3>The interview that comes first</h3>
+        <p><a href="intake.html">Intake</a> interviews you, saves your original observation, and proposes a request you can correct. Architecture starts from an example you already have: one user action, the screen or command, and what success or failure looks like. It designs the flow, the owner of the saved state, the contract another program can call, and the checks.</p>
+        <p>Architecture does not interview stakeholders, groom a backlog, or turn requests into a scheduled run. On the Intake page, accepting a request and authorizing implementation stay separate decisions. The suite home page uses a different recovery case from this page’s 40 rows: three rows in, kill the importer after row one, and restart to three unique rows. Architecture turns that case into the flow and the ownership rule.</p>
+        <h2>What a script checks and what the agent decides</h2>
+        <p>The eight skills are instructions. Five of them return a flow, an ownership decision, a contract, a budget, or a record you review. <code>refactor-into-modules</code> and <code>work-within-a-module</code> edit the code. <code>verify-user-flow</code> drives the running product. The installer and the contributor checks are scripts. Those scripts do not design your import.</p>
+        <h3>One installer for four agents</h3>
+        <p><code>./install.sh</code> is the one entry for Claude Code (<code>claude</code>), Codex (<code>codex</code>), Grok (<code>grok</code>), and Antigravity (<code>agy</code>). It needs Bash 4.2 or newer and Python 3.9 or newer. macOS ships an older Bash, so install Bash 4.2 or newer and put it on <code>PATH</code>. With no arguments the script acts as <code>--host auto</code>. It registers every one of those four CLIs that is on <code>PATH</code>, skips the ones that are missing, and stops if it finds none. <code>--host all</code> stops before copying files if any of the four CLIs is missing. <code>--host none</code> stages the plugin and skips registration. <code>--dry-run</code> prints the plan and changes nothing.</p>
+        <p>The script copies the marketplace files and <code>plugin/</code> to <code>agent-practices/agent-practice-architecture/current</code> under <code>$XDG_DATA_HOME</code>, or under <code>~/.local/share</code> when that variable is unset. The manifest version is 0.2.0. If replacing the <code>current</code> link fails, the installer exits and leaves the existing link unchanged. A bare host name such as <code>claude</code> still works and prints a reminder to use <code>--host</code>. The installer maintainers own that old form and its removal.</p>
+        <dl>
+          <dt>Claude Code</dt>
+          <dd>Adds the local marketplace when none is present. Updates it when the staged path already matches. Removes it and adds the staged copy when it points somewhere else. Then installs the plugin, or updates it when it is already installed.</dd>
+          <dt>Codex</dt>
+          <dd>Adds the local marketplace when none is present. Leaves that marketplace in place when its root already matches the staged copy, and replaces it when the root differs. Then adds the plugin. Confirm with <code>codex plugin list --marketplace agent-practice-architecture-local</code>. Look for installed, enabled, and version 0.2.0.</dd>
+          <dt>Grok</dt>
+          <dd>Removes every entry named <code>agent-practice-architecture</code>, then installs the staged plugin with <code>--trust</code>. A second run leaves one entry. Grok’s details view shows one skill folder, not eight names. In a new session, ask which Architecture skills are available. The answer should name all eight.</dd>
+          <dt>Antigravity</dt>
+          <dd>Runs <code>agy plugin validate --strict</code> on the staged plugin, then installs that directory. The list shows the plugin enabled at version 0.2.0 with eight skills.</dd>
+        </dl>
+        <p><code>--uninstall</code> removes this plugin’s registrations. Uninstalling all four hosts also deletes this plugin’s staged directory. It leaves other directories under <code>agent-practices/</code> in place. The agents read the staged copy, so run the installer again after you pull changes, then start a new session.</p>
+        <p>An agent with no plugin installer can still read the skills. Point it at all eight <code>SKILL.md</code> files, or copy all eight skill folders together. One folder copied alone has broken links.</p>
+        <h3>Checks inside the Architecture repository</h3>
+        <p>Contributors run <code>just ci</code> in the Architecture checkout. It stops at the first failure. It checks justfile and TOML formatting, then lints shell scripts, Markdown, TOML, and YAML. Next it checks the packaged skills and their links, runs the installer tests and pytest, checks the indexed docs, and compares growth with the Sprawl baseline. That comparison does not update the baseline.</p>
+        <p>One pytest fails if a shipped skill names a drawing tool or a render command. The package check fails if the same reference file name appears in more than one skill, or if a relative link does not resolve. That gate checks the Architecture repository. It does not check your project.</p>
+        <h3>Four rules the agent applies to your design</h3>
+        <p>Four contracts live in four skills. They are rules for the agent and for the person reviewing the design. Architecture ships them as skill text, which you confirm by reading the owning skill. It does not ship them as a linter for your CI.</p>
+        <dl>
+          <dt>Race, in <code>design-module-boundaries</code></dt>
+          <dd>A check followed by a separate write is a race. The owner uses an atomic update, compare-and-set on the revision, a unique constraint, or a single writer. A derived cache, index, or view is never an input to a write. When writers can compete, the test uses the real store and expects exactly one update.</dd>
+          <dt>Compatibility, in <code>design-programmatic-interfaces</code></dt>
+          <dd>A change is compatible only when every previously legal input stays legal and every promised effect on those inputs still holds. A stated promise binds even when no test covers it.</dd>
+          <dt>Removal, in <code>refactor-into-modules</code></dt>
+          <dd>A removal names the owner who migrates callers, requires a warning on each use of the old path, and includes a delete step.</dd>
+          <dt>Coexistence, in <code>work-within-a-module</code></dt>
+          <dd>While both versions run, a newer write, then an older edit of an unrelated field, then a newer read, keeps both changes. The old writer may refuse before writing instead. A read-modify-write preserves unknown fields. For a closed set of values, handle unknown values before writing a new one.</dd>
+        </dl>
+        <h3>The proposal you review</h3>
+        <p>For a design skill, you ask in a new session after installation. The agent follows the skill and returns a flow, an ownership decision, a contract, a budget, or a record. That discussion can stay in chat until you request a file. After the code exists, <code>verify-user-flow</code> drives the running product and puts the observed result next to the expected one.</p>
+        <p><code>decision-records</code> searches Agent Practice Docs when the project uses it. Once the design is ready to build, the design skills load the matching language skill from their implementation guide. The Architecture overview calls that companion Agent Practice Writing Code. Agent Practice Builds matters to contributors of the Architecture repository. Its optional hook can suggest <code>just test</code> when someone runs pytest from that checkout’s root.</p>
         <h2>Try it</h2>
-        <p>At the repository root, inspect the file the agent wrote. A design discussion can stay entirely in chat until you request a record.</p>
+        <p>After you ask for the record, inspect <code>docs/adr/import-recovery.md</code> at the project root. Until you ask, the discussion stays in chat and that file is not written.</p>
         <pre><code>git status --short --untracked-files=all
 # Example: ?? docs/adr/import-recovery.md</code></pre>
         <h2>Install Architecture</h2>
-        <p>
-          Run these commands in a separate checkout, then open your project in a new agent session.
-        </p>
+        <p>Run these commands in a separate checkout, then open your project in a new agent session. The same script accepts <code>--host claude</code>, <code>--host grok</code>, and <code>--host agy</code>.</p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-architecture.git
 cd agent-practice-architecture
 ./install.sh --host codex</code></pre>
         <h2>Project inputs</h2>
-        <p>Supply one user action, the relevant screen or command, and an example of success or failure. Existing decision records and module ownership notes give the agent constraints it can check against the code.</p>
+        <p>Supply one user action, the relevant screen or command, and an example of success or failure. Existing decision records and module ownership notes give the agent constraints it can check against the code. The skills read project instructions such as <code>AGENTS.md</code> or <code>CLAUDE.md</code> for keyboard conventions, budget limits, and approval rules. Put those rules in the project, where the skills will read them.</p>
         <h2>Apply it to a repository</h2>
         <p>Start a new host session in the project after installation. Pick the skill for the decision in front of you. A project can use all eight without adding configuration.</p>
         <h2>Standalone and with Ops</h2>
@@ -57,22 +122,22 @@ cd agent-practice-architecture
         <p>These skills are instructions a coding agent follows when asked. The package requires no background hook or separate command server.</p>
         <h3>Skills you can ask your agent to use</h3>
         <dl>
-        <dt><code>decision-records</code></dt>
-        <dd>Write down a lasting design choice, the alternatives and why the team chose it.</dd>
-        <dt><code>design-a-user-flow</code></dt>
-        <dd>Trace what a person does and sees, including how they recover from failure.</dd>
-        <dt><code>design-module-boundaries</code></dt>
-        <dd>Decide which component owns a responsibility and what other components can ask of it.</dd>
-        <dt><code>design-programmatic-interfaces</code></dt>
-        <dd>Design the command or API another program needs to carry out a user task.</dd>
-        <dt><code>refactor-into-modules</code></dt>
-        <dd>Split working code in small steps while preserving observable behavior.</dd>
-        <dt><code>scope-budget</code></dt>
-        <dd>Check whether a proposed change fits the project’s limits before committing to the design.</dd>
-        <dt><code>verify-user-flow</code></dt>
-        <dd>Drive the running product through the agreed steps and record the actual outcome.</dd>
-        <dt><code>work-within-a-module</code></dt>
-        <dd>Change one component within its existing contract and check its callers still work.</dd>
+          <dt><code>decision-records</code></dt>
+          <dd>Write down a lasting design choice, the alternatives and why the team chose it.</dd>
+          <dt><code>design-a-user-flow</code></dt>
+          <dd>Trace what a person does and sees, including how they recover from failure.</dd>
+          <dt><code>design-module-boundaries</code></dt>
+          <dd>Decide which component owns a responsibility and what other components can ask of it.</dd>
+          <dt><code>design-programmatic-interfaces</code></dt>
+          <dd>Design the command or API another program needs to carry out a user task.</dd>
+          <dt><code>refactor-into-modules</code></dt>
+          <dd>Split working code in small steps while preserving observable behavior.</dd>
+          <dt><code>scope-budget</code></dt>
+          <dd>Check whether a proposed change fits the project’s limits before committing to the design.</dd>
+          <dt><code>verify-user-flow</code></dt>
+          <dd>Drive the running product through the agreed steps and record the actual outcome.</dd>
+          <dt><code>work-within-a-module</code></dt>
+          <dd>Change one component within its existing contract and check its callers still work.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·

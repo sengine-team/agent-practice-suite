@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,32 +29,27 @@
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Diagramming</h1>
-        <p class="intro">Trace a decision with an editable diagram.</p>
+        <p class="intro">A recovery note says “resume the import” but leaves out who reads the checkpoint. Diagramming turns that exchange into an editable drawing you can compare with the code.</p>
         <h2>How it works</h2>
-        <p>
-          The skills scan a repository for useful diagrams, illustrate a
-          document or explain a specific interaction. The renderer turns
-          PlantUML source into an image locally. Keep the source beside a
-          diagram that documents a design.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Choose the flow and output location in the request. The renderer can
-          use pinned Java and Graphviz through mise. Set
-          AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 to use system tools on
-          PATH.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Ask: “Draw the retry path for an interrupted import, including where
-            the application reads the saved position.”
-          </p>
-        </aside>
+        <ol>
+        <li>In your project, ask “Use explain-with-plantuml to trace a restart. Save <code>docs/retry.puml</code> and render <code>docs/retry.svg</code>.” The agent follows the actual calls. For a two-part importer, the editable text might look like this.
+<pre><code>@startuml
+Importer -&gt; Store: Read last committed row
+Store --&gt; Importer: 40
+Importer -&gt; Importer: Resume at row 41
+@enduml</code></pre></li>
+        <li>The local PlantUML launcher reads the source and writes the SVG. From the project root you can repeat the render yourself. Set renderer to the absolute path of the launcher in the diagramming checkout you installed below.
+<pre><code>renderer=/absolute/path/to/agent-practice-diagramming/plugin/skills/explain-with-plantuml/scripts/plantuml
+"$renderer" -tsvg docs/retry.puml
+ls docs/retry.*
+# docs/retry.puml  docs/retry.svg</code></pre></li>
+        <li>Check the arrows against the importer and storage implementation. Embed the SVG beside the recovery paragraph with a text description, then commit both files so later edits can be rendered again.</li>
+        </ol>
+        <h2>Try it</h2>
+        <p>Change “40” to “80” in the example and update the resume row to 81. Render again and open the SVG to check both labels.</p>
         <h2>Install Diagramming</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Run these commands in a separate checkout, then open your project in a new agent session.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-diagramming.git
 cd agent-practice-diagramming
@@ -64,45 +59,23 @@ mise install
 plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check-bundled
 host=codex  # Choose claude, codex, grok, or agy.
 sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Project inputs</h2>
+        <p>Supply a question the drawing should answer, the code or document to trace, and the destination for the source and image.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Choose a question a reader cannot answer from the prose. For recovery,
-          show where the importer writes the checkpoint and where it reads it on
-          restart. Render the diagram, follow the arrows against the code and
-          store the .puml and SVG beside the passage with alt text.
-        </p>
-        <h2>Review the drawing against the implementation</h2>
-        <p>
-          For an interrupted import, label the durable write and the next read.
-          Ask a second reader where recovery resumes. If the reader cannot tell
-          whether a row or a batch is committed, revise the labels in the
-          PlantUML source and render again. Keep the checked SVG with the text
-          that uses it.
-        </p>
+        <p>Run the install block in its own checkout. Open the target repository in your agent and ask for the drawing. The launcher uses mise to locate Java and Graphviz. For system Java 17+ and Graphviz, set AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Render a local diagram. Attach the same editable source and image to a
-          worker handoff.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Keep the diagram with the document. The bundled launcher uses the
-          renderer runtime. For system Java 17+ and Graphviz set
-          AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1. PLANTUML_PREFIX selects
-          the optional standalone launcher prefix.
-        </p>
+        <p>Render and inspect the picture locally. Ops is an optional service that assigns and tracks agent work. In a managed run, include the source and image in the worker handoff so the next worker can check the same interaction.</p>
         <h2>What ships</h2>
-        <p>
-          The plantuml launcher and setup-plantuml support local rendering. The
-          plugin ships skills without hooks or an MCP server. Architecture can
-          supply the flow and Building has worked examples.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>explain-with-plantuml</code></li>
-          <li><code>illustrate-doc</code></li>
-          <li><code>scan-diagrams</code></li>
-        </ul>
+        <p>The plantuml launcher renders text into pictures. setup-plantuml checks the bundled runtime and can install a standalone launcher under PLANTUML_PREFIX. The three agent skills below use those tools without lifecycle hooks or a tool server.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>explain-with-plantuml</code></dt>
+        <dd>Trace a specific interaction and render an editable PlantUML explanation.</dd>
+        <dt><code>illustrate-doc</code></dt>
+        <dd>Add a diagram where a reader needs help understanding a particular passage.</dd>
+        <dt><code>scan-diagrams</code></dt>
+        <dd>Survey existing documentation and code to find missing or outdated diagrams.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-diagramming"

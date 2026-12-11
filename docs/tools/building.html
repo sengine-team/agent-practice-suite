@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,28 +29,20 @@
       <article>
         <p class="eyebrow">Research collections</p>
         <h1>Building</h1>
-        <p class="intro">
-          Find worked examples of agent design and verification.
-        </p>
+        <p class="intro">A plan promises that keyboard navigation works. Before accepting it, you need to know what someone actually pressed and what they saw. Building collects worked studies that distinguish a planner’s answer from a test of the running product.</p>
         <h2>How it works</h2>
-        <p>
-          Read the reports for evidence from verification trials, the references
-          for interface design and the diagram index for worked examples.
-          Architecture packages the design skills used for new work.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          This is a collection of documents. Choose a report by question and
-          follow its supporting notes. To contribute a study, keep evidence
-          under research_notes/ and the written result under reports/.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Start with reports/agent-verification-patterns.md to compare ways of
-            checking whether a change worked.
-          </p>
-        </aside>
+        <ol>
+        <li>Open the collection after cloning it below. Find the keyboard pilot and the verification report in the tracked files.
+<pre><code>git ls-files reports/agent-verification-patterns.md tests/skill-pilot.md
+# reports/agent-verification-patterns.md
+# tests/skill-pilot.md</code></pre></li>
+        <li>Read the original keyboard case. In the Flagged queue, Down scrolled the outer pane and Enter resolved a row. The scoring table asks whether the proposed plan would replay the keys in both queues and observe their effects.
+<pre><code>less tests/skill-pilot.md</code></pre></li>
+        <li>In your own repository, record the part you can test. For example, put “In Flagged, press Down then Enter. The selected row opens. Closing the inspector returns focus to that row” in your verification plan. Run the app to find out whether it passes.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>less reports/agent-verification-patterns.md</code></pre>
+        <p>Pick a failure your current tests would miss. Write down what you would observe if the bug came back.</p>
         <h2>Install Building</h2>
         <p>
           Clone the collection and list the reports and references. Reading
@@ -59,36 +51,14 @@
         <pre><code>git clone https://github.com/ntwest/agent-practice-building.git
 cd agent-practice-building
 git ls-files reports references</code></pre>
+        <h2>Project inputs</h2>
+        <p>Reading requires a Git checkout and a question. All the evidence stays in the collection. Your project changes only if you choose to save a check or a citation.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Open reports/agent-verification-patterns.md. Pick a failure your tests
-          could miss. Compare the task, input and recorded result in
-          tests/skill-pilot.md before adopting its method. Put the check that
-          fits in your own verification plan.
-        </p>
-        <h2>Use a pilot to choose a check</h2>
-        <p>
-          In tests/skill-pilot.md, compare the original input, the guided plan
-          and the recorded score. Identify the action the pilot actually
-          exercised. If it only inspected a plan, the result can inform your
-          design review. A claim about restarting an application still needs a
-          runtime check against your own app.
-        </p>
+        <p>Open the project’s existing test plan and add your chosen input, action and expected result there. Keep the pilot filename beside it so a reviewer can trace why you chose that check.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Read worked verification studies. Consult the same evidence when
-          choosing a worker check.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          The checkout contains reports, references, research notes and archived
-          pilot inputs. A consuming repository needs no settings.
-        </p>
+        <p>Any developer can read the studies. Ops is an optional program that assigns tasks to agents and records their results. Give a worker the check you selected and ask for the observed outcome in its report.</p>
         <h2>What ships</h2>
-        <p>
-          Read the collection directly. The contributor recipe just diagrams
-          renders its figures. For maintained design skills, use Architecture.
-        </p>
+        <p>Read reports/ for findings, research_notes/ for supporting material, references/ for interface design, and tests/pilot-runs/ for recorded trials. The command <code>just diagrams</code> regenerates illustrations after a contributor edits their PlantUML sources. This is a document collection with no installable agent skills, runtime hooks or tool server.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-building"

@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,81 +29,52 @@
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Architecture</h1>
-        <p class="intro">
-          Decide how a change should behave before building it.
-        </p>
+        <p class="intro">An import stops after saving 40 rows. The developer wiring up Retry needs to know whether to resume at row 41 or start again. Architecture helps the team decide what the user should see and who must save enough information to make it happen.</p>
         <h2>How it works</h2>
-        <p>
-          Eight skills cover user flows, interfaces, module boundaries,
-          refactoring, bounded changes, scope budgets, decision records and
-          runtime verification. Start with a failure case and ask who owns
-          recovery.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Supply the user task, existing interfaces and project constraints in
-          your request. The selected skill reads the repository for context. If
-          you use Sprawl, scope-budget reads its module charters and limits when
-          planning the change. Carry the agreed flow into verify-user-flow after
-          implementation.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Ask: “Design the recovery flow when an import stops halfway. Show
-            what the user sees after reopening the app.”
-          </p>
-        </aside>
+        <ol>
+        <li>Open the target checkout in your coding agent. After installing the skills below, ask “Use design-a-user-flow. Trace an interrupted import through this app. Show the last saved row and what happens when I reopen it.”</li>
+        <li>The agent follows the button, importer and storage calls in your source. It asks about any recovery behavior the code leaves undecided. An example agreement is “Rows 1–40 survive a restart. Retry starts at 41. The importer saves the row and checkpoint together.”</li>
+        <li>Ask “Use decision-records to save our agreed recovery contract in <code>docs/adr/import-recovery.md</code>.” Review the proposed record and its reason. After implementation, ask the agent to stop an import, reopen the app, retry and count the rows. Record the observed count alongside the expected count.</li>
+        </ol>
+        <h2>Try it</h2>
+        <p>At the repository root, inspect the file the agent wrote. A design discussion can stay entirely in chat until you request a record.</p>
+        <pre><code>git status --short --untracked-files=all
+# Example: ?? docs/adr/import-recovery.md</code></pre>
         <h2>Install Architecture</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Run these commands in a separate checkout, then open your project in a new agent session.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-architecture.git
 cd agent-practice-architecture
 host=codex  # Choose claude, codex, grok, or agy.
 sh ./install.sh &quot;$host&quot;</code></pre>
+        <h2>Project inputs</h2>
+        <p>Supply one user action, the relevant screen or command, and an example of success or failure. Existing decision records and module ownership notes give the agent constraints it can check against the code.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Ask the agent to trace a failed import from the button to storage.
-          Agree on who owns the checkpoint, then reopen the app and drive the
-          same flow. A later worker can use the agreed example as an acceptance
-          check.
-        </p>
-        <h2>What to hand to the implementer</h2>
-        <p>
-          For the import example, name the module that writes the checkpoint,
-          the interface the UI calls and the point at which a retry becomes
-          safe. Give the implementer the original failure and the expected
-          result after a restart. A reviewer can then test those decisions
-          without reconstructing the design conversation.
-        </p>
+        <p>Start a new host session in the project after installation. Pick the skill for the decision in front of you. A project can use all eight without adding configuration.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Design and verify a user flow. Give a worker the module contract and
-          the recovery example.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          The skills use existing design notes and decision records. They
-          require no user settings or target scaffold.
-        </p>
+        <p>Use the skills directly in a conversation. Ops is an optional program that assigns work to agents and tracks their checks. In a managed run, give the worker the decision file and the restart example so it can demonstrate the agreed behavior.</p>
         <h2>What ships</h2>
-        <p>
-          Skills only. Diagramming can illustrate the chosen flow. Docs can
-          retrieve the decision and Sprawl can check its import boundary.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>decision-records</code></li>
-          <li><code>design-a-user-flow</code></li>
-          <li><code>design-module-boundaries</code></li>
-          <li><code>design-programmatic-interfaces</code></li>
-          <li><code>refactor-into-modules</code></li>
-          <li><code>scope-budget</code></li>
-          <li><code>verify-user-flow</code></li>
-          <li><code>work-within-a-module</code></li>
-        </ul>
+        <p>These skills are instructions a coding agent follows when asked. The package requires no background hook or separate command server.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>decision-records</code></dt>
+        <dd>Write down a lasting design choice, the alternatives and why the team chose it.</dd>
+        <dt><code>design-a-user-flow</code></dt>
+        <dd>Trace what a person does and sees, including how they recover from failure.</dd>
+        <dt><code>design-module-boundaries</code></dt>
+        <dd>Decide which component owns a responsibility and what other components can ask of it.</dd>
+        <dt><code>design-programmatic-interfaces</code></dt>
+        <dd>Design the command or API another program needs to carry out a user task.</dd>
+        <dt><code>refactor-into-modules</code></dt>
+        <dd>Split working code in small steps while preserving observable behavior.</dd>
+        <dt><code>scope-budget</code></dt>
+        <dd>Check whether a proposed change fits the project’s limits before committing to the design.</dd>
+        <dt><code>verify-user-flow</code></dt>
+        <dd>Drive the running product through the agreed steps and record the actual outcome.</dd>
+        <dt><code>work-within-a-module</code></dt>
+        <dd>Change one component within its existing contract and check its callers still work.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-architecture"

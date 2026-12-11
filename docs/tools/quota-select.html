@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,90 +29,36 @@
       <article>
         <p class="eyebrow">Operations and knowledge</p>
         <h1>Quota Select</h1>
-        <p class="intro">
-          Choose an eligible agent for a task from recorded usage.
-        </p>
+        <p class="intro">Several agent accounts can run a build, but one is about to reset with quota left unused. Quota Select reads their usage records and tells you which eligible account has the most allowance to use per hour before reset.</p>
         <h2>How it works</h2>
-        <p>
-          The picker scores each eligible agent by the percentage of weekly
-          quota remaining divided by hours until reset, with a one-hour floor.
-          It returns the selected agent as JSON. An active Agent Quota override
-          takes precedence over scoring. If no agent qualifies, the picker
-          returns a null agent and explains each skip.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Pass --profiles for your task profile or place profiles.toml under
-          agent-practice-quota-select in your XDG config directory. The bundled
-          profiles apply when there is no user file. Use --cache for a directory
-          of compatible agent limit JSON files and --no-refresh to read them
-          without refreshing.
-        </p>
-        <p>
-          The XDG config directory is <code>$XDG_CONFIG_HOME</code> when set. It
-          defaults to <code>~/.config</code>.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            From the Quota Select checkout, install the CLI with
-            <code>uv tool install --editable .</code>. Create a directory called
-            <code>usage</code> and point your usage exporter there, or copy its
-            latest <code>&lt;agent&gt;-limits.json</code> file there. Each
-            record needs a fetch timestamp in milliseconds
-            (<code>fetchedAtMs</code>) and a <code>limits</code> array. Each
-            weekly limit supplies its label, used fraction
-            (<code>percent</code>) and ISO reset time (<code>resetsAt</code>).
-            Use <code>Weekly (7-day)</code>, <code>Weekly</code> or
-            <code>Monthly allowance</code> as the label. Omit the title or set
-            it to <code>Weekly</code>. The picker skips records older than 30
-            minutes.
-          </p>
-          <pre><code>agent-practice-quota-select pick --task build --cache usage --no-refresh</code></pre>
-        </aside>
+        <ol>
+        <li>After installing the CLI, make a temporary directory for sample usage. In a Bash shell with GNU date and jq, create one fresh record. The fraction 0.60 means 60 percent used. The example leaves 40 percent for the next four hours.
+<pre><code>usage=$(mktemp -d)
+jq -n --argjson now "$(date +%s%3N)" --arg reset "$(date -u -d '+4 hours' +%FT%TZ)" '{fetchedAtMs:$now,limits:[{label:"Weekly",percent:0.60,resetsAt:$reset}]}' &gt; "$usage/codex-limits.json"</code></pre></li>
+        <li>Run the build profile against that directory. With the bundled profile, no active override and only this eligible record, the selected field is “codex”. The picker only returns a choice. The caller decides whether to launch.
+<pre><code>agent-practice-quota-select pick --task build --cache "$usage" --no-refresh | jq .agent
+# "codex"</code></pre></li>
+        <li>The score here is about 10, or 40 percent remaining divided by four hours. The divisor has a one-hour minimum. A temporary agent-quota override chooses the provider before scoring. Stale records older than 30 minutes cannot qualify.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>agent-practice-quota-select pick --task build --cache "$(mktemp -d)" --no-refresh</code></pre>
+        <p>Without an override, the empty cache yields JSON with a null agent, skip reasons and exit 3. An invalid profile or task exits 2.</p>
         <h2>Install Quota Select</h2>
         <p>
-          Run the installer from the practice checkout. Keep project work in
-          your target repository.
+          Run these commands in a separate checkout, then open your project in a new agent session.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-quota-select.git
 cd agent-practice-quota-select
 uv tool install --editable .
 agent-practice-quota-select --help</code></pre>
+        <h2>Project inputs</h2>
+        <p>For real usage, point --cache to your collector’s directory of &lt;agent&gt;-limits*.json files. Each weekly entry has a label of Weekly (7-day), Weekly or Monthly allowance, and its title is absent or Weekly. Supply fresh provider limit records and a task from <code>profiles.toml</code>. Use --profiles FILE to select your own. Otherwise the picker checks ~/.config/agent-practice-quota-select/profiles.toml (under <code>XDG_CONFIG_HOME</code> when set), then its bundled profiles.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Choose the task profile and point the picker at fresh usage records.
-          Read status to see exclusions, then pick with the same profile and
-          cache. An empty choice is actionable evidence that the run needs a
-          fresh record or an eligible provider.
-        </p>
-        <h2>Interpret a pick before launching</h2>
-        <p>
-          For example, a provider with 40 percent remaining and a reset in four
-          hours scores 10. Another with 60 percent and twelve hours scores 5. If
-          both qualify and no override is active, the first wins. When the
-          command returns a null agent, inspect the skip reasons and timestamps
-          before retrying.
-        </p>
+        <p>From the project’s launch script, request the task name that matches the work and inspect the exit status before choosing a provider. The command reads the selected cache and profiles independently of the project. It creates no repository files.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Rank providers using recorded quota. Ops can use the eligible provider
-          for dispatch or leader rotation.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Set --profiles FILE or use XDG
-          agent-practice-quota-select/profiles.toml. Bundled profiles provide
-          defaults. --cache DIR selects compatible inputs and --no-refresh
-          reuses them. The target repository needs no files.
-        </p>
+        <p>Call the picker yourself before a build. Ops is an optional program that assigns work and supervises agents. Its dispatcher or a lead rotating out of a session can use the same choice when selecting the next agent.</p>
         <h2>What ships</h2>
-        <p>
-          The CLI exposes pick and status. The Python API includes UsageDirs,
-          score_agent, choose, score_all and pick_agent. Invalid task/profile
-          exits 2 and no eligible provider exits 3. The package ships no host
-          skills, hooks or MCP server.
-        </p>
+        <p>The pick command returns JSON for one task. The status command shows the override or a score table for people to inspect. Python callers can supply cache locations through UsageDirs, score one provider with score_agent, choose among scores with choose, evaluate all providers with score_all, or request a complete result with pick_agent. The package needs no host skill, hook or tool server.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-quota-select"

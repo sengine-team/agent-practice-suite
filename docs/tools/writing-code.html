@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,33 +29,22 @@
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Writing Code</h1>
-        <p class="intro">
-          Implement a change with the checks for its language.
-        </p>
+        <p class="intro">A Python change passes the formatter, but the app still imports the same row twice after a restart. Writing Code helps an agent edit in the project’s language, run its actual checks and bring the result to a reviewer.</p>
         <h2>How it works</h2>
-        <p>
-          Install the plugins for Bash, POSIX shell, C++, Python, Rust or
-          TypeScript as needed. The agent finds the project’s lint, type, build
-          and test commands and reports the results for its change.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          A project can declare commands explicitly. For example, use the [gate]
-          table in python-conventions.toml at the project root. Shell projects
-          use [bash.gate] or [posix.gate] in shell-conventions.toml.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Ask: “Use the Python conventions in this checkout to implement
-            import recovery, then run the project’s checks.”
-          </p>
-        </aside>
+        <ol>
+        <li>Install the language plugin below and start a new agent session in the target repository. In a Python importer project, ask “Use writing-python to fix duplicate rows after restart. Find this project’s lint, type and test commands before editing.”</li>
+        <li>The agent resolves the project commands, inspects the importer and changes the responsible code. For example, a patch might change <code>src/importer.py</code> and add a restart case to <code>tests/test_import.py</code>. Inspect exactly what changed.
+<pre><code>git diff --stat
+git status --short --untracked-files=all</code></pre></li>
+        <li>In a project whose <code>justfile</code> defines lint, typecheck and test, the agent can run the commands below. Look for the actual restart test in the results. A sample test summary is “12 passed”. The reviewer checks the patch for remaining failure cases.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>just lint
+just typecheck
+just test</code></pre>
         <h2>Install Writing Code</h2>
         <p>
-          Build once with Python 3.12+ and just. Choose one host block. Replace
-          writing-python with the language plugin you need. The checkout
-          documents Claude, Codex and Grok support.
+          Build once with Python 3.12+ and just, then run the block for your host. Claude Code and Codex install the language plugin. The Grok block installs only its edit and stop hooks. Replace <code>writing-python</code> with your chosen language plugin.
         </p>
         <pre><code>git clone https://github.com/ntwest/agent-practice-writing-code.git
 cd agent-practice-writing-code
@@ -69,53 +58,33 @@ codex plugin add writing-python@agent-practice-writing-code-local
 bash dist/codex-local/plugins/writing-python/hooks/codex/install_codex_hooks.sh
 # Grok hook installer
 bash dist/claude-local/plugins/writing-python/hooks/grok/install_grok_hooks.sh</code></pre>
+        <h2>Project inputs</h2>
+        <p>Use existing commands for the package that owns the changed file. Explicit overrides go in <code>python-conventions.toml</code>, <code>rust-conventions.toml</code>, <code>cpp-conventions.toml</code>, package-local <code>typescript-conventions.toml</code>, or <code>shell-conventions.toml</code>. A gate is the set of commands the project requires before accepting a change. The Python table is <code>[gate]</code>. Bash and POSIX shell use <code>[bash.gate]</code> and <code>[posix.gate]</code>.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Select the plugin that owns the changed file. Ask it to resolve the
-          gate before editing. For TypeScript, check that the selected package
-          owns the file. After the edit, inspect the command, result and any
-          reviewer finding before accepting the change.
-        </p>
-        <h2>Read the completion evidence</h2>
-        <p>
-          A post-edit check covers the touched file. Read the final project gate
-          as well. In a Python change, for example, Ruff may accept the edit
-          while a restart test still fails. Ask for the selected recipe, the
-          failing case and the reviewer’s disposition. That gives the next
-          session a reproducible starting point.
-        </p>
+        <p>Install the language tools and the host plugin. In Codex, review the installed hooks with <code>/hooks</code> if prompted. For Grok hooks, keep the build directory in place because the registrations point there. Ask it to identify the project commands first. For automatic checks, enable the matching language configuration and an untracked .claude/&lt;plugin&gt;-gate.local in that checkout. Review any file formatting performed by the hook.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Implement and check one language change. A worker uses the same
-          language tools and project checks.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          Declare overrides in python-, rust- or cpp-conventions.toml,
-          package-local typescript-conventions.toml, or shell-conventions.toml.
-          Opt in to hooks with an untracked .claude/&lt;plugin&gt;-gate.local
-          and the matching language config. Install the language tools
-          separately.
-        </p>
+        <p>Use the plugin directly for a single patch. Ops is an optional program that assigns and checks work across agent sessions. Its worker uses the same language checks and can report which command failed on the assigned change.</p>
         <h2>What ships</h2>
-        <p>
-          Each language has an implementer and reviewer with prefixes bash,
-          posix-shell, cpp, python, rust and ts. PostToolUse checks touched
-          files and may format them. Stop reports checks. Gate resolvers
-          discover Builds recipes or explicit project settings. The plugins ship
-          no product CLI or MCP server.
-        </p>
-        <p>Skills in this distribution</p>
-        <ul class="catalog">
-          <li><code>writing-bash</code></li>
-          <li><code>writing-cpp</code></li>
-          <li><code>writing-posix-shell</code></li>
-          <li><code>writing-python</code></li>
-          <li><code>writing-rust</code></li>
-          <li><code>writing-app-state</code></li>
-          <li><code>writing-react</code></li>
-          <li><code>writing-typescript</code></li>
-        </ul>
+        <p>Each language plugin supplies an implementer that edits code and a reviewer that inspects the result. Their name prefixes are bash, posix-shell, cpp, python, rust and ts. A <code>PostToolUse</code> hook checks a touched file after an edit and may format it. A <code>Stop</code> hook reports checks at the end of the session. The gate resolver finds the project’s commands. The plugins have no separate product CLI or tool server.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>writing-bash</code></dt>
+        <dd>Edit Bash scripts with explicit error handling and verify them in Bash.</dd>
+        <dt><code>writing-posix-shell</code></dt>
+        <dd>Keep portable shell code within POSIX syntax and check it in supported shells.</dd>
+        <dt><code>writing-cpp</code></dt>
+        <dd>Edit C++ with attention to ownership and lifetime, then run formatting, analysis and tests.</dd>
+        <dt><code>writing-python</code></dt>
+        <dd>Resolve the Python package’s lint, type and test commands and use them on the change.</dd>
+        <dt><code>writing-rust</code></dt>
+        <dd>Make ownership and borrowing explicit and check formatting, Clippy and tests.</dd>
+        <dt><code>writing-typescript</code></dt>
+        <dd>Find the owning TypeScript package and run its type, lint and test commands.</dd>
+        <dt><code>writing-app-state</code></dt>
+        <dd>Decide where application state belongs and how updates stay consistent.</dd>
+        <dt><code>writing-react</code></dt>
+        <dd>Edit components and hooks while checking how the rendered interface behaves.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-writing-code"

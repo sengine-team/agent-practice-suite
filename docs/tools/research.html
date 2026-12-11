@@ -18,8 +18,8 @@
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
-          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
+          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
@@ -29,30 +29,18 @@
       <article>
         <p class="eyebrow">Research collections</p>
         <h1>Research</h1>
-        <p class="intro">
-          Follow source material behind requirements and orchestration
-          practices.
-        </p>
+        <p class="intro">You want to cite the evidence behind a proposed requirement. A summary alone leaves your reviewer guessing which passage you read. Research gives each archived source a path and a fingerprint so both of you can inspect the same text.</p>
         <h2>How it works</h2>
-        <p>
-          The README indexes source collections on requirements, shipping, model
-          selection and agent orchestration. The inventory records an archive,
-          member path and digest so a reader can identify the underlying
-          material.
-        </p>
-        <h2>Project inputs</h2>
-        <p>
-          Select a source or harness example from the index. The collection has
-          no suite-wide runtime settings. Example configuration files belong to
-          the harness named in that example.
-        </p>
-        <aside>
-          <h2>Try it</h2>
-          <p>
-            Start with the requirements elicitation guide linked from the
-            README. Use its examples to prepare an Intake interview.
-          </p>
-        </aside>
+        <ol>
+        <li>Clone the collection as shown below. In its root, find the chapter on specifying intent and its inventory entry.
+<pre><code>rg '09-01-specifying-intent' README.md inventory.tsv</code></pre></li>
+        <li>Open the extracted chapter. The inventory row names solo-founder-specs-scope-shipping-docs.zip, its member path and a SHA-256 digest beginning d8631a04. A digest is a fingerprint of the file’s bytes.
+<pre><code>less sources/solo-founder-specs-scope-shipping-docs/solo-founder-specs-scope-shipping/09-01-specifying-intent-for-ai-agents.md</code></pre></li>
+        <li>Run the collection’s verification recipe. It compares the extracted files with <code>inventory.tsv</code> and checks local README links. In your own decision note, record the chapter, member path, digest and passage that supports your decision.</li>
+        </ol>
+        <h2>Try it</h2>
+        <pre><code>just verify
+# sources ok: 48 files match inventory.tsv</code></pre>
         <h2>Install Research</h2>
         <p>
           Clone the collection to read it. The optional verification command
@@ -61,37 +49,14 @@
         <pre><code>git clone https://github.com/ntwest/agent-practice-research.git
 cd agent-practice-research
 just verify</code></pre>
+        <h2>Project inputs</h2>
+        <p>Start with a question, such as how to express a user’s intended outcome. <code>README.md</code> groups sources by subject. The example harness configuration belongs to the example it accompanies.</p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Choose a topic in the README. Follow the chapter link and use
-          inventory.tsv to identify the archive member and digest. Run just
-          verify in the collection, then cite the specific source in the project
-          decision or Intake interview.
-        </p>
-        <h2>Keep a citation someone else can reproduce</h2>
-        <p>
-          Use the topic index to narrow the question, then use the chapter index
-          to locate the passage. Record the archive and member path with the
-          quotation. A colleague can use the inventory digest to verify the same
-          bytes before applying the recommendation to a different project.
-        </p>
+        <p>Keep the collection in its own checkout. Cite a source in the project’s existing issue or design note and describe which part of the evidence applies. Reading or verifying the archive changes no project files.</p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Trace a source or quotation. A lead can cite the same source when
-          reviewing a proposed policy.
-        </p>
-        <h2>Repository files and user settings</h2>
-        <p>
-          The collection owns its archives and inventory. A consuming project
-          needs no config. Samples under sources/ belong to the documented
-          harness.
-        </p>
+        <p>A developer can verify and cite the material directly. Ops is an optional program for assigning and supervising agent work. A lead can attach the same reproducible citation to a request for a policy decision.</p>
         <h2>What ships</h2>
-        <p>
-          just verify checks the 48 archived source files and README links. The
-          collection exports no skills, CLI, hooks or MCP server. Intake and Ops
-          readers can consult the evidence directly.
-        </p>
+        <p>The source archive, README topic index, <code>inventory.tsv</code> and <code>just verify</code> recipe support reading and checking citations. Configuration samples are study material. The collection installs no skills, CLI, agent hooks or tool server.</p>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/ntwest/agent-practice-research"

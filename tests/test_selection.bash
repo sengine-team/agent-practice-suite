@@ -112,7 +112,7 @@ assert_err_has "must be used alone"
 case_name=sort-failure
 reset_case
 rm -f -- "$case_bin/sort"
-printf '%s\n' '#!/usr/bin/bash' 'exit 1' >"$case_bin/sort"
+printf '%s\n' '#!/bin/sh' 'exit 1' >"$case_bin/sort"
 chmod +x -- "$case_bin/sort"
 run_installer --profile core --list
 assert_status 1

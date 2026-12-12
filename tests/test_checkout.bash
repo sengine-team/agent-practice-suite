@@ -57,9 +57,9 @@ add_run_tools
 work_dir=$case_tmp/work
 decoy=$case_tmp/decoy
 mkdir -p -- "$work_dir/repos/agent-practice-builds" "$decoy/repos/agent-practice-builds"
-printf '%s\n' '#!/usr/bin/bash' "printf '%s\n' local >> \"\$INSTALL_LOG\"" \
+printf '%s\n' '#!/bin/sh' "printf '%s\n' local >> \"\$INSTALL_LOG\"" \
 	>"$work_dir/repos/agent-practice-builds/install.sh"
-printf '%s\n' '#!/usr/bin/bash' "printf '%s\n' decoy >> \"\$INSTALL_LOG\"" \
+printf '%s\n' '#!/bin/sh' "printf '%s\n' decoy >> \"\$INSTALL_LOG\"" \
 	>"$decoy/repos/agent-practice-builds/install.sh"
 chmod +x -- \
 	"$work_dir/repos/agent-practice-builds/install.sh" \
@@ -118,7 +118,7 @@ write_repo agent-practice-writing-code
 run_installer --practices writing-code --host none --lang python,rust --source-dir "$case_src"
 assert_status 0
 assert_log_has "$install_log" "--lang"
-assert_log_has "$install_log" 'python\,rust'
+assert_log_has "$install_log" 'python,rust'
 
 case_name=failure-stops
 reset_case

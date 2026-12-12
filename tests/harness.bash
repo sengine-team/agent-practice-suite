@@ -69,7 +69,7 @@ add_run_tools() {
 
 add_exe() {
 	local name=$1
-	printf '%s\n' '#!/usr/bin/bash' 'exit 0' >"$case_bin/$name"
+	printf '%s\n' '#!/bin/sh' 'exit 0' >"$case_bin/$name"
 	chmod +x -- "$case_bin/$name"
 }
 
@@ -241,31 +241,31 @@ harness_setup() {
 
 	install_stub=$work/install-stub.sh
 	cat >"$install_stub" <<-'EOF'
-		#!/usr/bin/bash
-		set -euo pipefail
+		#!/bin/sh
+		set -eu
 		name=${PWD##*/}
 		{
 			printf '%s' "$name"
 			for arg in "$@"; do
-				printf ' %q' "$arg"
+				printf ' %s' "$arg"
 			done
 			printf '\n'
 		} >>"${INSTALL_LOG:?}"
-		if [[ ${FAIL_PRACTICE:-} == "$name" ]]; then
+		if [ "${FAIL_PRACTICE:-}" = "$name" ]; then
 			exit 1
 		fi
 	EOF
 	chmod +x -- "$install_stub"
 
 	uv_stub=$work/uv
-	printf '%s\n' '#!/usr/bin/bash' 'exit 0' >"$uv_stub"
+	printf '%s\n' '#!/bin/sh' 'exit 0' >"$uv_stub"
 	chmod +x -- "$uv_stub"
 
 	git_stub=$work/git
 	cat >"$git_stub" <<-'EOF'
-		#!/usr/bin/bash
-		set -euo pipefail
-		if [[ -n ${GIT_DIR:-} || -n ${GIT_WORK_TREE:-} || -n ${GIT_INDEX_FILE:-} ]]; then
+		#!/bin/sh
+		set -eu
+		if [ -n "${GIT_DIR:-}" ] || [ -n "${GIT_WORK_TREE:-}" ] || [ -n "${GIT_INDEX_FILE:-}" ]; then
 			printf 'git saw inherited git env\n' >&2
 			exit 1
 		fi
@@ -273,23 +273,23 @@ harness_setup() {
 		{
 			first=1
 			for arg in "$@"; do
-				if ((first)); then
-					printf '%q' "$arg"
+				if [ "$first" -eq 1 ]; then
+					printf '%s' "$arg"
 					first=0
 				else
-					printf ' %q' "$arg"
+					printf ' %s' "$arg"
 				fi
 			done
 			printf '\n'
 		} >>"$log"
-		if [[ ${1-} == clone ]]; then
+		if [ "${1-}" = clone ]; then
 			dest=${4:?}
 			mkdir -p -- "$dest/.git"
 			cp -- "${INSTALL_STUB:?}" "$dest/install.sh"
 			chmod +x -- "$dest/install.sh"
-		elif [[ ${1-} == -C ]]; then
+		elif [ "${1-}" = -C ]; then
 			dest=${2:?}
-			if [[ ${3-} != pull || ${4-} != --ff-only ]]; then
+			if [ "${3-}" != pull ] || [ "${4-}" != --ff-only ]; then
 				printf 'unexpected git update args\n' >&2
 				exit 1
 			fi

@@ -72,7 +72,7 @@ check_contains() {
 }
 
 declare -A tool_bins=()
-for tool in bash jq git find sort xargs sha256sum readlink cat; do
+for tool in bash jq git find sort xargs sha256sum readlink cat perl; do
 	tool_bins[$tool]=$(resolve_bin "$tool")
 done
 
@@ -89,7 +89,7 @@ setup_case() {
 	err_file=$case_dir/stderr
 	mkdir -p -- "$bin_dir" "$home_dir" "$xdg_dir/agent-practices" "$src_dir"
 	local tool
-	for tool in jq git find sort xargs sha256sum readlink cat; do
+	for tool in jq git find sort xargs sha256sum readlink cat perl; do
 		ln -s -- "${tool_bins[$tool]}" "$bin_dir/$tool"
 	done
 }
@@ -393,6 +393,91 @@ check_jq '.summary.host_cli == 2' "2 missing host_cli findings"
 run_doctor --host codex --json
 check_rc 1
 check_jq '.summary.host_cli == 1' "1 missing host_cli finding"
+
+# --- Case 8: Codex multi-bundle plugins vs true stale/duplicate registrations ---
+setup_case "codex-multi-bundle"
+h1=$(printf '%064d' 1)
+h2=$(printf '%064d' 2)
+h3=$(printf '%064d' 3)
+cat >"$case_dir/codex.json" <<JSON
+{"installed":[
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h1","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h1","source":{"source":"local","path":"/tmp/ops/local-$h1/plugin"}},
+  {"pluginId":"agent-ops@agent-practice-ops-local-skills-$h2","name":"agent-ops","marketplaceName":"agent-practice-ops-local-skills-$h2","source":{"source":"local","path":"/tmp/ops/skills-$h2/plugin"}},
+  {"pluginId":"tool-x@tool-x-local","name":"tool-x"},
+  {"pluginId":"tool-x@tool-x-local-skills","name":"tool-x"}
+]}
+JSON
+write_host_stub codex "$case_dir/codex.json"
+
+run_doctor --host codex --json
+check_rc 0
+check_jq '.ok == true' "intentional codex multi-bundles healthy"
+check_jq '.summary.duplicate_plugins == 0' "no false positive codex duplicates"
+
+cat >"$case_dir/codex.json" <<JSON
+{"installed":[
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h1","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h1"},
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h2","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h2"},
+  {"pluginId":"agent-ops@agent-practice-ops-local-skills-$h3","name":"agent-ops","marketplaceName":"agent-practice-ops-local-skills-$h3"},
+  {"pluginId":"dup-same@m-local","name":"dup-same"},
+  {"pluginId":"dup-same@m-local","name":"dup-same"},
+  {"pluginId":"dup-market@market-a","name":"dup-market"},
+  {"pluginId":"dup-market@market-b-skills","name":"dup-market"},
+  {"pluginId":"dup-path@p-local","name":"dup-path","source":{"path":"/same/path"}},
+  {"pluginId":"dup-path@p-local-skills","name":"dup-path","source":{"path":"/same/path"}}
+]}
+JSON
+run_doctor --host codex --json
+check_rc 1
+check_jq '.summary.duplicate_plugins == 4' "4 true codex duplicate groups caught"
+
+# --- Case 9: tree-hash.pl style .build-marker without commit= ---
+setup_case "diagramming-tree-hash"
+printf '[]\n' >"$case_dir/claude.json"
+write_host_stub claude "$case_dir/claude.json"
+diag_src=$src_dir/agent-practice-diagramming
+make_git_repo "$diag_src" "diag-v1"
+mkdir -p -- "$diag_src/.claude-plugin" "$diag_src/.agents/plugins"
+printf '{"name":"agent-practice-diagramming"}\n' >"$diag_src/.claude-plugin/plugin.json"
+printf '{"plugins":[]}\n' >"$diag_src/.agents/plugins/marketplace.json"
+diag_tmp=$xdg_dir/agent-practices/agent-practice-diagramming/versions/tmp
+mkdir -p -- "$diag_tmp"
+cp -a -- "$diag_src/.claude-plugin" "$diag_src/.agents" "$diag_src/plugin" "$diag_tmp/"
+diag_hash=$(
+	"${tool_bins[perl]}" -MDigest::SHA -MFile::Find - "$diag_tmp" <<'PERL'
+	chdir $ARGV[0] or die $!;
+	my $t = Digest::SHA->new(256);
+	find({no_chdir=>1, preprocess=>sub{sort @_}, wanted=>sub{
+		my $p = $File::Find::name; return if $p eq ".";
+		my @s = lstat $p or die $!; $t->add($p,"\0",$s[2],"\0");
+		if (-l _) { $t->add(readlink($p),"\0"); }
+		elsif (-f _) { open my $f,"<:raw",$p or die $!; $t->add(Digest::SHA->new(256)->addfile($f)->digest); close $f; }
+	}}, ".");
+	print $t->hexdigest, "\n";
+PERL
+)
+diag_stage=$xdg_dir/agent-practices/agent-practice-diagramming/versions/$diag_hash
+mv -- "$diag_tmp" "$diag_stage"
+printf 'hash=%s\nsource=%s\n' "$diag_hash" "$diag_src" >"$diag_stage/.build-marker"
+ln -s -- "versions/$diag_hash" "$xdg_dir/agent-practices/agent-practice-diagramming/current"
+
+run_doctor --host claude --json
+check_rc 0
+check_jq '.ok == true' "tree-hash.pl .build-marker healthy"
+check_jq '.summary.staged_hashes == 0' "0 staged findings on matching tree-hash"
+
+# Stale checkout outside plugin/ must still be caught.
+printf '{"name":"agent-practice-diagramming","v":2}\n' >"$diag_src/.claude-plugin/plugin.json"
+run_doctor --host claude --json
+check_rc 1
+check_jq '.summary.staged_hashes == 1' "stale non-plugin checkout file caught"
+
+# Restore checkout and tamper with staged tree; must also be caught.
+printf '{"name":"agent-practice-diagramming"}\n' >"$diag_src/.claude-plugin/plugin.json"
+printf '{"plugins":["tampered"]}\n' >"$diag_stage/.agents/plugins/marketplace.json"
+run_doctor --host claude --json
+check_rc 1
+check_jq '.summary.staged_hashes == 1' "tampered staged tree caught"
 
 printf 'passes=%s failures=%s\n' "$passes" "$failures"
 if ((failures > 0)); then

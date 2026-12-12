@@ -188,11 +188,31 @@ JQ
 	codex)
 		cat <<'JQ'
 (if type == "object" then (.installed // []) else . end)
-| [ .[] | {
-	name: (.name // ((.pluginId // "") | split("@")[0])),
-	entry: (.pluginId // .name // "<unknown>")
-} ]
-| group_by(.name) | map(select(length > 1))
+| [ .[] |
+	((if (.marketplaceName // "") != "" then .marketplaceName
+	  elif ((.pluginId // "") | contains("@")) then ((.pluginId // "") | split("@")[1:] | join("@"))
+	  else "" end) | sub("-[0-9a-fA-F]{7,64}$"; "")) as $norm
+	| (if ($norm | endswith("-skills")) then {base: ($norm | sub("-skills$"; "")), role: "skills"}
+	   elif ($norm | endswith("-hooks")) then {base: ($norm | sub("-hooks$"; "")), role: "hooks"}
+	   else {base: $norm, role: "base"} end) as $bundle
+	| {
+		name: (.name // ((.pluginId // "") | split("@")[0])),
+		entry: (.pluginId // .name // "<unknown>"),
+		base: $bundle.base,
+		role: $bundle.role,
+		path: (.source | if type == "object" then (.path // "") else "" end)
+	}
+]
+| group_by(.name)
+| map(select(
+	length > 1 and (
+		(all(.[]; .base != "")
+			and ((map(.base) | unique | length) == 1)
+			and ((map(.role) | unique | length) == length)
+			and (if all(.[]; .path != "") then (map(.path) | unique | length) == length else true end))
+		| not
+	)
+))
 | map({name: .[0].name, count: length, entries: (map(.entry) | sort | join(", "))})
 JQ
 		;;
@@ -283,6 +303,49 @@ tree_sha256() {
 	)
 	read -r digest _ <<<"$digest_line"
 	printf '%s\n' "$digest"
+}
+
+perl_tree_hash_matches() {
+	local current=$1 checkout=$2 expected=$3
+	if ! command -v perl >/dev/null 2>&1; then
+		return 1
+	fi
+	perl -MCwd -MDigest::SHA -MFile::Find -e '
+use strict; use warnings;
+my ($cur, $chk, $want) = @ARGV;
+$want = lc($want);
+exit 1 if length($want) < 7;
+my %skip = map { $_ => 1 } (".", "..", ".build-marker", "BUILD", "COMMIT", ".commit", ".staged-hash");
+opendir my $dh, $cur or exit 1;
+my @roots = grep { !$skip{$_} } readdir $dh;
+closedir $dh;
+exit 1 unless @roots;
+my %allow = map { $_ => 1 } @roots;
+for my $r (@roots) { exit 1 unless lstat "$chk/$r"; }
+sub hash_tree {
+	my ($dir) = @_;
+	my $orig = Cwd::getcwd();
+	my $sha = Digest::SHA->new(256);
+	chdir $dir or exit 1;
+	find({
+		no_chdir => 1,
+		preprocess => sub { sort($File::Find::dir eq "." ? grep { $allow{$_} } @_ : @_) },
+		wanted => sub {
+			my $p = $File::Find::name;
+			return if $p eq ".";
+			my @st = lstat $p or exit 1;
+			$sha->add($p, "\0", $st[2], "\0");
+			if (-l _) { my $t = readlink $p; exit 1 unless defined $t; $sha->add($t, "\0"); }
+			elsif (-f _) { open my $f, "<:raw", $p or exit 1; $sha->add(Digest::SHA->new(256)->addfile($f)->digest); close $f or exit 1; }
+			elsif (!-d _) { exit 1; }
+		},
+	}, ".");
+	chdir $orig or exit 1;
+	return lc($sha->hexdigest);
+}
+my ($c, $k) = (hash_tree($cur), hash_tree($chk));
+exit(($c eq $k && index($c, $want) == 0) ? 0 : 1);
+' -- "$current" "$checkout" "$expected" 2>/dev/null
 }
 
 hash_matches() {
@@ -382,7 +445,7 @@ locate_checkout() {
 compare_staged_with_checkout() {
 	local repo=$1 current=$2 checkout=$3
 	local staged_hash head="" tree="" plugin_tree="" staged_commit=""
-	local current_plugin_sum checkout_plugin_sum current_sum checkout_sum
+	local current_plugin_sum checkout_plugin_sum
 	local remediation="Re-stage $repo from its checkout: (cd $checkout && ./install.sh)"
 	staged_hash=${staged_marker_hash:-$staged_link_hash}
 	if command -v git >/dev/null 2>&1 && git_clean -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -419,15 +482,10 @@ compare_staged_with_checkout() {
 	fi
 	if hash_matches "$staged_hash" "$head" ||
 		hash_matches "$staged_hash" "$tree" ||
-		hash_matches "$staged_hash" "$plugin_tree"; then
-		return 0
-	fi
-	current_sum=$(tree_sha256 "$current")
-	if hash_matches "$staged_hash" "$current_sum"; then
-		return 0
-	fi
-	checkout_sum=$(tree_sha256 "$checkout")
-	if hash_matches "$staged_hash" "$checkout_sum"; then
+		hash_matches "$staged_hash" "$plugin_tree" ||
+		hash_matches "$staged_hash" "$(tree_sha256 "$current")" ||
+		hash_matches "$staged_hash" "$(tree_sha256 "$checkout")" ||
+		perl_tree_hash_matches "$current" "$checkout" "$staged_hash"; then
 		return 0
 	fi
 	add_finding "staged_hashes" "" "$current" \

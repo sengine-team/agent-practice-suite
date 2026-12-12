@@ -135,6 +135,7 @@ just test</code></pre>
         <pre><code>git clone https://github.com/sengine-team/agent-practice-writing-code.git
 cd agent-practice-writing-code
 ./install.sh --host auto --lang python,rust</code></pre>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--dry-run</code>, <code>--lang</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
         <p>Use existing commands for the package that owns the changed file. Explicit overrides go in <code>python-conventions.toml</code>, <code>rust-conventions.toml</code>, <code>cpp-conventions.toml</code>, package-local <code>typescript-conventions.toml</code>, or <code>shell-conventions.toml</code>. A gate is the set of commands the project requires before accepting a change. The Python table is <code>[gate]</code>. Bash and POSIX shell use <code>[bash.gate]</code> and <code>[posix.gate]</code>.</p>
         <h2>Apply it to a repository</h2>

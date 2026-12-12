@@ -94,6 +94,7 @@ agent-ops events</code></pre>
 cd agent-practice-ops
 ./install.sh --host auto
 agent-ops --help</code></pre>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--revision</code>, <code>--skip-cli</code>, <code>--systemd</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
         <p>Use a reviewed Markdown plan, a Git checkout, and an executable check command such as <code>just check</code>. For named module scopes, install <a href="sprawl.html">Sprawl</a> and use module names from <code>agent-practice-sprawl.toml</code>. Add optional repository-specific protected globs in <code>agent-ops-guard.toml</code> when verification scripts or hook files sit outside the built-in floor.</p>
         <h2>Apply it to a repository</h2>
@@ -251,6 +252,12 @@ agent-ops handoff done ID</code></pre>
         <dd>Verify and trust eligible local plugin hooks for Codex.</dd>
         <dt><code>codex-hook-incidents</code></dt>
         <dd>Record or inspect failures reported by a running Codex hook.</dd>
+        <dt><code>check-worker</code></dt>
+        <dd>Audit Sprawl and tests before a completion brief.</dd>
+        <dt><code>pipeline</code></dt>
+        <dd>Drive build -&gt; review -&gt; land.</dd>
+        <dt><code>usage</code></dt>
+        <dd>Show token and cache-efficiency telemetry.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·

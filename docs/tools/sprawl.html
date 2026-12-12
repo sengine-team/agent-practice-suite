@@ -138,6 +138,7 @@ cd agent-practice-sprawl
 sh ./install.sh --host auto --dry-run
 sh ./install.sh --host auto
 agent-practice-sprawl --help</code></pre>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--no-register</code>, <code>--skip-cli</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
         <p><code>agent-practice-sprawl.toml</code> declares <code>[growth]</code> settings, <code>[guardrails]</code> caps, <code>[hard_limits]</code> ceilings, <code>[[module]]</code> charters and budgets, and dated <code>[[exception]]</code> entries. <code>.agent-practice-sprawl/baseline.json</code> holds the ratcheted measurements, and <code>.agent-practice-sprawl/rules/</code> holds generated native boundary configs. Commit all three; hand edits to config or baseline surface as <code>config-change</code> warnings until committed.</p>
         <h2>Apply it to a repository</h2>
@@ -188,6 +189,10 @@ agent-practice-sprawl --help</code></pre>
         <dd>Scan multiple projects for duplication and reuse opportunities.</dd>
         <dt><code>doc-sprawl</code></dt>
         <dd>Inventory Markdown and preview possible documentation cleanup.</dd>
+        <dt><code>radar</code></dt>
+        <dd>Expiring dates and near-ceiling modules.</dd>
+        <dt><code>split-check</code></dt>
+        <dd>Verify module splits.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·

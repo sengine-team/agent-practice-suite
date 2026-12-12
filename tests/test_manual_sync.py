@@ -639,6 +639,124 @@ class ManualSyncTests(unittest.TestCase):
             )
         self.assertEqual(code, 2)
 
+    def test_closure_helper_registers_commands_and_help(self) -> None:
+        repo = self.practice_repo("agent-practice-sprawl")
+        src = repo / "scripts" / "lib"
+        src.mkdir(parents=True)
+        (src / "cli.py").write_text(
+            "import argparse\n"
+            "def _build_parser() -> argparse.ArgumentParser:\n"
+            "    parser = argparse.ArgumentParser()\n"
+            "    sub = parser.add_subparsers()\n"
+            "    def cmd(name: str, help_text: str) -> argparse.ArgumentParser:\n"
+            "        return sub.add_parser(name, help=help_text)\n"
+            "    cmd('check', 'compare with the baseline')\n"
+            "    cmd('split-check', 'verify module splits')\n"
+            "    return parser\n",
+            encoding="utf-8",
+        )
+        cmds, helps = CHECKER.commands_with_help(repo)
+        self.assertEqual(cmds, frozenset({"check", "split-check"}))
+        self.assertEqual(helps["split-check"], "verify module splits")
+
+    def test_flag_sync_block_and_prose_host_word_avoid_false_positives(self) -> None:
+        repo = self.practice_repo("agent-practice-builds")
+        (repo / "install.sh").write_text(
+            "Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--uninstall]\n",
+            encoding="utf-8",
+        )
+        tools = self.suite / "docs" / "tools"
+        tools.mkdir(parents=True)
+        (tools / "builds.html").write_text(
+            "<h2>Install Builds</h2>"
+            "<p>Repeated <code>--host</code> flags and Grok <code>--trust</code>.</p>"
+            '<p data-sync="flags">Installer options: '
+            "<code>--host auto|all|claude|codex|none|&lt;csv&gt;</code>, "
+            "<code>--dry-run</code>, <code>--uninstall</code>.</p>"
+            "<h2>What ships</h2>",
+            encoding="utf-8",
+        )
+        self.manifest({"builds": {"repo": "agent-practice-builds"}})
+        self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
+
+    def test_sync_generator_updates_nav_flags_skills_commands_idempotently(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        for skill, body in (
+            ("kept", "---\ndescription: Kept skill.\n---\n"),
+            ("fresh", "---\ndescription: >\n  Inspect fresh targets.\n  Second line.\n---\n"),
+        ):
+            path = repo / "skills" / skill
+            path.mkdir(parents=True)
+            (path / "SKILL.md").write_text(body, encoding="utf-8")
+        (repo / "install.sh").write_text(
+            "Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--extra]\n",
+            encoding="utf-8",
+        )
+        src = repo / "src"
+        src.mkdir()
+        (src / "cli.py").write_text(
+            "import argparse\n"
+            "def build() -> argparse.ArgumentParser:\n"
+            "    p = argparse.ArgumentParser()\n"
+            "    sub = p.add_subparsers()\n"
+            "    def cmd(name: str, desc: str) -> argparse.ArgumentParser:\n"
+            "        return sub.add_parser(name, help=desc)\n"
+            "    cmd('keep', 'keep cmd')\n"
+            "    cmd('added', 'run added check')\n"
+            "    return p\n",
+            encoding="utf-8",
+        )
+        tools = self.suite / "docs" / "tools"
+        tools.mkdir(parents=True)
+        page = tools / "demo.html"
+        page.write_text(
+            '        <nav aria-label="Main">\n'
+            '          <a href="../index.html#directory">Old</a>\n'
+            "        </nav>\n"
+            "        <h2>Install Demo</h2>\n"
+            "        <p>Run it.</p>\n"
+            "        <h2>What ships</h2>\n"
+            "        <h3>Skills you can ask your agent to use</h3>\n"
+            "        <dl>\n"
+            "        <dt><code>kept</code></dt><dd>Custom kept desc.</dd>\n"
+            "        <dt><code>stale</code></dt><dd>Drop me.</dd>\n"
+            "        </dl>\n"
+            "        <h3>Command reference</h3>\n"
+            "        <dl>\n"
+            "        <dt><code>keep</code></dt><dd>Custom keep desc.</dd>\n"
+            "        <dt><code>gone</code></dt><dd>Drop cmd.</dd>\n"
+            "        </dl>\n",
+            encoding="utf-8",
+        )
+        self.manifest({"demo": {"repo": "agent-practice-demo"}})
+        drift = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
+        self.assertIn("missing command demo added", drift)
+        self.assertIn("removed command demo gone", drift)
+        self.assertIn("missing skill demo fresh", drift)
+        self.assertIn("removed skill demo stale", drift)
+        self.assertIn("missing flag demo --extra", drift)
+        self.assertTrue(any(" nav demo " in line for line in drift))
+
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = CHECKER.main(
+                ["--sync", "--suite-root", str(self.suite), "--repos-root", str(self.repos)]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(out.getvalue(), "updated docs/tools/demo.html\n")
+        synced = page.read_text(encoding="utf-8")
+        self.assertIn("Custom kept desc.", synced)
+        self.assertIn("<dt><code>fresh</code></dt><dd>Inspect fresh targets.</dd>", synced)
+        self.assertNotIn("stale", synced)
+        self.assertIn("Custom keep desc.", synced)
+        self.assertIn("<dt><code>added</code></dt><dd>Run added check.</dd>", synced)
+        self.assertNotIn("gone", synced)
+        self.assertIn('data-sync="flags"', synced)
+        self.assertIn("<code>--extra</code>", synced)
+        self.assertIn("Solo or supervised work", synced)
+        self.assertEqual(CHECKER.sync_manual(self.suite, self.repos), ())
+        self.assertEqual(page.read_text(encoding="utf-8"), synced)
+        self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
+
 
 if __name__ == "__main__":
     unittest.main()

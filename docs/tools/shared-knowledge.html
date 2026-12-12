@@ -76,6 +76,7 @@ cd agent-practice-shared-knowledge
 ./install.sh --host auto --setup
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
 agent-knowledge doctor</code></pre>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--setup</code>, <code>--skip-cli</code>, <code>--uninstall</code>, <code>--user</code>.</p>
         <h2>Project inputs</h2>
         <p>On Linux, install Bash, Git, jq, flock, and the GNU command-line tools. Configure a working Git author and committer before setup makes the first commit. The default config is <code>~/.config/agent-knowledge/config.json</code>. An explicit <code>--config</code> overrides <code>KNOWLEDGE_CONFIG</code>. When upgrading a shared store, update the server validator, the semantic service, CLI readers, and every client that updates facts before writing typed scopes. An older writer can drop a scope on update. Old project tags remain readable, and existing stores need no bulk rewrite.</p>
         <h2>Apply it to a repository</h2>

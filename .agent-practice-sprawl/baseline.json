@@ -109,7 +109,7 @@
       },
       "docs/tools/docs.html <> docs/tools/ops.html": {
         "accepted": "2026-12-11",
-        "expires": "2027-06-09",
+        "expires": "2027-03-11",
         "reason": "Shared manual page layout chrome between Docs and Ops HTML reference pages",
         "value": 13
       },

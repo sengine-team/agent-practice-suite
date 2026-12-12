@@ -12,6 +12,7 @@ files=(
 	tests/test_dry_run.bash
 	tests/test_checkout.bash
 	tests/test_uninstall.bash
+	tests/test_verify.bash
 )
 
 status=0

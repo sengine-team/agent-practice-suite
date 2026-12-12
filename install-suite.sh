@@ -54,6 +54,7 @@ Options:
   --list         Print the selected practices and exit.
   --uninstall    Pass --uninstall to each ./install.sh.
                  A missing checkout is an error. Nothing is cloned.
+  --verify       Run suite-doctor.sh after install and require exit 0.
   -h, --help     Show this help.
 
 Exit status: 0 success, 1 runtime or prerequisite failure, 2 usage error.
@@ -516,6 +517,35 @@ install_one() {
 	printf 'ok %s\n' "$id"
 }
 
+build_doctor_args() {
+	doctor_args=()
+	if [[ $host_arg != none ]]; then
+		doctor_args+=(--host "$host_arg")
+	fi
+	if [[ -n $source_dir ]]; then
+		doctor_args+=(--source-dir "$source_dir")
+	fi
+}
+
+run_verify() {
+	local status=0
+	if [[ ! -x $doctor ]]; then
+		die 1 "missing executable suite-doctor.sh: $doctor"
+	fi
+	build_doctor_args
+	if ((dry_run)); then
+		print_would_run "$doctor" "${doctor_args[@]}"
+		return 0
+	fi
+	printf 'verify %s\n' "$doctor"
+	"$BASH" "$doctor" "${doctor_args[@]}" || status=$?
+	if ((status != 0)); then
+		printf 'failed verify\n'
+		die 1 "suite-doctor.sh exited $status"
+	fi
+	printf 'ok verify\n'
+}
+
 print_next_steps() {
 	local id adoption
 	for id in "${sorted[@]}"; do
@@ -540,9 +570,11 @@ esac
 script_dir=$(CDPATH='' cd -- "$script_dir" >/dev/null && pwd) ||
 	die 1 "cannot resolve script directory"
 manifest=$script_dir/suite-manifest.json
+doctor=$script_dir/suite-doctor.sh
 
 dry_run=0
 uninstall=0
+verify=0
 list_only=0
 profile=
 lang=
@@ -565,6 +597,7 @@ profile_members=()
 selected_ids=()
 sorted=()
 install_args=()
+doctor_args=()
 
 while (($#)); do
 	case $1 in
@@ -578,6 +611,10 @@ while (($#)); do
 		;;
 	--uninstall)
 		uninstall=1
+		shift
+		;;
+	--verify)
+		verify=1
 		shift
 		;;
 	--list)
@@ -633,6 +670,9 @@ fi
 if [[ -n $profile && ! $profile =~ ^[a-z][a-z0-9-]*$ ]]; then
 	die 2 "unknown profile: $profile"
 fi
+if ((verify && uninstall)); then
+	die 2 "--verify cannot be used with --uninstall"
+fi
 
 require_manifest
 clone_base=$(jq -r '.clone_base' "$manifest")
@@ -670,6 +710,9 @@ if ((dry_run)); then
 	for id in "${sorted[@]}"; do
 		install_one "$id"
 	done
+	if ((verify)); then
+		run_verify
+	fi
 	if ((uninstall == 0)); then
 		print_next_steps
 	fi
@@ -683,6 +726,9 @@ done
 if ((uninstall)); then
 	printf 'summary: %s uninstalled\n' "${#sorted[@]}"
 else
+	if ((verify)); then
+		run_verify
+	fi
 	printf 'summary: %s installed\n' "${#sorted[@]}"
 	print_next_steps
 fi

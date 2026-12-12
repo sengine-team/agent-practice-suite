@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Verify local browsing, the five developer guides, all manual links, directory navigation, the integration guide and contributor checks for the Agent Practices Suite manual, plus installer behavior with stub repositories.
+description: Verify local browsing, the five developer guides, all manual links, directory navigation, the integration guide and contributor checks for the Agent Practices Workshop manual, plus installer behavior with stub repositories.
 ---
 
 # Verify the suite manual

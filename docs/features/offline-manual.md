@@ -1,7 +1,7 @@
 ---
 kind: feature
 status: active
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 actors: [human, llm]
 surfaces: [ui]
 ---
@@ -22,7 +22,7 @@ A file URL lets you read it without starting a web server.
 ## Driving it
 
 1. With network access disabled, open the local home page.
-2. Look for the Agent Practices heading and the styled practice directory.
+2. Look for the Agent Practices Workshop heading and the styled practice directory.
 3. Press Tab once to focus “Skip to content”, then Enter. The address ends in `#main`.
 
 ## Gotchas

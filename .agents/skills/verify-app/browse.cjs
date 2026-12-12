@@ -8,7 +8,7 @@ async function browse(browser) {
   const page = await browser.newPage({ offline: true });
   const index = pathToFileURL(path.resolve("docs/index.html")).href;
   await page.goto(index);
-  assert.equal(await page.locator("h1").innerText(), "Agent Practices");
+  assert.equal(await page.locator("h1").innerText(), "Agent Practices Workshop");
   assert.ok(await page.locator("link[rel=stylesheet]").evaluate(link => link.sheet?.href.endsWith("/style.css")));
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").innerText(), "Skip to content");

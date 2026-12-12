@@ -210,7 +210,8 @@
                   ><strong>Intake <span aria-hidden="true">↗</span></strong
                   ><small
                     >Interview users or stakeholders and turn vague requests
-                    into testable backlog items.</small
+                    into testable backlog items. The intake CLI checks the
+                    work graph.</small
                   ></a
                 >
               </li>
@@ -219,8 +220,8 @@
                   ><strong
                     >Architecture <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Agree on user flows, module boundaries, and APIs before
-                    writing code.</small
+                    >Agree on user flows, module boundaries, APIs, states, and
+                    data evolution before writing code.</small
                   ></a
                 >
               </li>
@@ -238,8 +239,8 @@
                   ><strong
                     >Writing Code <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Language-specific coding and review workflows (Python,
-                    Rust, and more) wired to your repo checks.</small
+                    >Language-specific coding and review workflows for Python,
+                    Rust, HTML, CSS, JavaScript, and more, wired to your repo checks.</small
                   ></a
                 >
               </li>
@@ -253,8 +254,8 @@
                   ><strong>Builds <span aria-hidden="true">↗</span></strong
                   ><small
                     >Wrap your real build and test commands in a shared task
-                    file so humans, agents, and CI run the exact same
-                    checks.</small
+                    file, then add bounded fuzzing, UI properties, and a
+                    sidecar path for an unowned app.</small
                   ></a
                 >
               </li>
@@ -263,7 +264,8 @@
                   ><strong>Sprawl <span aria-hidden="true">↗</span></strong
                   ><small
                     >Snapshot module sizes and allowed imports, then flag
-                    patches that bloat files or break boundaries.</small
+                    patches that bloat files or break boundaries. Accepted
+                    exceptions expire within 90 days.</small
                   ></a
                 >
               </li>
@@ -272,7 +274,8 @@
                   ><strong>Docs <span aria-hidden="true">↗</span></strong
                   ><small
                     >Index your repo’s Markdown decisions for instant terminal
-                    and agent search, and catch broken links.</small
+                    and agent search. Graph and neighbor queries stay bounded
+                    by default.</small
                   ></a
                 >
               </li>
@@ -286,8 +289,8 @@
                   ><strong>Ops <span aria-hidden="true">↗</span></strong
                   ><small
                     >Coordinate multiple coding agents across isolated Git
-                    worktrees, durable task queues, and automated failure
-                    digests.</small
+                    worktrees, short Herdr labels, durable queues, and Garden
+                    pruning.</small
                   ></a
                 >
               </li>
@@ -296,8 +299,9 @@
                   ><strong
                     >Quota Select <span aria-hidden="true">↗</span></strong
                   ><small
-                    >Pick which AI coding CLI and model to use next based on
-                    remaining usage quota.</small
+                    >Pick which AI coding CLI and model to use next from
+                    remaining quota, with optional strength, effort, and
+                    exclude flags.</small
                   ></a
                 >
               </li>

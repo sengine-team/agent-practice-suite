@@ -42,9 +42,9 @@
         </ul>
         <p>Grok wrote these reports and synthesis notes. The archive keeps each file unchanged. The notes cite external engineering sources and papers. This repository does not store those papers.</p>
         <h2>What Research does not do</h2>
-        <p>It does not install into a coding agent. The suite lists Research as reference material only. If you ask <code>./install-suite.sh</code> to install it, the installer exits with status 2 and installs nothing. The repository has no <code>./install.sh</code>, because there is no plugin, skill, hook, or command-line tool to register. You clone the collection and read it.</p>
+        <p>It does not install into a coding agent. The suite lists Research as reference material only. If you ask <code>./install-suite.sh</code> to install it, the installer exits with status 2 and installs nothing. The repository has no <code>./install.sh</code>, because there is no plugin, skill, or hook to register. You clone the collection and read it. The checkout still ships <code>scripts/pilot_harness.py</code> for a blinded A/B/C pilot: <code>init</code> scaffolds the workspace, <code>blind</code> sanitizes one artifact, and <code>score</code> unblinds and aggregates scores. Those commands stay in the Research checkout. The suite does not put them on PATH.</p>
         <p>It does not change a source to fix a typo or to match a later conclusion. Every file under <code>sources/</code> is an original archive member, kept byte for byte. A citation can be checked against the original only while those bytes stay put. Write a correction in a new file outside <code>sources/</code>.</p>
-        <p>It does not run the sample programs stored in the archives. <code>run_packet.py</code> and its test sit under <code>sources/</code> as frozen examples. The repository’s only script is <code>scripts/verify-sources</code>. That script only checks the archive.</p>
+        <p>It does not run the sample programs stored in the archives. <code>run_packet.py</code> and its test sit under <code>sources/</code> as frozen examples. <code>scripts/verify-sources</code> only checks the archive. <code>scripts/pilot_harness.py</code> scores a blinded pilot. It does not rewrite a source file.</p>
         <h2>What the checks decide</h2>
         <p><code>just ci</code> is the repository gate. It runs the same checks as <code>just check</code>. A pass means the files, links, notes, and growth limits still match the recorded rules. It does not mean a report’s conclusion is true. None of these checks calls a language model.</p>
         <h3>Archive hashes and links</h3>
@@ -89,7 +89,13 @@ just verify</code></pre>
         <h2>Standalone and with Ops</h2>
         <p>A developer can verify and cite the material directly. Ops is an optional program for assigning and supervising agent work. A lead can attach the same reproducible citation to a request for a policy decision.</p>
         <h2>What ships</h2>
-        <p>The source archive, README topic index, <code>inventory.tsv</code> and <code>just verify</code> recipe support reading and checking citations. Configuration samples are study material. The collection installs no skills, CLI, agent hooks or tool server.</p>
+        <p>The source archive, README topic index, <code>inventory.tsv</code> and <code>just verify</code> recipe support reading and checking citations. Configuration samples are study material. The collection installs no skills, host plugin, agent hooks or tool server. The pilot harness commands stay in this checkout.</p>
+        <h3>Command reference</h3>
+        <dl>
+        <dt><code>blind</code></dt><dd>Sanitize and store one artifact.</dd>
+        <dt><code>init</code></dt><dd>Scaffold a blinded pilot workspace.</dd>
+        <dt><code>score</code></dt><dd>Unblind and aggregate scores.</dd>
+        </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·
           <a href="https://github.com/sengine-team/agent-practice-research"

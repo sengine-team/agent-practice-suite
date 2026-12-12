@@ -1,7 +1,7 @@
 ---
 kind: feature
 status: active
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 actors: [human, llm]
 surfaces: [cli]
 ---

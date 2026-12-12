@@ -34,7 +34,11 @@ The installer test uses temporary directories and does not clone the practice re
 just ci
 ```
 
-`just ci` runs the manual checks, installer and doctor tests, Python 3.12+ manual sync fixtures, and `agent-practice-sprawl check --strict --no-update`. Run `just manual-sync` separately to compare the manual with the sibling practice checkouts.
+`just ci` runs the manual checks, installer and doctor tests, Python 3.12+ manual sync fixtures, `just manual-sync`, and `agent-practice-sprawl check --strict --no-update`.
+
+`just manual-sync` needs Python 3.12 or later. It compares the twelve practice pages with the sibling practice checkouts. The repos root is the parent of the `agent-practice-suite` directory. Exit 2 means the checker could not read its inputs or find any sibling checkouts under that root. A missing checkout is reported.
+
+When that comparison reports drift, run `just sync-manual` to rewrite the generated skill, command, and installer-flag fragments. Then run `just manual-sync` again.
 
 ## Publish on GitHub Pages
 

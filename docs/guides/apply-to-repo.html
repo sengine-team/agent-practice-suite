@@ -241,6 +241,25 @@ $ agent-practice-docs search import --repo . --limit 3
           a normal local coding session.
         </p>
 
+        <h2>How the checks catch a skipped rule</h2>
+        <p>
+          A written reminder is easy to miss. The suite moves the same rule into a command that exits nonzero. The three layers below are the check stack a repository can run. Garden’s later 4-layer ladder is a different ranking of how to replace prose; this section is the runtime stack.
+        </p>
+        <ul>
+          <li>
+            <strong>Layer 1, hooks and fast AST or lint gates:</strong> Builds <code>PreToolUse</code> denies a raw <code>pytest</code>, <code>vitest</code>, <code>ctest</code>, <code>cargo test</code>, or <code>go test</code> unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. Writing Code after-edit hooks run the language’s fast checker, such as Ruff, oxlint, or <code>html_fast_check.py</code>. Ops <code>PreToolUse</code> and <code>PostToolUse</code> hold a write that left the approved scope.
+          </li>
+          <li>
+            <strong>Layer 2, the repository gate:</strong> <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits when the machine is busy. Scratch routing sends heavy temp files to <code>BUILD_SCRATCH_ROOT</code>. A missing tool fails the recipe.
+          </li>
+          <li>
+            <strong>Layer 3, runtime proof:</strong> <code>verify-app</code> drives the real program. Bounded <code>just fuzz</code> and <code>just test-ui-properties</code> stay out of the fast gate. A crash seed is minimized, committed, and replayed in ordinary <code>just test</code>.
+          </li>
+        </ul>
+        <p>
+          Concrete moves from prose to code: “run the same tests as CI” became the marked <code>just test</code> recipe; “do not import across modules” became a Sprawl boundary fail; “the restart must keep three rows” became a <code>just test-restart</code> recipe that kills the real CLI and asserts the count.
+        </p>
+
         <h2>Step 7. Optional: Add Ops only when you want parallel workers</h2>
         <p>
           <strong>You can stop right here.</strong> A solo developer or a team

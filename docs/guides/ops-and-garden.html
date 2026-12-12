@@ -200,7 +200,20 @@ Opened standing supervisor desk in Herdr workspace: plat:ovr</pre>
           its temporary workers run as tabs inside a matching
           <code>&lt;short&gt;:ao</code> workspace. Finished worker tabs are
           closed automatically by <code>agent-ops clean</code>, so the sidebar
-          stays tidy.
+          stays tidy. Herdr tab and pane labels stay at most 10 characters.
+        </p>
+        <p>
+          Ops integrates the rest of the suite at launch and at review.
+          <a href="../tools/quota-select.html">Quota Select</a> picks the next
+          host from remaining weekly quota. Claude Code and Codex get a
+          folder-trust pre-approval before the session starts. Default
+          <code>brief list</code>, <code>decisions list</code>,
+          <code>handoff list</code>, and <code>events</code> hide routine
+          noise so a standing desk reads only the actionable rows.
+          <code>agent-ops garden</code> then archives aged resolved briefs,
+          resolved decisions, and done handoffs. After install,
+          <code>suite-doctor.sh</code> checks host registries, staged hashes,
+          broken symlinks, and Antigravity bundle validation.
         </p>
 
         <h2>Give a supervisor durable instructions (handoffs and briefs)</h2>

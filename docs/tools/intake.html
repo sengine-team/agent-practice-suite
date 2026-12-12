@@ -120,6 +120,12 @@ docs/feature-requests/example.md:40: demo:save-selection links to itself</code><
           a linked record is missing, grooming leaves readiness unknown.
         </p>
         <p>
+          <code>plugin/scripts/intake-cli</code> is the cross-repo checker. <code>validate</code> checks schema, duplicate ids, self-links, dangling links, and cycles.
+          <code>impact</code> walks reverse links from changed ids. <code>ready</code> lists unblocked work, blockers, and release checks.
+          <code>questions</code> groups open questions by route. <code>scaffold</code> writes a Proposed request or an interview.
+          <code>compile-plan</code> writes a Run policy and a Units table. Pass <code>--repo</code> more than once, or <code>--family</code>, when the graph spans repositories.
+        </p>
+        <p>
           <code>just check-plugin</code> is a second command, and no model runs inside it. The Claude Code, Codex, and Antigravity plugin manifests must agree on name, version, and
           description, and the marketplace files must point at this plugin. The bundled request template must match <code>docs/feature-requests/TEMPLATE.md</code> byte for byte. On
           2026-12-11, one extra newline in the bundled template made that comparison fail.
@@ -260,7 +266,7 @@ cp -R plugin/skills/run-intake-backlog "$target/.agents/skills/"</code></pre>
         </p>
         <h2>What ships</h2>
         <p>
-          The package provides three conversational skills, <code>./install.sh</code>, and the work-graph checker. There is no lifecycle hook and no tool server to configure.
+          The package provides three conversational skills, <code>./install.sh</code>, <code>intake-cli</code>, and the work-graph checker. There is no lifecycle hook and no tool server to configure.
         </p>
         <h3>Skills you can ask your agent to use</h3>
         <dl>
@@ -270,6 +276,13 @@ cp -R plugin/skills/run-intake-backlog "$target/.agents/skills/"</code></pre>
           <dd>After a correction, trace links, find duplicates and open questions, and report what is ready and what is blocked.</dd>
           <dt><code>run-intake-backlog</code></dt>
           <dd>Turn an authorized backlog into an Ops plan and start that run. The feature record for this launch is draft.</dd>
+        </dl>
+        <h3>Command reference</h3>
+        <dl>
+        <dt><code>impact</code></dt><dd>Traverse reverse links and part_of descendants from changed IDs.</dd>
+        <dt><code>questions</code></dt><dd>Report open questions grouped by route (&#x27;what needs me?&#x27;).</dd>
+        <dt><code>ready</code></dt><dd>List unblocked actionable nodes, blockers, and release checks.</dd>
+        <dt><code>validate</code></dt><dd>Validate schema, duplicate IDs, self-links, dangling links, and cycles.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> ·

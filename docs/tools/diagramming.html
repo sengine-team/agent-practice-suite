@@ -112,6 +112,9 @@ ls docs/retry.*
         <p>
           <code>setup-plantuml</code> checks the bundled runtime. With no flag, it can install a standalone <code>plantuml</code> command under <code>PLANTUML_PREFIX</code>. That prefix defaults to <code>.local</code> in your home directory, and it must be an absolute path.
         </p>
+        <p>
+          <code>diagram-check</code> is the render gate. It blocks a remote <code>!include</code> URL, verifies local and bundled-library includes, requires a source comment, renders once, and prints <code>Error line N</code> when PlantUML fails. It then inspects the SVG for unexpanded macros and extreme aspect ratios. <code>--write</code> writes the verified SVG. <code>--check-stale</code> fails when a committed SVG no longer matches its source, or when a document is missing alt text or a source link.
+        </p>
         <p>The agent does the work those scripts cannot check.</p>
         <ul>
           <li>It chooses a diagram kind for the question you asked.</li>

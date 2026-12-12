@@ -1,7 +1,7 @@
 ---
 kind: feature
 status: active
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 actors: [human, llm]
 surfaces: [cli]
 ---
@@ -21,13 +21,13 @@ The same check is `python3 scripts/check_manual_sync.py`.
 
 ## Driving it
 
-1. `just test` and `just ci` run the fixture tests. Those tests build temporary repositories and must exit zero.
-2. `just manual-sync` reads `suite-manifest.json`, each page in `docs/tools/`, and the sibling checkout named by that practice. It compares named entries in the skill and command lists. On pages without those lists, an exact name in inline code counts as documented. It prints one sorted line per difference.
+1. `just test` runs the fixture tests. Those tests build temporary repositories and must exit zero. `just ci` runs those tests and then `just manual-sync`.
+2. `just sync-manual` rewrites generated skill, command, and installer-flag fragments from the sibling checkouts. `just manual-sync` reads `suite-manifest.json`, each page in `docs/tools/`, and the sibling checkout named by that practice. It compares named entries in the skill and command lists. On pages without those lists, an exact name in inline code counts as documented. It prints one sorted line per difference.
 3. Exit 0 means the inventories match. Exit 1 means at least one difference. Exit 2 means the checker could not read its inputs or find any sibling checkouts under the repos root.
 
 ## Gotchas
 
-`just manual-sync` is not part of `just ci`. A sibling checkout can be ahead of the published manual, and the checker does not edit those pages.
+`just ci` includes `just manual-sync`. `just sync-manual` is the rewrite step. A sibling checkout can be ahead of the published manual until that rewrite runs.
 `building` and `research` ship no `install.sh`. A missing checkout is reported. A checkout with no installer matches a page that lists no host flags.
 Command discovery reads Python argparse and Typer registrations and console script names. The checker reads installer option declarations and examples without executing sibling code. Dynamic commands and options can escape this comparison.
 

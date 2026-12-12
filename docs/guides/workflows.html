@@ -14,26 +14,29 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a>
-          <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
           <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
           <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
         </nav>
       </div>
     </header>
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="ops-and-garden.html">Run Ops and Garden</a>. Next:
+        <a href="../index.html#directory">the directory</a>.
+      </p>
       <article>
         <p class="eyebrow">Guide 5 of 5 · End-to-End Examples</p>
         <h1>Follow three developer workflows</h1>
         <p class="intro">
-          Pick the scenario closest to your day. Workflows 1 and 2 run
-          completely standalone in a normal terminal on one work repo. Workflow
-          3 shows parallel workers and the Garden feedback loop when you add Ops
-          and Herdr.
+          Workflows 1 and 2 run standalone in a normal terminal on one work
+          repo. Workflow 3 needs Ops and Herdr for parallel workers and the
+          Garden feedback loop. Pick the scenario closest to your day.
         </p>
 
         <h2>
@@ -41,30 +44,31 @@
           <span class="badge">Standalone</span>
         </h2>
         <p>
-          <strong>The situation:</strong> Your team’s CSV importer duplicates
-          rows if the process crashes halfway through and gets restarted. You
-          are working solo in your normal terminal with Claude Code or Codex —
-          no Ops, no Herdr, no extra setup.
+          Your team’s CSV importer duplicates rows if the process crashes
+          halfway through and gets restarted. You are working solo in your
+          normal terminal with Claude Code or Codex. This path needs no Ops,
+          no Herdr, and no extra setup. The recovery case is three rows in,
+          kill after row one, restart to three unique rows.
         </p>
 
         <div class="compare">
           <div class="card card-before">
             <h3>What usually goes wrong</h3>
             <p>
-              You paste the bug report into your agent. It immediately edits
-              <code>checkpoint.py</code>, adds a mocked unit test, announces
-              <em>“Fixed! 15 tests passed.”</em> — and when you test the real
-              CLI on a 3-row CSV, it still writes 4 rows.
+              You paste the bug report into your agent. It edits
+              <code>checkpoint.py</code>, adds a mocked unit test, and announces
+              <em>“Fixed! 15 tests passed.”</em> When you test the real CLI on
+              a 3-row CSV, it still writes 4 rows.
             </p>
           </div>
           <div class="card card-after">
-            <h3>What happens with Builds + Writing Code</h3>
+            <h3>What happens with Builds and Writing Code</h3>
             <p>
               The <a href="../tools/builds.html">Builds</a>
               <code>bug-fix</code> skill forces the agent to reproduce the exact
-              4-row failure through the real CLI <em>before</em> editing a
-              single line of code, then prove the same command now produces 3
-              unique rows and passes <code>just check</code>.
+              4-row failure through the real CLI before editing a single line of
+              code. Then it proves the same command now produces 3 unique rows
+              and passes <code>just check</code>.
             </p>
           </div>
         </div>
@@ -92,12 +96,11 @@ $ just check
 All checks passed!</pre>
         </div>
         <p>
-          <strong>What your teammate sees in the pull request:</strong> one
-          small checkpoint diff, one regression test, the exact before/after
-          row counts (<code>4 → 3</code>), and a single command
-          (<code>just check</code>) they can re-run locally. If the fix grows
-          into a new product feature — such as adding a “Resume” button in a UI
-          — capture the expected behavior with
+          Your teammate sees one small checkpoint diff, one regression test,
+          the exact before and after row counts (<code>4 → 3</code>), and one
+          command they can re-run locally: <code>just check</code>. If the fix
+          grows into a new product feature, such as adding a Resume button in a
+          UI, capture the expected behavior with
           <a href="../tools/intake.html">Intake</a> and
           <a href="../tools/architecture.html">Architecture</a> before changing
           the UI. See also <a href="../tools/writing-code.html">Writing Code</a>.
@@ -108,10 +111,10 @@ All checks passed!</pre>
           <span class="badge">Standalone</span>
         </h2>
         <p>
-          <strong>The situation:</strong> You joined a messy repo where the
-          working test invocation is buried inside a 200-line CI script, nobody
-          remembers which folder owns database code, and every new coding-agent
-          session has to be hand-held from scratch. Still 100% standalone.
+          You joined a messy repo. The working test invocation is buried inside
+          a 200-line CI script. Nobody remembers which folder owns database
+          code. Every new coding-agent session has to be hand-held from
+          scratch. This path is still standalone.
         </p>
         <div class="diagram-block">
           <div class="block-label">30-minute repo onboarding sequence</div>
@@ -136,7 +139,7 @@ $ agent-practice-docs reindex --repo . &amp;&amp; agent-practice-docs check --st
 PASS: 5 documents checked, 0 broken links.</pre>
         </div>
         <div class="callout">
-          <p class="callout-title">The acid test: open a brand-new session</p>
+          <p class="callout-title">Open a brand-new session</p>
           <p>
             Close your terminal, open a fresh coding-agent session with zero
             chat history, and ask:
@@ -160,11 +163,11 @@ PASS: 5 documents checked, 0 broken links.</pre>
           <span class="badge badge-ops">Ops + Herdr</span>
         </h2>
         <p>
-          <strong>The situation:</strong> Your division has two approved tasks
-          ready in the same repository — a checkpoint recovery fix in
-          <code>storage</code> and a documentation update in
-          <code>manual</code> — and last week two workers wasted time because a
-          test fixture file was missing in fresh checkouts.
+          Your division has two approved tasks ready in the same repository. One
+          is a checkpoint recovery fix in <code>storage</code>. The other is a
+          documentation update in <code>manual</code>. Last week two workers
+          wasted time because a test fixture file was missing in fresh
+          checkouts.
         </p>
 
         <div class="diagram-block">
@@ -216,13 +219,19 @@ $ just test-restart
 Created fresh 3-row fixture in scratch dir -&gt; interrupt/resume -&gt; 3 rows OK.</pre>
         </div>
         <p>
-          Notice what changed over time: instead of writing another sentence in
-          <code>AGENTS.md</code> telling workers to create a fixture by hand,
-          Garden surfaced the repeating failure and turned it into a
-          deterministic command inside the <code>justfile</code>. Every future
-          developer and worker gets a clean, reliable test automatically. See
+          Instead of writing another sentence in <code>AGENTS.md</code> telling
+          workers to create a fixture by hand, Garden surfaced the repeating
+          failure and turned it into a deterministic command inside the
+          <code>justfile</code>. Every future developer and worker gets a
+          reliable test automatically. See
           <a href="ops-and-garden.html">Run Ops and Garden</a> for full setup
           and commands.
+        </p>
+        <p>
+          Next, open a practice from the
+          <a href="../index.html#directory">directory</a>, or return to
+          <a href="install.html">Install the practices</a> if the tools are not
+          on this machine yet.
         </p>
       </article>
     </main>

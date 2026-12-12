@@ -7,175 +7,119 @@
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
+    <!-- Diagramming page chrome. -->
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <a class="brand" href="../index.html"
-          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
-        >
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
         <nav aria-label="Main">
           <a href="../index.html#directory">Directory</a>
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
-          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
+    <!-- Diagramming header ends here. -->
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Diagramming</h1>
-        <p class="intro">
-          Diagramming asks your coding agent to answer one question with a picture you can edit and re-render on your own machine.
-        </p>
-        <p>
-          The picture’s source is PlantUML, a text format. A program on your machine turns that text into an SVG image.
-        </p>
-        <p>
-          A recovery note that only says “resume the import” leaves out who reads the checkpoint. The drawing shows that exchange so you can compare it with the code.
-        </p>
+        <p class="intro"> Diagramming asks your coding agent to answer one question with a picture you can edit and re-render on your own machine. </p>
+        <p> The picture’s source is PlantUML, a text format. A program on your machine turns that text into an SVG image. </p>
+        <p> This page uses a labeled 40-row walkthrough. A recovery note that only says “resume the import” leaves out who reads the checkpoint. The drawing shows that exchange so you can compare it with the code. The home page uses a shorter three-row recovery case. </p>
         <h2>How it works</h2>
         <ol>
-          <li>
-            In your project, ask “Use explain-with-plantuml to trace a restart. Save <code>docs/retry.puml</code> and render <code>docs/retry.svg</code>.” The agent follows the actual calls. For a two-part importer, the editable text might look like this.
+          <li> In your project, ask “Use explain-with-plantuml to trace a restart. Save <code>docs/retry.puml</code> and render <code>docs/retry.svg</code>.” The agent follows the actual calls. For a two-part importer, the editable text might look like this.
             <pre><code>@startuml
 Importer -&gt; Store: Read last committed row
 Store --&gt; Importer: 40
 Importer -&gt; Importer: Resume at row 41
 @enduml</code></pre>
           </li>
-          <li>
-            The local PlantUML launcher reads the source and writes the SVG. From the project root you can repeat the render yourself. Set renderer to the absolute path of the launcher in the diagramming checkout you installed below.
+          <li> The local PlantUML launcher reads the source and writes the SVG. From the project root you can repeat the render yourself. Set renderer to the absolute path of the launcher in the diagramming checkout you installed below.
             <pre><code>renderer=/absolute/path/to/agent-practice-diagramming/plugin/skills/explain-with-plantuml/scripts/plantuml
 "$renderer" -tsvg docs/retry.puml
 ls docs/retry.*
 # docs/retry.puml  docs/retry.svg</code></pre>
           </li>
-          <li>
-            Check the arrows against the importer and storage implementation. Embed the SVG beside the recovery paragraph with a text description, then commit both files so later edits can be rendered again.
-          </li>
+          <li> Check the arrows against the importer and storage implementation. Embed the SVG beside the recovery paragraph with a text description, then commit both files so later edits can be rendered again. </li>
         </ol>
         <h2>Pictures it can draw</h2>
-        <p>
-          This plugin bundles PlantUML 1.2026.9. The launcher runs that copy. It does not send the source to a PlantUML website.
-        </p>
-        <p>
-          A C4 drawing shows architecture at one zoom level. Context names the people and the outside systems. A container view names programs that run separately. A component view names responsibilities inside one program.
-        </p>
-        <p>
-          The C4 library lives in the bundled JAR. A source file names it with a library include, such as <code>C4_Context</code>. The skills tell the agent to include a file on disk or a library in that JAR, not a web address.
-        </p>
+        <p> This plugin bundles PlantUML 1.2026.9. The launcher runs that copy. It does not send the source to a PlantUML website. </p>
+        <p> A C4 drawing is an architecture picture at one zoom level. Context names the people and the outside systems. A container view names programs that run separately. A component view names responsibilities inside one program. </p>
+        <p> The C4 library lives in the bundled JAR. A source file names it with a library include, such as <code>C4_Context</code>. The skills tell the agent to include a file on disk or a library in that JAR, not a web address. </p>
         <p>Other questions use other drawings.</p>
         <ul>
           <li>Call order is a sequence.</li>
           <li>A choice is an activity diagram.</li>
           <li>The life of one object is a state diagram.</li>
           <li>Where the software runs is a deployment view.</li>
-          <li>A proposed screen can be a Salt wireframe, a sketch of the controls for one task.</li>
+          <li>A proposed screen can be a Salt wireframe. Salt is PlantUML’s sketch language for the controls of one task.</li>
         </ul>
-        <p>
-          Cloud, messaging, and enterprise-architecture examples ship with the plugin. The agent replaces their labels with names it can point to in your code or documents.
-        </p>
+        <p> Cloud, messaging, and enterprise-architecture examples ship with the plugin. The agent replaces their labels with names it can point to in your code or documents. </p>
         <h2>Work it does not take on</h2>
-        <p>
-          Diagramming does not decide which component owns a rule. That decision belongs to Architecture, in the skill <code>design-module-boundaries</code>. Architecture also decides when a picture would help and what the picture must show. Diagramming picks the drawing form, writes the source, and renders it.
-        </p>
-        <p>
-          When Architecture asks for a boundary picture, Diagramming draws the owners Architecture already chose. It does not invent the ownership.
-        </p>
-        <p>
-          The renderer does not call an external PlantUML server. A shell script starts Java with the bundled JAR. Graphviz, the <code>dot</code> program, lays out the image on the same machine.
-        </p>
-        <p>
-          The agent does not add a drawing that only decorates the page. Each picture answers one reader question. If the paragraph already answers it, the agent says so and leaves the text in place. A scan that finds no passage a picture would clarify says that too. A table that already lists one command per host stays a table.
-        </p>
+        <p> Diagramming does not decide which component owns a rule. That decision belongs to Architecture, in the skill <code>design-module-boundaries</code>. Architecture also decides when a picture would help and what the picture must show. Diagramming picks the drawing form, writes the source, and renders it. </p>
+        <p> When Architecture asks for a boundary picture, Diagramming draws the owners Architecture already chose. It does not invent the ownership. </p>
+        <p> The renderer does not call an external PlantUML server. A shell script starts Java with the bundled JAR. Graphviz is the layout toolkit. Its <code>dot</code> program lays out the image on the same machine. </p>
+        <p> The agent does not add a drawing that only decorates the page. Each picture answers one reader question. If the paragraph already answers it, the agent says so and leaves the text in place. A scan that finds no passage a picture would clarify says that too. A table that already lists one command per host stays a table. </p>
         <h2>What the scripts repeat, and what the agent decides</h2>
+        <p> The installer, the launcher, and the setup check are shell scripts. Given the same inputs, they do the same work. They do not call a language model. </p>
+        <p> One installer, <code>./install.sh</code>, serves four agent programs: Claude Code, Codex, Grok, and Antigravity. Their command names are <code>claude</code>, <code>codex</code>, <code>grok</code>, and <code>agy</code>. </p>
         <p>
-          The installer, the launcher, and the setup check are shell scripts. Given the same inputs, they do the same work. They do not call a language model.
-        </p>
+          <code>--host auto</code> is the default. The script registers each of those four commands that is on PATH, and it prints a skip line for the rest. <code>--host all</code> requires all four. If one command is missing, the script exits 1 and copies nothing. </p>
         <p>
-          One installer, <code>./install.sh</code>, serves four agent programs: Claude Code, Codex, Grok, and Antigravity. Their command names are <code>claude</code>, <code>codex</code>, <code>grok</code>, and <code>agy</code>.
-        </p>
+          <code>--check-renderer</code> draws a small C4 diagram with the bundled launcher before registration. When that check passes, the script prints <code>Verified C4 rendering with</code> and the launcher path. From the checkout root, that path is <code>plugin/skills/explain-with-plantuml/scripts/plantuml</code>. </p>
+        <p> The <code>plantuml</code> script finds Java and Graphviz, sets <code>GRAPHVIZ_DOT</code>, and runs the JAR. It keeps your current directory, so a relative path to a <code>.puml</code> file works. PlantUML writes the SVG next to that source. Rendering the same source again produces the same picture. </p>
         <p>
-          <code>--host auto</code> is the default. The script registers each of those four commands that is on PATH, and it prints a skip line for the rest. <code>--host all</code> requires all four. If one command is missing, the script exits 1 and copies nothing.
-        </p>
+          <code>setup-plantuml</code> checks the bundled runtime. With no flag, it can install a standalone <code>plantuml</code> command under <code>PLANTUML_PREFIX</code>. That prefix defaults to <code>.local</code> in your home directory, and it must be an absolute path. </p>
         <p>
-          <code>--check-renderer</code> draws a small C4 diagram with the bundled launcher before registration. When that check passes, the script prints <code>Verified C4 rendering with</code> and the launcher path. From the checkout root, that path is <code>plugin/skills/explain-with-plantuml/scripts/plantuml</code>.
-        </p>
-        <p>
-          The <code>plantuml</code> script finds Java and Graphviz, sets <code>GRAPHVIZ_DOT</code>, and runs the JAR. It keeps your current directory, so a relative path to a <code>.puml</code> file works. PlantUML writes the SVG next to that source. Rendering the same source again produces the same picture.
-        </p>
-        <p>
-          <code>setup-plantuml</code> checks the bundled runtime. With no flag, it can install a standalone <code>plantuml</code> command under <code>PLANTUML_PREFIX</code>. That prefix defaults to <code>.local</code> in your home directory, and it must be an absolute path.
-        </p>
-        <p>
-          <code>diagram-check</code> is the render gate. It blocks a remote <code>!include</code> URL, verifies local and bundled-library includes, requires a source comment, renders once, and prints <code>Error line N</code> when PlantUML fails. It then inspects the SVG for unexpanded macros and extreme aspect ratios. <code>--write</code> writes the verified SVG. <code>--check-stale</code> fails when a committed SVG no longer matches its source, or when a document is missing alt text or a source link.
-        </p>
+          <code>diagram-check</code> is the render gate. It blocks a remote <code>!include</code> URL, verifies local and bundled-library includes, requires a source comment, renders once, and prints <code>Error line N</code> when PlantUML fails. It then inspects the SVG for unexpanded macros and extreme aspect ratios. <code>--write</code> writes the verified SVG. <code>--check-stale</code> fails when a committed SVG no longer matches its source, or when a document is missing alt text or a source link. </p>
         <p>The agent does the work those scripts cannot check.</p>
         <ul>
           <li>It chooses a diagram kind for the question you asked.</li>
           <li>It writes arrows and labels from the code, tests, or passage you named. It labels a proposal or a guess inside the picture.</li>
           <li>It opens the SVG from this run, at the width a reader will see, and it repairs the layout when a reader would have to guess.</li>
           <li>
-            <code>scan-diagrams</code> only recommends. It ranks passages, names a reader question for each, and writes no files. You then ask <code>illustrate-doc</code> to place one checked picture, with alt text and a source link, directly after the paragraph it explains.
-          </li>
+            <code>scan-diagrams</code> only recommends. It ranks passages, names a reader question for each, and writes no files. You then ask <code>illustrate-doc</code> to place one checked picture, with alt text and a source link, directly after the paragraph it explains. </li>
         </ul>
         <h2>Try it</h2>
         <p>Change “40” to “80” in the example and update the resume row to 81. Render again and open the SVG to check both labels.</p>
         <h2>Install Diagramming</h2>
-        <p>
-          Install Java and Graphviz, or provide them with mise. Then run the installer in a separate checkout. <code>--check-renderer</code> verifies PlantUML before registration.
-        </p>
+        <p> Install Java and Graphviz, or provide them with mise. Then run the installer in a separate checkout. <code>--check-renderer</code> verifies PlantUML before registration. </p>
         <pre><code>git clone https://github.com/sengine-team/agent-practice-diagramming.git
 cd agent-practice-diagramming
 ./install.sh --host auto --check-renderer</code></pre>
         <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--check-renderer</code>, <code>--dry-run</code>, <code>--install-plantuml</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
-        <p>
-          Supply a question the drawing should answer, the code or document to trace, and the destination for the source and image. For a claim about how the software works today, name a file or test the agent can open.
-        </p>
+        <p> Supply a question the drawing should answer, the code or document to trace, and the destination for the source and image. For a claim about how the software works today, name a file or test the agent can open. </p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Run the install block in its own checkout. Open the target repository in your agent and ask for the drawing. Diagramming adds no files of its own to that repository. You commit the <code>.puml</code>, the SVG, and any passage the agent updated.
-        </p>
-        <p>
-          The launcher uses mise to locate Java and Graphviz. With mise, it uses OpenJDK 21.0.13.1 and Graphviz 14.1.2. For system Java 17 or newer and Graphviz, set <code>AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1</code>.
-        </p>
+        <p> Run the install block in its own checkout. Open the target repository in your agent and ask for the drawing. Diagramming adds no files of its own to that repository. You commit the <code>.puml</code>, the SVG, and any passage the agent updated. </p>
+        <p> The launcher uses mise to locate Java and Graphviz. With mise, it uses OpenJDK 21.0.13.1 and Graphviz 14.1.2. For system Java 17 or newer and Graphviz, set <code>AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1</code>. </p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          Render and inspect the picture locally. You can repeat the render with the launcher, without an agent. Ops is an optional service that assigns and tracks agent work. In a managed run, include the source and image in the worker handoff so the next worker can check the same interaction.
-        </p>
+        <p> Render and inspect the picture locally. You can repeat the render with the launcher, without an agent. Ops is an optional service that assigns and tracks agent work. In a managed run, include the source and image in the worker handoff so the next worker can check the same interaction. </p>
         <h2>What ships</h2>
-        <p>
-          The <code>plantuml</code> launcher renders text into pictures. <code>setup-plantuml</code> checks the bundled runtime and can install a standalone launcher under <code>PLANTUML_PREFIX</code>. The three agent skills below use those tools without lifecycle hooks or a tool server.
-        </p>
+        <p> The <code>plantuml</code> launcher renders text into pictures. <code>setup-plantuml</code> checks the bundled runtime and can install a standalone launcher under <code>PLANTUML_PREFIX</code>. The three agent skills below use those tools without lifecycle hooks or a tool server. </p>
         <h3>Skills you can ask your agent to use</h3>
         <dl>
           <dt><code>explain-with-plantuml</code></dt>
-          <dd>
-            Trace a specific interaction and render an editable PlantUML explanation. In chat or a handoff you get the SVG, the <code>.puml</code> source, and a short text answer.
-          </dd>
+          <dd> Trace a specific interaction and render an editable PlantUML explanation. In chat or a handoff you get the SVG, the <code>.puml</code> source, and a short text answer. </dd>
           <dt><code>illustrate-doc</code></dt>
-          <dd>
-            Add a diagram where a reader needs help understanding a particular passage. The page gains the image, alt text that states the answer, and a link to the editable source.
-          </dd>
+          <dd> Add a diagram where a reader needs help understanding a particular passage. The page gains the image, alt text that states the answer, and a link to the editable source. </dd>
           <dt><code>scan-diagrams</code></dt>
-          <dd>
-            Survey existing documentation and code to find missing or outdated diagrams. The reply is a ranked list. This skill writes no files and renders nothing.
-          </dd>
+          <dd> Survey existing documentation and code to find missing or outdated diagrams. The reply is a ranked list. This skill writes no files and renders nothing. </dd>
         </dl>
         <p>
-          <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/sengine-team/agent-practice-diagramming"
-            >Source repository ↗</a
-          >
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-diagramming">Source repository ↗</a>
         </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
       </article>
     </main>
+    <!-- Diagramming footer starts here. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>

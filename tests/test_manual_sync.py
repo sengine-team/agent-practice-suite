@@ -19,16 +19,10 @@ SUITE = Path(__file__).resolve().parents[1]
 SCRIPT = SUITE / "scripts" / "check_manual_sync.py"
 
 
-def write_page(
-    path: Path, *, skills: list[str], commands: list[str], flags: list[str]
-) -> None:
+def write_page(path: Path, *, skills: list[str], commands: list[str], flags: list[str]) -> None:
     """Write one practice page with the sections the checker reads."""
-    skill_rows = "\n".join(
-        f"<dt><code>{name}</code></dt><dd>Use it.</dd>" for name in skills
-    )
-    command_rows = "\n".join(
-        f"<dt><code>{name}</code></dt><dd>Run it.</dd>" for name in commands
-    )
+    skill_rows = "\n".join(f"<dt><code>{name}</code></dt><dd>Use it.</dd>" for name in skills)
+    command_rows = "\n".join(f"<dt><code>{name}</code></dt><dd>Run it.</dd>" for name in commands)
     flag_codes = " ".join(f"<code>{flag}</code>" for flag in flags)
     path.write_text(
         "\n".join(
@@ -68,18 +62,13 @@ class ManualSyncTests(unittest.TestCase):
         self.suite.mkdir()
         self.repos.mkdir()
 
-    def manifest(
-        self, practices: dict[str, object], hosts: list[str] | None = None
-    ) -> None:
+    def manifest(self, practices: dict[str, object], hosts: list[str] | None = None) -> None:
         document = {
             "version": 1,
             "hosts": ["claude", "codex"] if hosts is None else hosts,
             "practices": practices,
         }
-        (self.suite / "suite-manifest.json").write_text(
-            json.dumps(document),
-            encoding="utf-8",
-        )
+        (self.suite / "suite-manifest.json").write_text(json.dumps(document), encoding="utf-8")
 
     def practice_repo(self, name: str) -> Path:
         repo = self.repos / name
@@ -89,14 +78,9 @@ class ManualSyncTests(unittest.TestCase):
     def test_matching_inventories_report_nothing(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
         (repo / "skills" / "alpha").mkdir(parents=True)
-        (repo / "skills" / "alpha" / "SKILL.md").write_text(
-            "# Alpha\n", encoding="utf-8"
-        )
+        (repo / "skills" / "alpha" / "SKILL.md").write_text("# Alpha\n", encoding="utf-8")
         (repo / ".agents" / "skills" / "verify-app").mkdir(parents=True)
-        (repo / ".agents" / "skills" / "verify-app" / "SKILL.md").write_text(
-            "# Local\n",
-            encoding="utf-8",
-        )
+        (repo / ".agents" / "skills" / "verify-app" / "SKILL.md").write_text("# Local\n", encoding="utf-8")
         hidden = repo / ".worktrees" / "other" / "skills" / "secret"
         hidden.mkdir(parents=True)
         (hidden / "SKILL.md").write_text("# Secret\n", encoding="utf-8")
@@ -146,38 +130,17 @@ class ManualSyncTests(unittest.TestCase):
         )
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        write_page(
-            tools / "demo.html",
-            skills=["alpha"],
-            commands=[
-                "init",
-                "rules generate",
-                "ack",
-                "done",
-                "run-job",
-                "jobs status",
-            ],
-            flags=["--host none", "--cli-only"],
-        )
-        self.manifest(
-            {"demo": {"repo": "agent-practice-demo", "reference_only": False}},
-        )
+        write_page(tools / "demo.html", skills=["alpha"], commands=["init", "rules generate", "ack", "done", "run-job", "jobs status"], flags=["--host none", "--cli-only"])
+        self.manifest({"demo": {"repo": "agent-practice-demo", "reference_only": False}})
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
 
     def test_flags_missing_and_removed_skills_commands_and_aliases(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
         (repo / "plugin" / "skills" / "kept").mkdir(parents=True)
-        (repo / "plugin" / "skills" / "kept" / "SKILL.md").write_text(
-            "# Kept\n", encoding="utf-8"
-        )
+        (repo / "plugin" / "skills" / "kept" / "SKILL.md").write_text("# Kept\n", encoding="utf-8")
         (repo / "plugin" / "skills" / "fresh").mkdir(parents=True)
-        (repo / "plugin" / "skills" / "fresh" / "SKILL.md").write_text(
-            "# Fresh\n", encoding="utf-8"
-        )
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|all|claude|codex|none] [--cli-only]\n",
-            encoding="utf-8",
-        )
+        (repo / "plugin" / "skills" / "fresh" / "SKILL.md").write_text("# Fresh\n", encoding="utf-8")
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|all|claude|codex|none] [--cli-only]\n", encoding="utf-8")
         (repo / "src").mkdir()
         (repo / "src" / "cli.py").write_text(
             "import argparse\n"
@@ -189,59 +152,28 @@ class ManualSyncTests(unittest.TestCase):
         )
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        write_page(
-            tools / "demo.html",
-            skills=["kept", "retired"],
-            commands=["gone"],
-            flags=["--no-register"],
-        )
+        write_page(tools / "demo.html", skills=["kept", "retired"], commands=["gone"], flags=["--no-register"])
         self.manifest({"demo": {"repo": "agent-practice-demo"}})
         lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
-        self.assertEqual(
-            lines,
-            [
-                "missing command demo real",
-                "missing flag demo --cli-only",
-                "missing skill demo fresh",
-                "removed command demo gone",
-                "removed flag demo --no-register",
-                "removed skill demo retired",
-            ],
-        )
+        self.assertEqual(lines, [
+            "missing command demo real", "missing flag demo --cli-only", "missing skill demo fresh",
+            "removed command demo gone", "removed flag demo --no-register", "removed skill demo retired",
+        ])
 
     def test_manifest_host_disagreement_and_missing_checkout(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|all|claude|agy|none]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|all|claude|agy|none]\n", encoding="utf-8")
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
         write_page(tools / "demo.html", skills=[], commands=[], flags=[])
         write_page(tools / "building.html", skills=[], commands=[], flags=[])
-        self.manifest(
-            {
-                "demo": {"repo": "agent-practice-demo"},
-                "building": {"repo": "agent-practice-building", "reference_only": True},
-            },
-            hosts=["claude", "codex"],
-        )
+        self.manifest({"demo": {"repo": "agent-practice-demo"}, "building": {"repo": "agent-practice-building", "reference_only": True}}, hosts=["claude", "codex"])
         lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
-        self.assertEqual(
-            lines,
-            [
-                "missing checkout building agent-practice-building",
-                "missing flag demo --host=agy",
-                "removed flag demo --host=codex",
-            ],
-        )
+        self.assertEqual(lines, ["missing checkout building agent-practice-building", "missing flag demo --host=agy", "removed flag demo --host=codex"])
 
     def test_writing_docs_flag_must_exist_in_the_attached_installer(self) -> None:
         repo = self.practice_repo("agent-practice-docs")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|claude|codex|none]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|claude|codex|none]\n", encoding="utf-8")
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
         write_page(tools / "docs.html", skills=[], commands=[], flags=[])
@@ -261,10 +193,7 @@ class ManualSyncTests(unittest.TestCase):
 
     def test_exec_wrapper_reads_delegated_hosts_and_ignores_prose(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
-        (repo / "install.sh").write_text(
-            'exec python3 -B "$(dirname "$0")/scripts/install.py" "$@"\n',
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text('exec python3 -B "$(dirname "$0")/scripts/install.py" "$@"\n', encoding="utf-8")
         scripts = repo / "scripts"
         scripts.mkdir()
         (scripts / "install.py").write_text(
@@ -275,21 +204,13 @@ class ManualSyncTests(unittest.TestCase):
         )
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        write_page(
-            tools / "demo.html",
-            skills=[],
-            commands=[],
-            flags=["--host auto", "--host none", "--host value"],
-        )
+        write_page(tools / "demo.html", skills=[], commands=[], flags=["--host auto", "--host none", "--host value"])
         self.manifest({"demo": {"repo": "agent-practice-demo"}})
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
 
     def test_imported_typer_groups_hide_internal_argparse(self) -> None:
         repo = self.practice_repo("agent-practice-docs")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|all|claude|codex|none]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|all|claude|codex|none]\n", encoding="utf-8")
         src = repo / "src" / "pkg"
         src.mkdir(parents=True)
         (src / "child.py").write_text(
@@ -340,12 +261,7 @@ class ManualSyncTests(unittest.TestCase):
         )
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        write_page(
-            tools / "docs.html",
-            skills=[],
-            commands=["search", "memory search", "memory promote plan"],
-            flags=["--host none"],
-        )
+        write_page(tools / "docs.html", skills=[], commands=["search", "memory search", "memory promote plan"], flags=["--host none"])
         self.manifest({"docs": {"repo": "agent-practice-docs"}})
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
 
@@ -376,10 +292,7 @@ class ManualSyncTests(unittest.TestCase):
             'demo = "pkg.cli:app"\n',
             encoding="utf-8",
         )
-        self.assertEqual(
-            CHECKER.commands_in_repo(repo),
-            frozenset({"first status", "second status"}),
-        )
+        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"first status", "second status"}))
 
     def test_command_walk_stops_recursive_parser_registration(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
@@ -430,9 +343,29 @@ class ManualSyncTests(unittest.TestCase):
             "    parser.add_argument('--since')\n",
             encoding="utf-8",
         )
-        self.assertEqual(
-            CHECKER.commands_in_repo(repo), frozenset({"pipeline", "usage"})
-        )
+        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"pipeline", "usage"}))
+
+    def test_command_walk_follows_bound_add_parser_helpers(self) -> None:
+        repo = self.practice_repo("agent-practice-intake")
+        src = repo / "plugin" / "scripts" / "intake_cli"
+        src.mkdir(parents=True)
+        (src / "cli.py").write_text(
+            "import argparse\n\ndef add_scaffold(add_parser: object) -> None:\n"
+            "    scaffold = add_parser('scaffold', help='Scaffold a record.')\n"
+            "    kinds = scaffold.add_subparsers()\n"
+            "    kinds.add_parser('feature-request', help='Scaffold a request.')\n"
+            "    kinds.add_parser('interview', help='Scaffold an interview.')\n\n"
+            "def add_compile(add_parser: object) -> None:\n"
+            "    add_parser('compile-plan', help='Compile a run policy.')\n\n"
+            "def build_parser() -> argparse.ArgumentParser:\n"
+            "    parser = argparse.ArgumentParser()\n    sub = parser.add_subparsers()\n"
+            "    sub.add_parser('validate')\n    add_scaffold(sub.add_parser)\n"
+            "    add_compile(sub.add_parser)\n    return parser\n",
+            encoding="utf-8")
+        cmds, helps = CHECKER.commands_with_help(repo)
+        self.assertEqual(cmds, frozenset({"compile-plan", "scaffold feature-request", "scaffold interview", "validate"}))
+        self.assertEqual(helps["compile-plan"], "Compile a run policy.")
+        self.assertEqual(helps["scaffold feature-request"], "Scaffold a request.")
 
     def test_command_walk_combines_declared_typer_and_argparse_clis(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
@@ -480,18 +413,14 @@ class ManualSyncTests(unittest.TestCase):
             'demo-check = "pkg.argparse_cli:main"\n',
             encoding="utf-8",
         )
-        self.assertEqual(
-            CHECKER.commands_in_repo(repo), frozenset({"check", "status"})
-        )
+        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"check", "status"}))
 
     def test_command_walk_reports_invalid_python_source(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
         src = repo / "src"
         src.mkdir()
         (src / "cli.py").write_text("def invalid(:\n", encoding="utf-8")
-        with self.assertRaisesRegex(
-            CHECKER.CheckError, r"invalid Python source.*cli.py"
-        ):
+        with self.assertRaisesRegex(CHECKER.CheckError, r"invalid Python source.*cli.py"):
             CHECKER.commands_in_repo(repo)
 
     def test_command_walk_reports_invalid_pyproject_toml(self) -> None:
@@ -504,36 +433,19 @@ class ManualSyncTests(unittest.TestCase):
         self.practice_repo("agent-practice-building")
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        (tools / "building.html").write_text(
-            "<h2>Install Building</h2><p>No host install.</p><h2>What ships</h2>",
-            encoding="utf-8",
-        )
-        self.manifest(
-            {"building": {"repo": "agent-practice-building", "reference_only": True}},
-        )
+        (tools / "building.html").write_text("<h2>Install Building</h2><p>No host install.</p><h2>What ships</h2>", encoding="utf-8")
+        self.manifest({"building": {"repo": "agent-practice-building", "reference_only": True}})
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())
 
     def test_marketplace_skills_count_and_main_exits_one(self) -> None:
         repo = self.practice_repo("agent-practice-docs")
-        skill = (
-            repo
-            / "marketplace"
-            / "plugins"
-            / "writing-docs"
-            / "skills"
-            / "write-readably"
-        )
+        skill = repo / "marketplace" / "plugins" / "writing-docs" / "skills" / "write-readably"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("# Write\n", encoding="utf-8")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|claude|codex|none] [--with-writing-docs]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|claude|codex|none] [--with-writing-docs]\n", encoding="utf-8")
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
-        write_page(
-            tools / "docs.html", skills=[], commands=[], flags=["--with-writing-docs"]
-        )
+        write_page(tools / "docs.html", skills=[], commands=[], flags=["--with-writing-docs"])
         self.manifest(
             {
                 "docs": {"repo": "agent-practice-docs"},
@@ -546,17 +458,8 @@ class ManualSyncTests(unittest.TestCase):
             hosts=["claude", "codex"],
         )
         completed = subprocess.run(
-            [
-                sys.executable,
-                str(SCRIPT),
-                "--suite-root",
-                str(self.suite),
-                "--repos-root",
-                str(self.repos),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
+            [sys.executable, str(SCRIPT), "--suite-root", str(self.suite), "--repos-root", str(self.repos)],
+            check=False, capture_output=True, text=True,
         )
         self.assertEqual(completed.returncode, 1)
         self.assertEqual(completed.stdout, "missing skill docs write-readably\n")
@@ -576,14 +479,7 @@ class ManualSyncTests(unittest.TestCase):
         )
         self.manifest({"demo": {"repo": "demo"}})
         findings = CHECKER.check_sync(self.suite, self.repos)
-        self.assertEqual(
-            [item.line for item in findings],
-            [
-                "removed flag demo --cli-only",
-                "removed flag demo --host=codex",
-                "removed flag demo --host=retired",
-            ],
-        )
+        self.assertEqual([item.line for item in findings], ["removed flag demo --cli-only", "removed flag demo --host=codex", "removed flag demo --host=retired"])
 
     def test_installer_options_in_examples_and_attached_practices(self) -> None:
         repo = self.practice_repo("demo")
@@ -603,9 +499,7 @@ class ManualSyncTests(unittest.TestCase):
             }
         )
         lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
-        self.assertEqual(
-            lines, ["missing flag demo --with-extra", "removed flag demo --retired"]
-        )
+        self.assertEqual(lines, ["missing flag demo --with-extra", "removed flag demo --retired"])
         (tools / "demo.html").unlink()
         lines = [item.line for item in CHECKER.check_sync(self.suite, self.repos)]
         self.assertEqual(lines, ["missing page demo docs/tools/demo.html"])
@@ -627,16 +521,12 @@ class ManualSyncTests(unittest.TestCase):
         self.manifest({"demo": {"repo": "agent-practice-demo"}})
         self.practice_repo("agent-practice-demo")
         with contextlib.redirect_stdout(io.StringIO()):
-            code = CHECKER.main(
-                ["--suite-root", str(self.suite), "--repos-root", str(self.repos)],
-            )
+            code = CHECKER.main(["--suite-root", str(self.suite), "--repos-root", str(self.repos)])
         self.assertEqual(code, 1)
         empty = self.root / "empty-repos"
         empty.mkdir()
         with contextlib.redirect_stderr(io.StringIO()):
-            code = CHECKER.main(
-                ["--suite-root", str(self.suite), "--repos-root", str(empty)],
-            )
+            code = CHECKER.main(["--suite-root", str(self.suite), "--repos-root", str(empty)])
         self.assertEqual(code, 2)
 
     def test_closure_helper_registers_commands_and_help(self) -> None:
@@ -661,10 +551,7 @@ class ManualSyncTests(unittest.TestCase):
 
     def test_flag_sync_block_and_prose_host_word_avoid_false_positives(self) -> None:
         repo = self.practice_repo("agent-practice-builds")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--uninstall]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--uninstall]\n", encoding="utf-8")
         tools = self.suite / "docs" / "tools"
         tools.mkdir(parents=True)
         (tools / "builds.html").write_text(
@@ -688,10 +575,7 @@ class ManualSyncTests(unittest.TestCase):
             path = repo / "skills" / skill
             path.mkdir(parents=True)
             (path / "SKILL.md").write_text(body, encoding="utf-8")
-        (repo / "install.sh").write_text(
-            "Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--extra]\n",
-            encoding="utf-8",
-        )
+        (repo / "install.sh").write_text("Usage: ./install.sh [--host auto|all|claude|codex|none] [--dry-run] [--extra]\n", encoding="utf-8")
         src = repo / "src"
         src.mkdir()
         (src / "cli.py").write_text(
@@ -738,9 +622,7 @@ class ManualSyncTests(unittest.TestCase):
         self.assertTrue(any(" nav demo " in line for line in drift))
 
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            code = CHECKER.main(
-                ["--sync", "--suite-root", str(self.suite), "--repos-root", str(self.repos)]
-            )
+            code = CHECKER.main(["--sync", "--suite-root", str(self.suite), "--repos-root", str(self.repos)])
         self.assertEqual(code, 0)
         self.assertEqual(out.getvalue(), "updated docs/tools/demo.html\n")
         synced = page.read_text(encoding="utf-8")
@@ -752,7 +634,8 @@ class ManualSyncTests(unittest.TestCase):
         self.assertNotIn("gone", synced)
         self.assertIn('data-sync="flags"', synced)
         self.assertIn("<code>--extra</code>", synced)
-        self.assertIn("Solo or supervised work", synced)
+        self.assertIn("Standalone or Ops", synced)
+        self.assertIn("Ops and Garden", synced)
         self.assertEqual(CHECKER.sync_manual(self.suite, self.repos), ())
         self.assertEqual(page.read_text(encoding="utf-8"), synced)
         self.assertEqual(CHECKER.check_sync(self.suite, self.repos), ())

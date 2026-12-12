@@ -25,9 +25,9 @@ Guides: [Install the practices](../guides/install.html), [Adopt the suite in a r
 
 Practice pages: [Intake](../tools/intake.html), [Architecture](../tools/architecture.html), [Diagramming](../tools/diagramming.html), [Writing Code](../tools/writing-code.html), [Builds](../tools/builds.html), [Sprawl](../tools/sprawl.html), [Docs](../tools/docs.html), [Ops](../tools/ops.html), [Quota Select](../tools/quota-select.html), [Shared Knowledge](../tools/shared-knowledge.html), [Building](../tools/building.html), and [Research](../tools/research.html).
 
-## Coverage
+## What the checks cover
 
-The browser checks local navigation and links. The contributor recipe validates HTML and fragments. Installer tests exercise selection, preflight, checkout, dry-run and uninstall behavior with stub repositories.
+The browser checks local navigation and links. The contributor recipe validates HTML and fragments. Installer tests exercise selection, preflight, checkout, dry-run and uninstall behavior with stub repositories. `just test` also runs the doctor, clean, and manual-sync tests. `just clean` removes local caches and keeps tracked files.
 
 Agents can follow the same links through a browser driver.
 

@@ -14,27 +14,31 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a>
-          <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
           <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
           <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
         </nav>
       </div>
     </header>
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="apply-to-repo.html">Adopt the suite in a repository</a>.
+        Next: <a href="ops-and-garden.html">Run Ops and Garden</a>.
+      </p>
       <article>
         <p class="eyebrow">Guide 3 of 5 · Architecture Choice</p>
         <h1>Choose standalone or Ops</h1>
         <p class="intro">
-          Most of the suite needs zero orchestration. Ten of the twelve
-          practices — plus local requirements and backlog grooming in Intake —
-          work completely standalone in one normal terminal on one work
-          repository. You only need Ops and Herdr when you want multiple coding
-          agents running in parallel or supervised across sessions.
+          Ten of the twelve practices work in one terminal on one work
+          repository. Intake’s local requirements interviews and backlog
+          grooming also work there. You need Ops and Herdr only when you want
+          multiple coding agents running in parallel or supervised across
+          sessions.
         </p>
 
         <h2>Side-by-side: what runs on your machine</h2>
@@ -71,10 +75,11 @@
                 for hosting multiple coding-agent sessions side by side).
               </li>
               <li>
-                <strong>What it unlocks:</strong> Parallel worker agents editing
-                isolated Git worktrees (separate checked-out branches on disk),
-                durable task handoffs, deterministic branch merging, a single
-                human decision queue, and Garden failure digests.
+                <strong>What Ops adds:</strong> Parallel worker agents editing
+                isolated Git worktrees, which are separate checked-out branches
+                on disk. Ops also adds durable task handoffs, deterministic
+                branch merging, a single human decision queue, and Garden
+                failure digests.
               </li>
               <li>
                 <strong>Same repo foundation:</strong> Every worker uses the
@@ -109,7 +114,7 @@ You ──▶ Supervisor desk (Herdr workspace)
         <h2>Every practice: standalone vs. with Ops</h2>
         <p>
           Nothing you build in standalone mode is wasted if you adopt Ops later.
-          Ops simply reuses the same files and commands across multiple workers.
+          Ops reuses the same files and commands across multiple workers.
         </p>
         <div class="table-wrap">
           <table>
@@ -290,7 +295,7 @@ You ──▶ Supervisor desk (Herdr workspace)
         <h2>Quick decision checklist</h2>
         <div class="compare">
           <div class="card card-after">
-            <h3>Stay standalone if…</h3>
+            <h3>Stay standalone for one task at a time</h3>
             <ul>
               <li>You are fixing one bug or building one feature at a time.</li>
               <li>
@@ -305,7 +310,7 @@ You ──▶ Supervisor desk (Herdr workspace)
             </ul>
           </div>
           <div class="card">
-            <h3>Add Ops + Herdr when…</h3>
+            <h3>Add Ops and Herdr for parallel worktrees</h3>
             <ul>
               <li>
                 You have 2+ independent tasks ready and want parallel agents
@@ -325,23 +330,21 @@ You ──▶ Supervisor desk (Herdr workspace)
           </div>
         </div>
 
-        <h2>What Herdr and systemd actually contribute</h2>
+        <h2>What Herdr and systemd contribute</h2>
         <p>
-          People often ask what <strong>Herdr</strong> does and why Ops pairs
-          with it. Think of Herdr as a terminal workspace and tab manager built
-          specifically for coding agents:
+          Herdr keeps separate labeled workspaces for supervisors and workers.
+          Your own interactive project tabs stay untouched.
         </p>
         <ul>
           <li>
-            <strong>Clean visual separation:</strong> Your own interactive
-            project tabs stay untouched while supervisor sessions and temporary
-            workers live in their own labeled workspaces.
+            <strong>Clean visual separation:</strong> Supervisor sessions and
+            temporary workers live in their own labeled workspaces.
           </li>
           <li>
-            <strong>Programmatic pane control:</strong> Ops can launch a
-            worker in a new tab, read what is currently printed on screen if the
-            worker gets stuck on a prompt, wake a sleeping supervisor when a new
-            task arrives, and close finished worker tabs automatically.
+            <strong>Programmatic pane control:</strong> Ops can launch a worker
+            in a new tab. If the worker gets stuck on a prompt, Ops can read
+            the screen. Ops can wake a sleeping supervisor when a new task
+            arrives, and close finished worker tabs.
           </li>
           <li>
             <strong>What works without Herdr:</strong> Local
@@ -351,9 +354,12 @@ You ──▶ Supervisor desk (Herdr workspace)
           </li>
           <li>
             <strong>Optional <code>systemd</code> user timers (Linux):</strong>
-            Only needed if you want Ops to check for ready work every 2 minutes
-            (<code>tick</code>) and generate daily or periodic Garden health
-            digests automatically while you focus on other work.
+            Use them if you want Ops to check for ready work every 2 minutes
+            with <code>tick</code> and generate Garden health digests. A
+            separate cleanup-only timer can run
+            <code>agent-ops clean --apply --keep-done</code> at 04:40.
+            <code>./install.sh --cleanup-timer</code> links that unit and does
+            not enable it.
           </li>
         </ul>
         <p>

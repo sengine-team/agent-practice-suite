@@ -7,23 +7,23 @@
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
+    <!-- Research page chrome. -->
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <a class="brand" href="../index.html"
-          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
-        >
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
         <nav aria-label="Main">
           <a href="../index.html#directory">Directory</a>
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
-          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
+    <!-- Research header ends here. -->
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
       <article>
@@ -42,7 +42,8 @@
         </ul>
         <p>Grok wrote these reports and synthesis notes. The archive keeps each file unchanged. The notes cite external engineering sources and papers. This repository does not store those papers.</p>
         <h2>What Research does not do</h2>
-        <p>It does not install into a coding agent. The suite lists Research as reference material only. If you ask <code>./install-suite.sh</code> to install it, the installer exits with status 2 and installs nothing. The repository has no <code>./install.sh</code>, because there is no plugin, skill, or hook to register. You clone the collection and read it. The checkout still ships <code>scripts/pilot_harness.py</code> for a blinded A/B/C pilot: <code>init</code> scaffolds the workspace, <code>blind</code> sanitizes one artifact, and <code>score</code> unblinds and aggregates scores. Those commands stay in the Research checkout. The suite does not put them on PATH.</p>
+        <p>Research does not install into a coding agent. The suite lists it as reference material only. If you ask <code>./install-suite.sh</code> to install it, the installer exits with status 2 and installs nothing. The repository has no <code>./install.sh</code>, because there is no plugin, skill, or hook to register. You clone the collection and read it.</p>
+        <p>The checkout still ships <code>scripts/pilot_harness.py</code> for a blinded A/B/C pilot. <code>init</code> scaffolds the workspace. <code>blind</code> sanitizes one artifact. <code>score</code> unblinds and aggregates scores. Those commands stay in the Research checkout. The suite does not put them on PATH.</p>
         <p>It does not change a source to fix a typo or to match a later conclusion. Every file under <code>sources/</code> is an original archive member, kept byte for byte. A citation can be checked against the original only while those bytes stay put. Write a correction in a new file outside <code>sources/</code>.</p>
         <p>It does not run the sample programs stored in the archives. <code>run_packet.py</code> and its test sit under <code>sources/</code> as frozen examples. <code>scripts/verify-sources</code> only checks the archive. <code>scripts/pilot_harness.py</code> scores a blinded pilot. It does not rewrite a source file.</p>
         <h2>What the checks decide</h2>
@@ -74,10 +75,7 @@
         <pre><code>just verify
 # sources ok: 48 files match inventory.tsv</code></pre>
         <h2>Install Research</h2>
-        <p>
-          Reference-only repository: no host install. Clone the collection to
-          read it. The optional verification command checks the source inventory.
-        </p>
+        <p> Reference-only repository: no host install. Clone the collection to read it. The optional verification command checks the source inventory. </p>
         <pre><code>git clone https://github.com/sengine-team/agent-practice-research.git
 cd agent-practice-research
 just verify</code></pre>
@@ -97,13 +95,12 @@ just verify</code></pre>
         <dt><code>score</code></dt><dd>Unblind and aggregate scores.</dd>
         </dl>
         <p>
-          <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/sengine-team/agent-practice-research"
-            >Source repository ↗</a
-          >
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-research">Source repository ↗</a>
         </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
       </article>
     </main>
+    <!-- Research footer starts here. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>

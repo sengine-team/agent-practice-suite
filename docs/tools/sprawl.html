@@ -7,30 +7,30 @@
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
+    <!-- Sprawl page chrome. -->
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <a class="brand" href="../index.html"
-          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
-        >
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
         <nav aria-label="Main">
           <a href="../index.html#directory">Directory</a>
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
-          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
+    <!-- Sprawl header ends here. -->
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
       <article>
         <p class="eyebrow">Checks and documentation</p>
         <h1>Sprawl</h1>
-        <p class="intro">A patch adds one more branch to a function that is already hard to follow, or quietly imports across a module boundary. Agent Practice Sprawl measures a codebase against committed module budgets, complexity limits, and import rules, flags anything that gets worse, and blocks silent self-weakening of the limits.</p>
-        <h2>What Sprawl actually does</h2>
+        <p class="intro">Agent Practice Sprawl compares a patch with committed module budgets, complexity limits, and import rules. It flags anything that gets worse, and it blocks silent self-weakening of the limits. A patch can add one more branch to a function that is already hard to follow, or quietly import across a module boundary.</p>
+        <h2>What Sprawl does</h2>
         <p>Sprawl tracks structural growth over time instead of judging a repository in isolation. You commit a starting configuration in <code>agent-practice-sprawl.toml</code> and a baseline in <code>.agent-practice-sprawl/baseline.json</code>. Every check compares the current tree with those committed numbers and reports only new regressions.</p>
         <div class="table-wrap">
           <table>
@@ -43,27 +43,27 @@
             <tbody>
               <tr>
                 <th scope="row">Observe vs. enforce mode</th>
-                <td><code>init</code> starts every repo in <code>mode = "observe"</code>: <code>check</code> reports <code>FAIL</code> and <code>WARN</code> lines and exits <code>0</code>, and the <code>Stop</code> hook prints a summary without blocking. Switch <code>[growth] mode = "enforce"</code> when ready: any <code>FAIL</code> exits <code>1</code>, and the <code>Stop</code> hook blocks an agent’s first stop on that working-tree state. A second stop on the same state proceeds and logs the failure as unresolved. Add <code>--strict</code> in CI to exit <code>1</code> in either mode whenever a fast analyzer is missing or times out.</td>
+                <td><code>init</code> starts every repo in observe mode. <code>check</code> reports <code>FAIL</code> and <code>WARN</code> lines and exits <code>0</code>. The <code>Stop</code> hook prints a summary without blocking. Switch <code>[growth] mode = "enforce"</code> when ready. Any <code>FAIL</code> then exits <code>1</code>, and the <code>Stop</code> hook blocks an agent’s first stop on that working-tree state. A second stop on the same state proceeds and logs the failure as unresolved. Add <code>--strict</code> in CI to exit <code>1</code> in either mode whenever a fast analyzer is missing or times out.</td>
               </tr>
               <tr>
                 <th scope="row">Module and function budgets</th>
-                <td>Each <code>[[module]]</code> gets a <code>budget_lines</code> cap initialized to measured lines plus 15%. It warns at 90% and fails above the cap. Modules over 2,500 source lines warn with <code>module-ceiling</code> and fail above 4,000 without a dated <code>ceiling_signoff</code>. A second <code>budget_lines</code> increase within 30 days triggers <code>redesign-due</code> until a dated redesign approval is recorded. Functions above <code>cyclomatic_limit</code>, defaulting to <code>15</code> independent paths, copied blocks at <code>dup_min_lines = 8</code>, 23 code smells, and scope drift (<code>refactor-due</code> at 3+ signals) are ratcheted per item so improvements lower the baseline automatically.</td>
+                <td>Each module gets a line budget. <code>budget_lines</code> starts at measured lines plus 15%. It warns at 90% and fails above the cap. Modules over 2,500 source lines warn with <code>module-ceiling</code> and fail above 4,000 without a dated <code>ceiling_signoff</code>. A second <code>budget_lines</code> increase within 30 days triggers <code>redesign-due</code> until a dated redesign approval is recorded. Functions above <code>cyclomatic_limit</code>, defaulting to <code>15</code> independent paths, copied blocks at <code>dup_min_lines = 8</code>, 23 code smells, and scope drift (<code>refactor-due</code> at 3+ signals) are ratcheted per item so improvements lower the baseline automatically.</td>
               </tr>
               <tr>
                 <th scope="row">Import-linter and native boundaries</th>
-                <td>A module charter can set <code>owns</code>, <code>may_import</code>, <code>public</code> entry files, allowed <code>external</code> packages, and <code>[layers] order</code>. Fast <code>check</code> verifies Python, TypeScript, and shell imports directly. <code>rules generate</code> writes native configs into <code>.agent-practice-sprawl/rules/</code>: <code>importlinter.ini</code> using <code>import-linter</code> for Python, <code>dependency-cruiser.cjs</code> for TypeScript, and <code>deny/&lt;crate&gt;.toml</code> using <code>cargo-deny</code> and <code>cargo-modules</code> for Rust. <code>check --full</code> runs those native tools alongside <code>rules-stale</code> verification, and the <code>PreToolUse</code> hook blocks hand edits to generated rule files.</td>
+                <td>A module charter names what the module owns and what it may import. It can set <code>owns</code>, <code>may_import</code>, <code>public</code> entry files, allowed <code>external</code> packages, and <code>[layers] order</code>. Fast <code>check</code> verifies Python, TypeScript, and shell imports directly. <code>rules generate</code> writes native configs into <code>.agent-practice-sprawl/rules/</code>: <code>importlinter.ini</code> using <code>import-linter</code> for Python, <code>dependency-cruiser.cjs</code> for TypeScript, and <code>deny/&lt;crate&gt;.toml</code> using <code>cargo-deny</code> and <code>cargo-modules</code> for Rust. <code>check --full</code> runs those native tools alongside <code>rules-stale</code> verification. The <code>PreToolUse</code> hook blocks hand edits to generated rule files.</td>
               </tr>
               <tr>
                 <th scope="row">No-weakening gate &amp; downgrade blocking</th>
-                <td>In <code>enforce</code> mode, <code>check</code> compares <code>agent-practice-sprawl.toml</code> and <code>baseline.json</code> against <code>HEAD</code>. Any weakening edit fails with <code>FAIL limit-weakening</code> and a deterministic 12-character hex digest. Covered edits include raising <code>budget_lines</code>, <code>cyclomatic_limit</code>, <code>[guardrails]</code>, or <code>[hard_limits]</code>, removing a stricter language limit, lowering a severity, widening a charter, adding or extending an <code>[[exception]]</code>, raising a baseline entry, or downgrading <code>mode = "enforce"</code> to <code>"observe"</code>. An unapproved <code>enforce</code> to <code>observe</code> downgrade still exits <code>1</code> and still blocks the <code>Stop</code> hook. Approve a reviewed diff with <code>--approve-weakening &lt;digest&gt;</code> or a managed <code>AGENT_PRACTICE_SPRAWL_APPROVAL_CONTEXT='limit-weakening:&lt;digest&gt;=&lt;approver&gt;'</code> grant scoped by <code>AGENT_PRACTICE_SPRAWL_APPROVAL_ROOT</code>. Any further edit changes the digest and invalidates approval, and approved weakenings stay visible as <code>WARN limit-weakening</code>.</td>
+                <td>In enforce mode, a check compares the config and baseline against <code>HEAD</code>. Any weakening edit fails with <code>FAIL limit-weakening</code> and a deterministic 12-character hex digest. Covered edits include raising <code>budget_lines</code>, <code>cyclomatic_limit</code>, <code>[guardrails]</code>, or <code>[hard_limits]</code>, removing a stricter language limit, lowering a severity, widening a charter, adding or extending an <code>[[exception]]</code>, raising a baseline entry, or downgrading <code>mode = "enforce"</code> to <code>"observe"</code>. An unapproved <code>enforce</code> to <code>observe</code> downgrade still exits <code>1</code> and still blocks the <code>Stop</code> hook. Approve a reviewed diff with <code>--approve-weakening &lt;digest&gt;</code> or a managed <code>AGENT_PRACTICE_SPRAWL_APPROVAL_CONTEXT='limit-weakening:&lt;digest&gt;=&lt;approver&gt;'</code> grant scoped by <code>AGENT_PRACTICE_SPRAWL_APPROVAL_ROOT</code>. Any further edit changes the digest and invalidates approval. Approved weakenings stay visible as <code>WARN limit-weakening</code>.</td>
               </tr>
               <tr>
                 <th scope="row">Caps, batch review &amp; ISO expiry dates</th>
-                <td><code>[guardrails]</code> caps total <code>[[exception]]</code> entries at <code>max_exceptions = 20</code> and accepted baseline regressions outside exceptions at <code>max_accepted = 20</code>. Exceeding either fails <code>check</code> with <code>exception-cap</code> or <code>accepted-cap</code> and makes <code>accept</code> exit <code>2</code>. Every <code>accept</code> requires a unique <code>--reason</code> of at least five words. Omitting identities on <code>accept exceptions</code> works only for one new exception unless <code>--allow-batch &lt;N&gt;</code> confirms the exact count, and batches above <code>max_batch_accept</code> (default <code>5</code>) require a <code>batch-accept:&lt;section&gt;=&lt;approver&gt;</code> grant. Every <code>[[exception]]</code> and accepted regression needs an ISO <code>YYYY-MM-DD</code> <code>expires</code> date, defaulting to <code>default_expiry_days = 90</code> and capped at <code>max_expiry_days = 90</code>. Raising that cap above 90 is a weakening that needs the digest approval. Missing or expired dates warn in <code>observe</code> mode for migration compatibility and fail in <code>enforce</code> mode with <code>exception-expiry</code> or <code>accepted-expiry</code>.</td>
+                <td>Guardrails cap how many exceptions and accepted regressions a repo may keep. <code>[guardrails]</code> caps total <code>[[exception]]</code> entries at <code>max_exceptions = 20</code> and accepted baseline regressions outside exceptions at <code>max_accepted = 20</code>. Exceeding either fails <code>check</code> with <code>exception-cap</code> or <code>accepted-cap</code> and makes <code>accept</code> exit <code>2</code>. Every <code>accept</code> requires a unique <code>--reason</code> of at least five words. Omitting identities on <code>accept exceptions</code> works only for one new exception unless <code>--allow-batch &lt;N&gt;</code> confirms the exact count. Batches above <code>max_batch_accept</code> (default <code>5</code>) require a <code>batch-accept:&lt;section&gt;=&lt;approver&gt;</code> grant. Every <code>[[exception]]</code> and accepted regression needs an ISO <code>YYYY-MM-DD</code> <code>expires</code> date, defaulting to <code>default_expiry_days = 90</code> and capped at <code>max_expiry_days = 90</code>. Raising that cap above 90 is a weakening that needs the digest approval. Missing or expired dates warn in observe mode for migration compatibility and fail in enforce mode with <code>exception-expiry</code> or <code>accepted-expiry</code>.</td>
               </tr>
               <tr>
                 <th scope="row">Un-overridable <code>[hard_limits]</code></th>
-                <td><code>[hard_limits]</code> sets absolute ceilings: <code>hard_max_cyclomatic = 30</code>, <code>hard_max_function_lines = 200</code>, <code>hard_max_module_lines = 2500</code>, and <code>hard_max_exceptions = 10</code> by default. Per-language tables under <code>[hard_limits.languages.&lt;lang&gt;]</code> override those limits for matching languages such as <code>python</code>, <code>rust</code>, <code>typescript</code>, <code>bash</code>, <code>go</code>, <code>c</code>, and <code>cpp</code>. Neither <code>accept</code>, <code>[[exception]]</code>, <code>budget_lines</code>, <code>ceiling_signoff</code>, nor <code>[sections]</code> can bypass them: <code>[sections.hard-limit]</code> is a config error and <code>accept hard-limit</code> exits <code>2</code>.</td>
+                <td>Hard limits are absolute ceilings that later edits cannot raise by accepting a finding. Defaults are <code>hard_max_cyclomatic = 30</code>, <code>hard_max_function_lines = 200</code>, <code>hard_max_module_lines = 2500</code>, and <code>hard_max_exceptions = 10</code>. Per-language tables under <code>[hard_limits.languages.&lt;lang&gt;]</code> override those limits for matching languages such as <code>python</code>, <code>rust</code>, <code>typescript</code>, <code>bash</code>, <code>go</code>, <code>c</code>, and <code>cpp</code>. Neither <code>accept</code>, <code>[[exception]]</code>, <code>budget_lines</code>, <code>ceiling_signoff</code>, nor <code>[sections]</code> can bypass them. <code>[sections.hard-limit]</code> is a config error, and <code>accept hard-limit</code> exits <code>2</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -82,13 +82,14 @@ WARN limit-weakening module.core.budget_lines: approved by cli, digest a1b2c3d4e
 $ agent-practice-sprawl accept hard-limit module-lines:app --reason 'try to bypass ceiling'
 agent-practice-sprawl: error: hard-limit entries are un-overridable (exit 2)</pre>
         </div>
-        <h2>What Sprawl explicitly does NOT do, and why</h2>
+        <h2>What Sprawl leaves to other tools</h2>
         <div class="callout callout-warn">
           <div class="callout-title">Intentional boundaries</div>
           <ul>
             <li><strong>Does not replace language linters, typecheckers, or test suites:</strong> Sprawl runs pinned, isolated analyzers to track cross-file growth, duplication, complexity, and import boundaries. It does not run your compiler, typechecker, formatter, or unit tests. Keep those in your repository’s <code>justfile</code> (see <a href="builds.html">Builds</a>) so correctness gates and structural-growth gates stay cleanly separated.</li>
             <li><strong>Does not auto-refactor code:</strong> Sprawl names the exact function, module, or crossing import and stops. Deciding how to split responsibilities, extract a module, or simplify branching is a design choice for a developer or agent, not an automated code rewrite.</li>
-            <li><strong>Does not allow <code>accept</code> to bypass <code>module-budget</code> or <code>[hard_limits]</code>:</strong> <code>accept</code> refuses <code>module-budget</code> findings and exits <code>2</code> on <code>hard-limit</code> ceilings. Allowing an agent to stamp “accepted” on an oversized module or a 40-branch function would let unmaintainable files grow without structural pushback.</li>
+            <li><strong>Does not allow <code>accept</code> to bypass <code>module-budget</code> or <code>[hard_limits]</code>:</strong>
+              <code>accept</code> refuses <code>module-budget</code> findings and exits <code>2</code> on <code>hard-limit</code> ceilings. Allowing an agent to stamp “accepted” on an oversized module or a 40-branch function would let unmaintainable files grow without structural pushback.</li>
             <li><strong>Does not permit silent self-raising of budgets or mode downgrades:</strong> If an agent could quietly raise its own <code>budget_lines</code>, widen a charter, batch-accept arbitrary exceptions, or flip <code>enforce</code> back to <code>observe</code> whenever a check fails, the guardrail would stop constraining work. Requiring a deterministic weakening digest, an explicit <code>--allow-batch &lt;N&gt;</code> count, or a scoped overseer grant ensures every loosened limit is reviewed and logged as an auditable <code>WARN limit-weakening</code> finding.</li>
           </ul>
         </div>
@@ -190,18 +191,17 @@ agent-practice-sprawl --help</code></pre>
         <dt><code>doc-sprawl</code></dt>
         <dd>Inventory Markdown and preview possible documentation cleanup.</dd>
         <dt><code>radar</code></dt>
-        <dd>Expiring dates and near-ceiling modules.</dd>
+        <dd>List expiring exceptions and modules near their ceiling.</dd>
         <dt><code>split-check</code></dt>
         <dd>Verify module splits.</dd>
         </dl>
         <p>
-          <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/sengine-team/agent-practice-sprawl"
-            >Source repository ↗</a
-          >
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-sprawl">Source repository ↗</a>
         </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
       </article>
     </main>
+    <!-- Sprawl footer starts here. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>

@@ -20,7 +20,7 @@ set -o pipefail
 
 Use Node.js 24.8 or later, npm, just, lychee 0.24.2, and the Playwright Node package with a compatible Chromium.
 
-The manual sync fixtures need Python 3.12 or later. Run them with the installer and doctor tests using `just test`. `just ci` also runs `just manual-sync`. Use `just sync-manual` to rewrite generated fragments from the sibling checkouts.
+The manual sync fixtures need Python 3.12 or later. Run them with the installer, doctor, and clean tests using `just test`. `just ci` also runs `just manual-sync`. Use `just sync-manual` to rewrite generated fragments from the sibling checkouts. `just clean` removes local caches and keeps tracked files, `.venv`, and `.worktrees`.
 
 The installer tests need Bash 5.2 or later, jq, flock, and a writable temporary directory that permits execution. Set TMPDIR before Launch if the default temporary filesystem uses noexec.
 

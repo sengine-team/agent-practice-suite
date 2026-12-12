@@ -7,23 +7,23 @@
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
+    <!-- Shared Knowledge page chrome. -->
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <a class="brand" href="../index.html"
-          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
-        >
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
         <nav aria-label="Main">
           <a href="../index.html#directory">Directory</a>
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
-          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
+    <!-- Shared Knowledge header ends here. -->
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
       <article>
@@ -64,14 +64,14 @@ knowledge-remember show guide-location</code></pre>
         <p>Writing a fact, checking its frontmatter and 20-line body, scanning for credentials, and committing the file are shell and Git. Keyword search, <code>index</code>, <code>show</code>, scope filtering, proposal checks, approval, rejection, and <code>knowledge-sync</code> are the same kind of step. Keyword search uses a SQLite full-text index when <code>sqlite3</code> is installed. Without it, search lists facts that contain every term. The SessionStart hook reads the local checkout and prints matching slugs. It does not call a model. <code>knowledge-auto-approve</code> only calls <code>knowledge-review approve</code>.</p>
         <p><code>knowledge-review prefilter</code> runs fact-check, secret-scan, pii-scan, and fact-similarity before a nightly model review. Exit 0 means the range is clean and the model can be skipped. Exit 1 means a finding or a non-fact change, so review is still needed. Exit 2 means bad use. Similarity extracts up to 16 deduplicated tokens from a fact. <code>knowledge-remember propose --from-file</code> uses the scaffolder to write the required sections and a target diff.</p>
         <p>Semantic search and the nightly verdict call a model. The agent that chooses to search or write is a model too. The commands it calls are the shell checks above.</p>
-        <p>Semantic search stays off until <code>semantic.enabled</code> is true and <code>semantic.url</code> is set. A local service embeds each fact with a Sentence Transformers model and scores a query by cosine similarity. It listens on <code>127.0.0.1:8765</code> by default and has no HTTP login, so leave it on loopback. The rebuilt index is stored under <code>~/.local/state/knowledge-semantic/</code>.</p>
-        <p>The CLI waits 3 seconds and keeps a score of at least 0.45. If the service fails, search says so and uses the keyword list. <code>--keyword</code> skips the service for one query. An empty <code>KNOWLEDGE_SEMANTIC_URL</code> also selects keyword search. The service does not receive the scope. The CLI applies the scope boost after it merges the two lists.</p>
+        <p>Semantic search stays off until <code>semantic.enabled</code> is true and <code>semantic.url</code> is set. A local service embeds each fact with a Sentence Transformers model and scores a query by cosine similarity.</p>
+        <p>The service listens on <code>127.0.0.1:8765</code> by default and has no HTTP login, so leave it on loopback. The rebuilt index is stored under <code>~/.local/state/knowledge-semantic/</code>.</p>
+        <p>The CLI waits 3 seconds and keeps a score of at least 0.45. If the service fails, search says so and uses the keyword list. <code>--keyword</code> skips the service for one query. An empty <code>KNOWLEDGE_SEMANTIC_URL</code> also selects keyword search.</p>
+        <p>The service does not receive the scope. The CLI applies the scope boost after it merges the two lists.</p>
         <p>The nightly verdict is a read-only agent. It writes <code>VERDICT: OK</code>, <code>CHECK</code>, or <code>REVERT</code>. The script adds the changed rule files from Git. The agent works from a snapshot of <code>agents/</code> and <code>knowledge/</code>, in a work directory for that date.</p>
         <p>Over the Model Context Protocol (MCP), <code>knowledge_search</code>, <code>knowledge_index</code>, <code>knowledge_show</code>, <code>knowledge_fact</code>, and <code>knowledge_propose</code> run the same checks as the CLI. <code>knowledge_fact</code> refuses <code>project: "."</code>. Pass the repository directory name.</p>
         <h2>Install Shared Knowledge</h2>
-        <p>
-          The installer stages a release under your data directory and registers each agent host you select. <code>--setup</code> creates or adopts the facts checkout. <code>--host none</code> installs the commands without a host plugin. <code>--user</code> and <code>--cli-only</code> remain aliases for that mode. <code>--host auto</code> registers each of Claude Code, Codex, Grok, and Antigravity that is on <code>PATH</code>, and skips the rest. <code>--host all</code> requires all four.
-        </p>
+        <p> The installer stages a release under your data directory and registers each agent host you select. <code>--setup</code> creates or adopts the facts checkout. <code>--host none</code> installs the commands without a host plugin. <code>--user</code> and <code>--cli-only</code> remain aliases for that mode. <code>--host auto</code> registers each of Claude Code, Codex, Grok, and Antigravity that is on <code>PATH</code>, and skips the rest. <code>--host all</code> requires all four. </p>
         <pre><code>git clone https://github.com/sengine-team/agent-practice-shared-knowledge.git
 cd agent-practice-shared-knowledge
 ./install.sh --host auto --setup
@@ -89,13 +89,12 @@ agent-knowledge doctor</code></pre>
         <p><code>agent-knowledge setup</code> creates or adopts the checkout. <code>doctor</code> reports where commands will read and write. <code>knowledge-remember</code> writes a fact, submits a proposal, searches, lists, and shows a record, and prints the inferred project name. <code>knowledge-sync</code> exchanges commits. The managed server’s pre-receive hook uses the same fact and credential checks as the client. Its post-receive hook mirrors accepted updates when a mirror remote is configured.</p>
         <p>The <code>SessionStart</code> hook lists each matching fact’s slug and first line for the current project, up to 15 lines including the heading, from the local checkout. It prints nothing when that project has no facts. For example, call <code>knowledge_index</code> with <code>{"scope":"team:platform"}</code> to list that team’s facts. The plugin accepts the legacy project argument too.</p>
         <p>
-          <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/sengine-team/agent-practice-shared-knowledge"
-            >Source repository ↗</a
-          >
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-shared-knowledge">Source repository ↗</a>
         </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
       </article>
     </main>
+    <!-- Shared Knowledge footer starts here. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>

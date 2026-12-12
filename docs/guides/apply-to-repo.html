@@ -14,34 +14,38 @@
           ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
         >
         <nav aria-label="Main">
-          <a href="../index.html#directory">Directory</a>
-          <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
           <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
           <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
         </nav>
       </div>
     </header>
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="install.html">Install the practices</a>. Next:
+        <a href="standalone-vs-ops.html">Choose standalone or Ops</a>.
+      </p>
       <article>
         <p class="eyebrow">Guide 2 of 5 · Single-Repo Adoption</p>
         <h1>Adopt the suite in a repository</h1>
         <p class="intro">
-          Adopt one small practice at a time inside an existing work repository.
-          Steps 1 through 6 work completely standalone in a normal terminal with
-          zero orchestration — you can stop after any step and keep the value
-          you already gained.
+          Steps 1 through 6 work in one terminal with no orchestration. You can
+          stop after any step and keep the files you already committed.
         </p>
 
         <h2>What files get added to your repository</h2>
         <p>
           Imagine you are adding the suite to an existing Python CSV importer
           repo called <code>csv-importer</code>. Here is the exact set of files
-          you end up with if you complete Steps 1–5. Nothing is hidden or magic:
-          every file is plain text you can read in a pull request.
+          you end up with if you complete Steps 1–5. Every file is plain text
+          you can read in a pull request. Local scratch and cleanup paths stay
+          in <code>~/.config/agent-practice/host.toml</code>. They do not
+          belong in this tree.
         </p>
         <div class="tree-block">
           <div class="block-label">Exact repository tree after Steps 1–5</div>
@@ -111,8 +115,8 @@ All checks passed!</pre>
 
         <h2>Step 2. Snapshot your current module boundaries with Sprawl</h2>
         <p>
-          <strong>The problem:</strong> Coding agents love taking shortcuts —
-          importing database internals straight from a CLI file or growing a
+          <strong>The problem:</strong> Coding agents take shortcuts. They
+          import database internals straight from a CLI file, or grow a
           200-line helper into a 1,200-line catch-all module.
         </p>
         <p>
@@ -188,9 +192,9 @@ $ agent-practice-docs search import --repo . --limit 3
         <h2>Step 4. Wire language checks to your project gate</h2>
         <p>
           If you installed <a href="../tools/writing-code.html">Writing Code</a>
-          for your repo’s language (such as Python or Rust), its coding and
-          review skills automatically discover your <code>justfile</code> check
-          command — called your <strong>project gate</strong> — and run it
+          for your repo’s language, such as Python or Rust, its coding and
+          review skills discover your <code>justfile</code> check command. That
+          command is your <strong>project gate</strong>. The skills run it
           before declaring an edit done.
         </p>
         <p>
@@ -224,9 +228,9 @@ $ agent-practice-docs search import --repo . --limit 3
             Write the exact user action that proves the feature works end to
             end. For our CSV importer: name the 3-row input file, run the real
             CLI command, interrupt it after row 1 is saved, re-run the CLI, and
-            verify the output database has exactly 3 unique rows — not 4. Record
-            the observed output as proof, and explicitly note any check that
-            could not run (such as network-dependent steps).
+            verify the output database has exactly 3 unique rows, not 4. Record
+            the observed output as proof, and note any check that could not run,
+            such as a network-dependent step.
           </p>
         </div>
 
@@ -234,16 +238,16 @@ $ agent-practice-docs search import --repo . --limit 3
         <p>
           When the next feature request or bug report arrives, ask
           <a href="../tools/intake.html">Intake</a> to run a short requirements
-          interview. It writes a readable record in your repo linking the
-          observation to a concrete acceptance example (input, action, expected
-          output) and lets the person who owns the code groom the backlog before
-          anyone starts editing. Once accepted, a small item goes straight into
-          a normal local coding session.
+          interview. It writes a readable record that links the observation to a
+          concrete acceptance example: input, action, and expected output. The
+          person who owns the code grooms the backlog before anyone starts
+          editing. Once accepted, a small item goes straight into a normal local
+          coding session.
         </p>
 
         <h2>How the checks catch a skipped rule</h2>
         <p>
-          A written reminder is easy to miss. The suite moves the same rule into a command that exits nonzero. The three layers below are the check stack a repository can run. Garden’s later 4-layer ladder is a different ranking of how to replace prose; this section is the runtime stack.
+          A written reminder is easy to miss. The suite moves the same rule into a command that exits nonzero. The three layers below are the check stack a repository can run. Garden’s later guardrail ladder is a different ranking of how to replace prose. This section is the runtime stack.
         </p>
         <ul>
           <li>

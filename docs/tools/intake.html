@@ -7,78 +7,52 @@
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
+    <!-- Intake page chrome. -->
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <a class="brand" href="../index.html"
-          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
-        >
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
         <nav aria-label="Main">
           <a href="../index.html#directory">Directory</a>
           <a href="../index.html#workflow">Import example</a>
           <a href="../guides/install.html">Install</a>
           <a href="../guides/apply-to-repo.html">Adoption</a>
-          <a href="../guides/standalone-vs-ops.html">Solo or supervised work</a>
-          <a href="../guides/ops-and-garden.html">Run supervision and reports</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
           <a href="../guides/workflows.html">Workflows</a>
         </nav>
       </div>
     </header>
+    <!-- Intake header ends here. -->
     <main class="reader" id="main">
       <a class="back" href="../index.html#directory">← Practice directory</a>
       <article>
         <p class="eyebrow">Design and delivery</p>
         <h1>Intake</h1>
-        <p class="intro">
-          Intake saves what someone asked for, in their words, and a proposed request with an example they can check. Interview and grooming stop at those records. After you accept a request and authorize a build, <code>run-intake-backlog</code> can hand a plan to Ops, and Ops can change the product.
-        </p>
+        <p class="intro"> Intake saves what someone asked for, in their words, and a proposed request with an example they can check. Interview and grooming stop at those records. After you accept a request and authorize a build, <code>run-intake-backlog</code> can hand a plan to Ops, and Ops can change the product. </p>
         <p>
-          <code>collect-requirements</code> interviews you.
-          <code>groom-backlog</code> updates the records after a correction.
-          <code>run-intake-backlog</code> turns an authorized backlog into a plan Ops can run.
-        </p>
-        <p>
-          A user reports “restart loses my place.” You need an example they would recognize, such as “After 40 committed rows, reopen the app. Import continues at 41.”
-        </p>
+          <code>collect-requirements</code> interviews you. <code>groom-backlog</code> updates the records after a correction. <code>run-intake-backlog</code> turns an authorized backlog into a plan Ops can run. </p>
+        <p> This page uses a labeled 40-row walkthrough. A user reports “restart loses my place.” You need an example they would recognize, such as “After 40 committed rows, reopen the app. Import continues at 41.” The home page uses a shorter three-row recovery case. </p>
         <h2>How it works</h2>
         <ol>
-          <li>
-            Install the interview skill as shown below. Start the agent in the target project and describe one observation: “Collect requirements for resuming an import. Yesterday
-            it restarted at row one after I had imported 40 rows.”
-          </li>
-          <li>
-            When this skill is installed in the project’s <code>.agents/skills</code>, the agent saves that quote in <code>docs/interviews/YYYY-MM-DD-slug.md</code>. Shared work, or work with no repository yet, is saved in the central Intake repository. It asks what should happen to the last partially written row. You answer “Keep only
-            committed rows.” It writes a short readback: what it heard, and what you could observe if the import worked. Inferences are labeled. Spoken playback happens when you
-            ask for it. If you correct the example, the original quote stays, with a note of what changed and why.
-          </li>
-          <li>
-            The agent searches open interviews and open requests for the same outcome. Before the final readback, it files or links each concrete want as Proposed, and the readback shows that record. Filing does not wait for a
-            second instruction. An open detail or an undecided priority does not block that filing. You review both records. Accepting the request is one decision. Authorizing
-            implementation is a second decision.
-          </li>
+          <li> Install the interview skill as shown below. Start the agent in the target project and describe one observation: “Collect requirements for resuming an import. Yesterday it restarted at row one after I had imported 40 rows.” </li>
+          <li> When this skill is installed in the project’s <code>.agents/skills</code>, the agent saves that quote in <code>docs/interviews/YYYY-MM-DD-slug.md</code>. Shared work, or work with no repository yet, is saved in the central Intake repository. </li>
+          <li> The agent asks what should happen to the last partially written row. You answer “Keep only committed rows.” It writes a short readback: what it heard, and what you could observe if the import worked. Inferences are labeled. Spoken playback happens when you ask for it. If you correct the example, the original quote stays, with a note of what changed and why. </li>
+          <li> The agent searches open interviews and open requests for the same outcome. Before the final readback, it files or links each concrete want as Proposed, and the readback shows that record. Filing does not wait for a second instruction. An open detail or an undecided priority does not block that filing. </li>
+          <li> You review both records. Accepting the request is one decision. Authorizing implementation is a second decision. </li>
         </ol>
         <h2>A quality claim needs a workload, a unit, and a threshold</h2>
         <p>
-          <code>collect-requirements</code> keeps a quality sentence as a goal until it names three things. Without all three, the sentence is not an acceptance example.
-        </p>
+          <code>collect-requirements</code> keeps a quality sentence as a goal until it names three things. Without all three, the sentence is not an acceptance example. </p>
         <ul>
           <li><strong>Workload:</strong> how much work, such as 10,000 catalog rows.</li>
           <li><strong>Unit:</strong> what you measure, such as milliseconds.</li>
           <li><strong>Threshold:</strong> the limit the result must meet, such as 200 ms.</li>
         </ul>
-        <p>
-          “Search should feel fast” names none of the three, so it stays a goal. “A search of 10,000 catalog rows returns in under 200 ms” is an acceptance example. The workload is
-          10,000 catalog rows. The unit is milliseconds. The threshold is 200 ms.
-        </p>
-        <p>
-          The agent drafts the example. You correct it in the readback. “Still exploring” leaves that want in the interview with no proposal, and the agent keeps collecting while you are still narrating. A capture-only instruction can also leave a want with no proposal.
-        </p>
+        <p> “Search should feel fast” names none of the three, so it stays a goal. “A search of 10,000 catalog rows returns in under 200 ms” is an acceptance example. The workload is 10,000 catalog rows. The unit is milliseconds. The threshold is 200 ms. </p>
+        <p> The agent drafts the example. You correct it in the readback. “Still exploring” leaves that want in the interview with no proposal, and the agent keeps collecting while you are still narrating. A capture-only instruction can also leave a want with no proposal. </p>
         <h2>Work-graph records tie the interview to later work</h2>
-        <p>
-          On each new or changed record, the agent adds one YAML list under a heading named Work graph. Each entry is one node. A node id looks like
-          <code>demo:restore-selection</code>: a short name, a colon, and another short name. Both sides use lowercase letters, digits, and hyphens, and each side starts with a
-          letter or digit.
-        </p>
+        <p> On each new or changed record, the agent adds one YAML list under a heading named Work graph. Each entry is one node. A node id looks like <code>demo:restore-selection</code>: a short name, a colon, and another short name. Both sides use lowercase letters, digits, and hyphens, and each side starts with a letter or digit. </p>
         <pre><code>^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$</code></pre>
         <p>
           The kind is observation, request, rule, criterion, task, or question. A task also names a state and a check. The state is open, in_progress, done, or cancelled. The check
@@ -115,61 +89,24 @@
         <pre><code>docs/feature-requests/example.md:40: demo:save-selection is already defined at docs/interviews/example.md:12
 docs/feature-requests/example.md:40: demo:save-selection links to itself</code></pre>
         <p>Those two lines show the message shape. They are not a live file.</p>
+        <p> The script does not resolve a link to another node, and it does not look for cycles. Most links name records in other repositories, which this checkout cannot read. When a linked record is missing, grooming leaves readiness unknown. </p>
         <p>
-          The script does not resolve a link to another node, and it does not look for cycles. Most links name records in other repositories, which this checkout cannot read. When
-          a linked record is missing, grooming leaves readiness unknown.
-        </p>
+          <code>plugin/scripts/intake-cli</code> is the cross-repo checker. <code>validate</code> checks schema, duplicate ids, self-links, dangling links, and cycles. <code>impact</code> walks reverse links from changed ids. <code>ready</code> lists unblocked work, blockers, and release checks. <code>questions</code> groups open questions by route. <code>scaffold</code> writes a Proposed request or an interview. <code>compile-plan</code> writes a Run policy and a Units table. Pass <code>--repo</code> more than once, or <code>--family</code>, when the graph spans repositories. </p>
         <p>
-          <code>plugin/scripts/intake-cli</code> is the cross-repo checker. <code>validate</code> checks schema, duplicate ids, self-links, dangling links, and cycles.
-          <code>impact</code> walks reverse links from changed ids. <code>ready</code> lists unblocked work, blockers, and release checks.
-          <code>questions</code> groups open questions by route. <code>scaffold</code> writes a Proposed request or an interview.
-          <code>compile-plan</code> writes a Run policy and a Units table. Pass <code>--repo</code> more than once, or <code>--family</code>, when the graph spans repositories.
-        </p>
-        <p>
-          <code>just check-plugin</code> is a second command, and no model runs inside it. The Claude Code, Codex, and Antigravity plugin manifests must agree on name, version, and
-          description, and the marketplace files must point at this plugin. The bundled request template must match <code>docs/feature-requests/TEMPLATE.md</code> byte for byte. On
-          2026-12-11, one extra newline in the bundled template made that comparison fail.
-        </p>
+          <code>just check-plugin</code> is a second command, and no model runs inside it. The Claude Code, Codex, and Antigravity plugin manifests must agree on name, version, and description, and the marketplace files must point at this plugin. The bundled request template must match <code>docs/feature-requests/TEMPLATE.md</code> byte for byte. On 2026-12-11, one extra newline in the bundled template made that comparison fail. </p>
         <h2>The agent reviews meaning</h2>
-        <p>
-          The skills are the model-assisted half. The agent splits what you said into separate wants and keeps a short quote for each. It drafts one behavior rule, one concrete
-          case, and one exception that could change the rule. The skill calls that Example Mapping.
-        </p>
-        <p>
-          It files or links each concrete want before the final readback, and that readback shows the record. It writes the work-graph YAML. It may commit those interview and request
-          files. The product change those records describe stays unimplemented.
-        </p>
-        <p>
-          After a correction, or before closing affected work, <code>groom-backlog</code> follows incoming links, rules inherited through <code>part_of</code>, and similar wording.
-          It keeps a check that still matches, revises a stale check, and links a duplicate to the surviving record. It stops when a branch’s delivered behavior is unchanged. The
-          report says what can start, what is blocked, and which release check holds it. A read-only review lists proposed edits and leaves the files unchanged.
-        </p>
+        <p> The skills are the model-assisted half. The agent splits what you said into separate wants and keeps a short quote for each. It drafts one behavior rule, one concrete case, and one exception that could change the rule. The skill calls that Example Mapping. </p>
+        <p> It files or links each concrete want before the final readback, and that readback shows the record. It writes the work-graph YAML. It may commit those interview and request files. The product change those records describe stays unimplemented. </p>
+        <p> After a correction, or before closing affected work, <code>groom-backlog</code> follows incoming links, rules inherited through <code>part_of</code>, and similar wording. It keeps a check that still matches, revises a stale check, and links a duplicate to the surviving record. It stops when a branch’s delivered behavior is unchanged. The report says what can start, what is blocked, and which release check holds it. A read-only review lists proposed edits and leaves the files unchanged. </p>
         <h2>What Intake leaves alone</h2>
         <h3>The owner hears the request before it counts</h3>
-        <p>
-          Intake does not treat your words as an accepted request. The readback comes first, and the filed state is Proposed. Only your explicit decision changes acceptance.
-          Building the change also needs a separate authorization. You can still authorize a read-only research unit to investigate a Proposed request. The person who will live
-          with the behavior has to recognize the example before it becomes a code change.
-        </p>
+        <p> Intake does not treat your words as an accepted request. The readback comes first, and the filed state is Proposed. Only your explicit decision changes acceptance. Building the change also needs a separate authorization. You can still authorize a read-only research unit to investigate a Proposed request. The person who will live with the behavior has to recognize the example before it becomes a code change. </p>
         <h3>Product code and worker checkouts belong to Ops</h3>
-        <p>
-          Intake does not edit product code, and it does not create or manage worker worktrees. Ops does that work. <code>run-intake-backlog</code> writes a bounded plan and starts
-          Ops. Ops opens the worker sessions, isolates their checkouts, and integrates results. A Proposed idea stays a record until you accept it and authorize the build.
-        </p>
-        <p>
-          When a plan cannot represent the work safely, the skill tells the agent to use one authorized session in an isolated worktree. The agent says why, and it does not declare
-          a second run. That session is a fallback for one person. It is not a set of workers.
-        </p>
-        <p>
-          A unit whose mode is <code>intake</code> may write only under <code>docs/intake/</code>, <code>docs/issues/</code>, <code>docs/requirements/</code>,
-          <code>docs/backlog/</code>, and <code>.superpowers/</code>. Product code, <code>docs/adr/</code>, and <code>git push</code> are denied for that unit.
-        </p>
+        <p> Intake does not edit product code, and it does not create or manage worker worktrees. Ops does that work. <code>run-intake-backlog</code> writes a bounded plan and starts Ops. Ops opens the worker sessions, isolates their checkouts, and integrates results. A Proposed idea stays a record until you accept it and authorize the build. </p>
+        <p> When a plan cannot represent the work safely, the skill tells the agent to use one authorized session in an isolated worktree. The agent says why, and it does not declare a second run. That session is a fallback for one person. It is not a set of workers. </p>
+        <p> A unit whose mode is <code>intake</code> may write only under <code>docs/intake/</code>, <code>docs/issues/</code>, <code>docs/requirements/</code>, <code>docs/backlog/</code>, and <code>.superpowers/</code>. Product code, <code>docs/adr/</code>, and <code>git push</code> are denied for that unit. </p>
         <h3>The graph check is not optional</h3>
-        <p>
-          Intake does not skip <code>scripts/check_work_graphs.py</code>. The agent writes the YAML, and <code>just check-work-graphs</code> has to pass before that graph is
-          trusted. A duplicate id or a self-link would make “what is blocked” unreliable. The script never checks cycles, including cycles among nodes in this checkout. Unresolved
-          links, including a missing record in another repository, stay with grooming. A missing external record leaves readiness unknown.
-        </p>
+        <p> Intake does not skip <code>scripts/check_work_graphs.py</code>. The agent writes the YAML, and <code>just check-work-graphs</code> has to pass before that graph is trusted. A duplicate id or a self-link would make “what is blocked” unreliable. The script never checks cycles, including cycles among nodes in this checkout. Unresolved links, including a missing record in another repository, stay with grooming. A missing external record leaves readiness unknown. </p>
         <h2>Try it</h2>
         <pre><code>git ls-files docs/interviews/ docs/feature-requests/
 # Example paths in a project using the bundled request format:
@@ -190,20 +127,9 @@ docs/feature-requests/example.md:40: demo:save-selection links to itself</code><
 cd agent-practice-intake
 ./install.sh --host auto</code></pre>
         <p>
-          <code>--host auto</code> is the default, so <code>./install.sh</code> alone does the same thing. Auto registers Claude Code, Codex, Grok, and Antigravity (the
-          <code>agy</code> CLI) when that program is on PATH, and prints one skip line for each missing program. If none of the four is on PATH, auto prints those skip lines and exits 1. <code>--uninstall</code> in that same situation exits 0. <code>--host all</code> fails if any of the four is missing.
-          <code>--host none</code> skips registration. <code>--dry-run</code> prints the plan and leaves the machine unchanged. <code>--uninstall</code> removes this plugin’s
-          registrations for the hosts you selected.
-        </p>
-        <p>
-          Exit 0 means success. Exit 1 means a step failed or a required host is missing. Exit 2 means a bad argument. A positional host name still works and prints a deprecation
-          warning. One old form is <code>./install.sh claude</code>. <code>just install</code> runs <code>./install.sh</code> and forwards its arguments.
-        </p>
-        <p>
-          The copy below is for one project. It is separate from host installation. Run it from the Intake checkout root, or the <code>plugin/skills/</code> paths will not resolve. Set <code>target</code> to that project’s root. Copy <code>collect-requirements</code> alone
-          when the project only interviews. Copy all three skill directories when it should also groom and prepare a run. A skill under that project’s <code>.agents/skills/</code>
-          keeps a single-repository interview in the project. Shared work, or work with no repository yet, stays in the central Intake repository.
-        </p>
+          <code>--host auto</code> is the default, so <code>./install.sh</code> alone does the same thing. Auto registers Claude Code, Codex, Grok, and Antigravity (the <code>agy</code> CLI) when that program is on PATH, and prints one skip line for each missing program. If none of the four is on PATH, auto prints those skip lines and exits 1. <code>--uninstall</code> in that same situation exits 0. <code>--host all</code> fails if any of the four is missing. <code>--host none</code> skips registration. <code>--dry-run</code> prints the plan and leaves the machine unchanged. <code>--uninstall</code> removes this plugin’s registrations for the hosts you selected. </p>
+        <p> Exit 0 means success. Exit 1 means a step failed or a required host is missing. Exit 2 means a bad argument. A positional host name still works and prints a deprecation warning. One old form is <code>./install.sh claude</code>. <code>just install</code> runs <code>./install.sh</code> and forwards its arguments. </p>
+        <p> The copy below is for one project. It is separate from host installation. Run it from the Intake checkout root, or the <code>plugin/skills/</code> paths will not resolve. Set <code>target</code> to that project’s root. Copy <code>collect-requirements</code> alone when the project only interviews. Copy all three skill directories when it should also groom and prepare a run. A skill under that project’s <code>.agents/skills/</code> keeps a single-repository interview in the project. Shared work, or work with no repository yet, stays in the central Intake repository. </p>
         <pre><code>target=/absolute/path/to/your-project
 mkdir -p "$target/.agents/skills"
 cp -R plugin/skills/collect-requirements "$target/.agents/skills/"
@@ -211,63 +137,26 @@ cp -R plugin/skills/groom-backlog "$target/.agents/skills/"
 cp -R plugin/skills/run-intake-backlog "$target/.agents/skills/"</code></pre>
         <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--dry-run</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
-        <p>
-          Bring one observation and, when you know it, the target repository. A new idea with no repository yet can stay in Intake until its destination is known. Dictation in chat
-          is valid input. A screenshot is evidence, stored by reference.
-        </p>
-        <p>
-          The skill copies the project’s feature-request template when the project has one. Otherwise it uses the bundled template. The request records the user need, the proposed
-          behavior, acceptance examples, exclusions, and a pointer back to the interview. It starts at Proposed. Any quality statement also needs a workload, a unit, and a threshold,
-          or it stays a goal.
-        </p>
+        <p> Bring one observation and, when you know it, the target repository. A new idea with no repository yet can stay in Intake until its destination is known. Dictation in chat is valid input. A screenshot is evidence, stored by reference. </p>
+        <p> The skill copies the project’s feature-request template when the project has one. Otherwise it uses the bundled template. The request records the user need, the proposed behavior, acceptance examples, exclusions, and a pointer back to the interview. It starts at Proposed. Any quality statement also needs a workload, a unit, and a threshold, or it stays a goal. </p>
         <h2>Apply it to a repository</h2>
-        <p>
-          Register the plugin with the installer, or copy the skill directories as shown above. Start a new session in that project and give the agent one observation. After you
-          correct a record, say “groom the backlog”, name the changed request id, and name the authorized scope. To prepare supervised work, use a session already in route or plan
-          mode, ask for <code>run-intake-backlog</code>, and give the duration, the allowed work, the worker limit, and the hard stops.
-        </p>
+        <p> Register the plugin with the installer, or copy the skill directories as shown above. Start a new session in that project and give the agent one observation. After you correct a record, say “groom the backlog”, name the changed request id, and name the authorized scope. To prepare supervised work, use a session already in route or plan mode, ask for <code>run-intake-backlog</code>, and give the duration, the allowed work, the worker limit, and the hard stops. </p>
         <h2>Standalone and with Ops</h2>
-        <p>
-          You can interview, correct the record, and groom a backlog without Ops. Ops is the optional program that schedules approved work and tracks worker checks. Herdr is the
-          terminal workspace manager Ops uses to open those sessions.
-        </p>
-        <p>
-          When you authorize a run, <code>run-intake-backlog</code> reads the project’s graph and writes a plan. If no groomed backlog exists yet, run <code>collect-requirements</code> first, or start with one <code>intake</code> unit that grooms notes into <code>docs/intake/</code> before later units run. Run policy names the backlog paths, whether Proposed items may be
-          researched, the ceiling in <code>allow_proposed_up_to_rev</code>, the worker limit, and the hard stops. Set <code>allow_proposed_research</code> to yes when a Proposed
-          item may be investigated without waiting for a reply. A ceiling of 2 allows reversible, module-local work on a Proposed item. A ceiling of none means only Accepted items
-          may be built.
-        </p>
-        <p>
-          Each unit has its own irreversibility score, an integer from 0 through 5. A score of 3 or higher needs an approval consult, and so does a writable unit that policy added.
-          Every unit maps to its graph ids, the criteria that govern it, module names, affected paths, and dependencies. It also names a tier, a mode, an irreversibility score, and
-          an executable check. Manual acceptance stays open. The skill reports ready work, later work, and parked work separately.
-        </p>
+        <p> You can interview, correct the record, and groom a backlog without Ops. Ops is the optional program that schedules approved work and tracks worker checks. Herdr is the terminal workspace manager Ops uses to open those sessions. </p>
+        <p> When you authorize a run, <code>run-intake-backlog</code> reads the project’s graph and writes a plan. If no groomed backlog exists yet, run <code>collect-requirements</code> first, or start with one <code>intake</code> unit that grooms notes into <code>docs/intake/</code> before later units run. </p>
+        <p> Run policy names the backlog paths, whether Proposed items may be researched, the ceiling in <code>allow_proposed_up_to_rev</code>, the worker limit, and the hard stops. Set <code>allow_proposed_research</code> to yes when a Proposed item may be investigated without waiting for a reply. A ceiling of 2 allows reversible, module-local work on a Proposed item. A ceiling of none means only Accepted items may be built. </p>
+        <p> Each unit has its own irreversibility score, an integer from 0 through 5. A score of 3 or higher needs an approval consult, and so does a writable unit that policy added. Every unit maps to its graph ids, the criteria that govern it, module names, affected paths, and dependencies. It also names a tier, a mode, an irreversibility score, and an executable check. Manual acceptance stays open. The skill reports ready work, later work, and parked work separately. </p>
         <ul>
-          <li><code>research</code> is read-only. It can investigate a Proposed request, a spike, or an open technical question. It does not take a slot reserved for workers who
-          write files.</li>
-          <li><code>build</code> implements an Accepted request. The usual tier is <code>T2-build</code>. The skill raises it to <code>T3</code>, after a consult, when
-          irreversibility is 3 or higher, or when the same unit has stalled repeatedly.</li>
-          <li><code>intake</code> writes requirements only, in the directories named above. It grooms notes discovered during the run and folds in answers you give while the run is
-          open.</li>
+          <li><code>research</code> is read-only. It can investigate a Proposed request, a spike, or an open technical question. It does not take a slot reserved for workers who write files.</li>
+          <li><code>build</code> implements an Accepted request. The usual tier is <code>T2-build</code>. The skill raises it to <code>T3</code>, after a consult, when irreversibility is 3 or higher, or when the same unit has stalled repeatedly.</li>
+          <li><code>intake</code> writes requirements only, in the directories named above. It grooms notes discovered during the run and folds in answers you give while the run is open.</li>
           <li><code>review</code> is read-only. It checks that docs, skills, screens, configs, and installers still agree with the change.</li>
         </ul>
-        <p>
-          A 15-minute, one-worker bookmark case is a plan preview. The research unit stays read-only and the build stays parked. Ask for that preview when you want the plan without
-          workers.
-        </p>
-        <p>
-          An authorized live run is a separate step. <code>agent-ops start</code> takes a duration, a goal, <code>--plan</code> pointed at your plan, and <code>--tick</code>. That
-          command declares the run, binds this session to route, loads the plan, and dispatches the first batch. The 2026-12-11 feature map marks this launch draft and left it
-          Unrun, because the command starts a real run. Workers would open in a Herdr workspace named <code>agent-ops:</code> plus the project name.
-        </p>
-        <p>
-          New scope goes back through an <code>intake</code> unit. Commits stay local unless you separately authorize a push. After each integration, read <code>agent-ops
-          status</code>, the evidence for release checks, and any answer you sent during the run.
-        </p>
+        <p> A 15-minute, one-worker bookmark case is a plan preview. The research unit stays read-only and the build stays parked. Ask for that preview when you want the plan without workers. </p>
+        <p> An authorized live run is a separate step. <code>agent-ops start</code> takes a duration, a goal, <code>--plan</code> pointed at your plan, and <code>--tick</code>. That command declares the run, binds this session to route, loads the plan, and dispatches the first batch. The 2026-12-11 feature map marks this launch draft and left it Unrun, because the command starts a real run. Workers would open in a Herdr workspace named <code>agent-ops:</code> plus the project name. </p>
+        <p> New scope goes back through an <code>intake</code> unit. Commits stay local unless you separately authorize a push. After each integration, read <code>agent-ops status</code>, the evidence for release checks, and any answer you sent during the run. </p>
         <h2>What ships</h2>
-        <p>
-          The package provides three conversational skills, <code>./install.sh</code>, <code>intake-cli</code>, and the work-graph checker. There is no lifecycle hook and no tool server to configure.
-        </p>
+        <p> The package provides three conversational skills, <code>./install.sh</code>, <code>intake-cli</code>, and the work-graph checker. There is no lifecycle hook and no tool server to configure. </p>
         <h3>Skills you can ask your agent to use</h3>
         <dl>
           <dt><code>collect-requirements</code></dt>
@@ -278,18 +167,23 @@ cp -R plugin/skills/run-intake-backlog "$target/.agents/skills/"</code></pre>
           <dd>Turn an authorized backlog into an Ops plan and start that run. The feature record for this launch is draft.</dd>
         </dl>
         <h3>Command reference</h3>
+        <p>Run each command after <code>plugin/scripts/intake-cli</code>. <code>scaffold</code> takes <code>feature-request</code> or <code>interview</code>.</p>
         <dl>
-        <dt><code>impact</code></dt><dd>Traverse reverse links and part_of descendants from changed IDs.</dd>
-        <dt><code>questions</code></dt><dd>Report open questions grouped by route (&#x27;what needs me?&#x27;).</dd>
+        <dt><code>impact</code></dt><dd>Walk reverse links and <code>part_of</code> descendants from changed ids.</dd>
+        <dt><code>questions</code></dt><dd>Report open questions grouped by route, including what needs a person.</dd>
         <dt><code>ready</code></dt><dd>List unblocked actionable nodes, blockers, and release checks.</dd>
-        <dt><code>validate</code></dt><dd>Validate schema, duplicate IDs, self-links, dangling links, and cycles.</dd>
+        <dt><code>validate</code></dt><dd>Check schema, duplicate ids, self-links, dangling links, and cycles.</dd>
+        <dt><code>compile-plan</code></dt><dd>Write a Run policy and a Units table from the work graphs.</dd>
+        <dt><code>scaffold feature-request</code></dt><dd>Write a Proposed feature-request record.</dd>
+        <dt><code>scaffold interview</code></dt><dd>Write an intake interview record.</dd>
         </dl>
         <p>
-          <a href="../guides/install.html">Host installation guide</a> ·
-          <a href="https://github.com/sengine-team/agent-practice-intake">Source repository ↗</a>
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-intake">Source repository ↗</a>
         </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
       </article>
     </main>
+    <!-- Intake footer starts here. -->
     <footer>
       <div class="bar">
         <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>

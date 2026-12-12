@@ -47,8 +47,8 @@ _TOOL_NAV: tuple[tuple[str, str], ...] = (
     ("../index.html#workflow", "Import example"),
     ("../guides/install.html", "Install"),
     ("../guides/apply-to-repo.html", "Adoption"),
-    ("../guides/standalone-vs-ops.html", "Solo or supervised work"),
-    ("../guides/ops-and-garden.html", "Run supervision and reports"),
+    ("../guides/standalone-vs-ops.html", "Standalone or Ops"),
+    ("../guides/ops-and-garden.html", "Ops and Garden"),
     ("../guides/workflows.html", "Workflows"),
 )
 _NAV_BLOCK = re.compile(r'(?m)^([ \t]*)<nav aria-label="Main">.*?</nav>', re.DOTALL)
@@ -142,7 +142,15 @@ class LocalFunc:
     module: ModuleInfo
 
 
-type EnvValue = Parser | Words | LocalFunc
+@dataclass(frozen=True)
+class Bound:
+    """A bound argparse method on a parser or subparsers object."""
+
+    parser: Parser
+    method: Literal["add_parser", "add_subparsers"]
+
+
+type EnvValue = Parser | Words | LocalFunc | Bound
 
 
 @dataclass
@@ -183,10 +191,7 @@ def _load_manifest(suite_root: Path) -> Manifest:
         raise CheckError("suite-manifest.json hosts must be a list of strings")
     if not isinstance(practices_raw, dict):
         raise CheckError("suite-manifest.json practices must be an object")
-    practices = sorted(
-        (_read_practice(k, v) for k, v in practices_raw.items()),
-        key=lambda item: item.practice_id,
-    )
+    practices = sorted((_read_practice(k, v) for k, v in practices_raw.items()), key=lambda item: item.practice_id)
     return Manifest(frozenset(hosts_raw), tuple(practices), tuple(hosts_raw))
 
 
@@ -333,14 +338,7 @@ def _shipped_skills(repo: Path) -> frozenset[str]:
 def _host_tokens(text: str) -> frozenset[str]:
     match = _HOST_ALT.search(text)
     if match is not None:
-        return frozenset(
-            token
-            for token in match.group(1).split("|")
-            if "<" not in token
-            and ">" not in token
-            and token.casefold() != "csv"
-            and token != ""
-        )
+        return frozenset(t for t in match.group(1).split("|") if "<" not in t and ">" not in t and t.casefold() != "csv" and t)
     found: set[str] = set()
     for listed in _HOST_COMMA.finditer(text):
         found.update(re.findall(rf"\b(?:{_HOST_WORD})\b", listed.group(0)))
@@ -391,10 +389,8 @@ def _literal_rows(node: ast.expr) -> tuple[tuple[str, ...], ...] | None:
 
 def _is_parser_ctor(call: ast.Call, custom_names: frozenset[str]) -> bool:
     func = call.func
-    return (
-        isinstance(func, ast.Name)
-        and (func.id == "ArgumentParser" or func.id in custom_names)
-    ) or (isinstance(func, ast.Attribute) and func.attr == "ArgumentParser")
+    named = isinstance(func, ast.Name) and (func.id == "ArgumentParser" or func.id in custom_names)
+    return named or (isinstance(func, ast.Attribute) and func.attr == "ArgumentParser")
 
 
 def _custom_parser_names(tree: ast.Module) -> frozenset[str]:
@@ -421,10 +417,7 @@ def _python_files(repo: Path) -> list[Path]:
             continue
         for path in root.rglob("*.py"):
             parts = path.relative_to(repo).parts
-            if any(
-                part.startswith(".") or part in {"tests", "dist", "mutants"}
-                for part in parts
-            ):
+            if any(part.startswith(".") or part in {"tests", "dist", "mutants"} for part in parts):
                 continue
             found.append(path)
     return sorted(found)
@@ -443,10 +436,7 @@ def _parse_modules(repo: Path) -> dict[str, ModuleInfo]:
             raise CheckError(f"invalid Python source {path}: {exc.msg}") from exc
         rel = path.relative_to(repo).as_posix()
         funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-        modules[rel] = ModuleInfo(
-            path, rel, tree, funcs, {}, {},
-            _custom_parser_names(tree), _assigned_typer_names(tree), {},
-        )
+        modules[rel] = ModuleInfo(path, rel, tree, funcs, {}, {}, _custom_parser_names(tree), _assigned_typer_names(tree), {})
     _bind_imports(modules)
     return modules
 
@@ -525,11 +515,7 @@ def _copy_reexport(modules: dict[str, ModuleInfo], info: ModuleInfo, node: ast.I
         if local not in info.import_typers and (bound := target.import_typers.get(alias.name)):
             info.import_typers[local] = bound
             changed = True
-        if (
-            local not in info.import_functions
-            and local not in info.functions
-            and (bound_fn := target.import_functions.get(alias.name))
-        ):
+        if local not in info.import_functions and local not in info.functions and (bound_fn := target.import_functions.get(alias.name)):
             info.import_functions[local] = bound_fn
             changed = True
     return changed
@@ -575,7 +561,7 @@ def _import_from_target(modules: dict[str, ModuleInfo], current_rel: str, node: 
 
 
 def _lookup_function(
-    modules: dict[str, ModuleInfo], rel: str, name: str, seen: set[tuple[str, str]]
+    modules: dict[str, ModuleInfo], rel: str, name: str, seen: set[tuple[str, str]],
 ) -> tuple[ModuleInfo, ast.FunctionDef] | None:
     key = (rel, name)
     if key in seen or (module := modules.get(rel)) is None:
@@ -610,17 +596,11 @@ def _command_names(node: ast.expr, env: dict[str, EnvValue]) -> tuple[str, ...] 
     return None
 
 
-def _bind_loop(
-    target: ast.expr, rows: tuple[tuple[str, ...], ...], env: dict[str, EnvValue]
-) -> None:
+def _bind_loop(target: ast.expr, rows: tuple[tuple[str, ...], ...], env: dict[str, EnvValue]) -> None:
     words = Words(tuple(row[0] for row in rows if row))
     if isinstance(target, ast.Name):
         env[target.id] = words
-    elif (
-        isinstance(target, ast.Tuple)
-        and target.elts
-        and isinstance(target.elts[0], ast.Name)
-    ):
+    elif isinstance(target, ast.Tuple) and target.elts and isinstance(target.elts[0], ast.Name):
         env[target.elts[0].id] = words
 
 
@@ -649,12 +629,7 @@ class _Walker:
             for func in module.functions.values():
                 _ = self._function(module, func, None)
 
-    def _function(
-        self,
-        module: ModuleInfo,
-        func: ast.FunctionDef,
-        passed: EnvValue | None,
-    ) -> EnvValue | None:
+    def _function(self, module: ModuleInfo, func: ast.FunctionDef, passed: EnvValue | None) -> EnvValue | None:
         key = (module.rel, func.name)
         if key in self._stack:
             return None
@@ -667,13 +642,7 @@ class _Walker:
         finally:
             self._stack.remove(key)
 
-    def _call_local(
-        self,
-        local: LocalFunc,
-        call: ast.Call,
-        env: dict[str, EnvValue],
-        module: ModuleInfo,
-    ) -> EnvValue | None:
+    def _call_local(self, local: LocalFunc, call: ast.Call, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         key = (local.module.rel, f"{local.node.lineno}:{local.node.name}")
         if key in self._stack:
             return None
@@ -693,16 +662,12 @@ class _Walker:
         finally:
             self._stack.remove(key)
 
-    def _arg_value(
-        self, node: ast.expr, env: dict[str, EnvValue], module: ModuleInfo
-    ) -> EnvValue | None:
+    def _arg_value(self, node: ast.expr, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return Words((node.value,))
         return self._expr(node, env, module)
 
-    def _body(
-        self, body: list[ast.stmt], env: dict[str, EnvValue], module: ModuleInfo
-    ) -> EnvValue | None:
+    def _body(self, body: list[ast.stmt], env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         returned: EnvValue | None = None
         for stmt in body:
             value = self._stmt(stmt, env, module)
@@ -710,9 +675,7 @@ class _Walker:
                 returned = value
         return returned
 
-    def _stmt(
-        self, stmt: ast.stmt, env: dict[str, EnvValue], module: ModuleInfo
-    ) -> EnvValue | None:
+    def _stmt(self, stmt: ast.stmt, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         if isinstance(stmt, ast.FunctionDef):
             env[stmt.name] = LocalFunc(stmt, env, module)
         elif isinstance(stmt, ast.Return) and stmt.value is not None:
@@ -722,11 +685,7 @@ class _Walker:
             target = stmt.targets[0]
             if isinstance(target, ast.Name) and value is not None:
                 env[target.id] = value
-        elif (
-            isinstance(stmt, ast.AnnAssign)
-            and isinstance(stmt.target, ast.Name)
-            and stmt.value
-        ):
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value:
             value = self._expr(stmt.value, env, module)
             if value is not None:
                 env[stmt.target.id] = value
@@ -738,9 +697,7 @@ class _Walker:
             self._compound(stmt, env, module)
         return None
 
-    def _compound(
-        self, stmt: ast.stmt, env: dict[str, EnvValue], module: ModuleInfo
-    ) -> None:
+    def _compound(self, stmt: ast.stmt, env: dict[str, EnvValue], module: ModuleInfo) -> None:
         if isinstance(stmt, ast.If):
             _ = self._body(stmt.body, env, module)
             _ = self._body(stmt.orelse, env, module)
@@ -761,18 +718,20 @@ class _Walker:
         _ = self._body(stmt.body, scoped, module)
         _ = self._body(stmt.orelse, env, module)
 
-    def _expr(
-        self, node: ast.expr, env: dict[str, EnvValue], module: ModuleInfo
-    ) -> EnvValue | None:
+    def _expr(self, node: ast.expr, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         if isinstance(node, ast.Call):
             return self._call(node, env, module)
         if isinstance(node, ast.Name):
             return env.get(node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            owner = env.get(node.value.id)
+            if isinstance(owner, Parser) and node.attr == "add_parser":
+                return Bound(owner, "add_parser")
+            if isinstance(owner, Parser) and node.attr == "add_subparsers":
+                return Bound(owner, "add_subparsers")
         return None
 
-    def _call(
-        self, call: ast.Call, env: dict[str, EnvValue], module: ModuleInfo
-    ) -> EnvValue | None:
+    def _call(self, call: ast.Call, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         built = self._parser_call(call, env, module)
         if built is not None:
             return built
@@ -780,31 +739,23 @@ class _Walker:
             local = env.get(call.func.id)
             if isinstance(local, LocalFunc):
                 return self._call_local(local, call, env, module)
+            if isinstance(local, Bound):
+                return self._bound_call(local, call, env)
         passed = self._first_parser_arg(call, env, module)
         callee = _callee(self._modules, module, call.func)
         if callee is not None:
             return self._function(callee[0], callee[1], passed)
         return None
 
-    def _first_parser_arg(
-        self,
-        call: ast.Call,
-        env: dict[str, EnvValue],
-        module: ModuleInfo,
-    ) -> EnvValue | None:
+    def _first_parser_arg(self, call: ast.Call, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         if not call.args:
             return None
         value = self._expr(call.args[0], env, module)
-        if isinstance(value, Parser):
+        if isinstance(value, (Parser, Bound)):
             return value
         return None
 
-    def _parser_call(
-        self,
-        call: ast.Call,
-        env: dict[str, EnvValue],
-        module: ModuleInfo,
-    ) -> EnvValue | None:
+    def _parser_call(self, call: ast.Call, env: dict[str, EnvValue], module: ModuleInfo) -> EnvValue | None:
         if _is_parser_ctor(call, module.parser_names):
             return Parser("parser", "")
         func = call.func
@@ -813,9 +764,17 @@ class _Walker:
         owner = env.get(func.value.id)
         if not isinstance(owner, Parser):
             return None
-        if func.attr == "add_subparsers" and owner.kind == "parser":
+        if func.attr == "add_parser":
+            return self._bound_call(Bound(owner, "add_parser"), call, env)
+        if func.attr == "add_subparsers":
+            return self._bound_call(Bound(owner, "add_subparsers"), call, env)
+        return None
+
+    def _bound_call(self, bound: Bound, call: ast.Call, env: dict[str, EnvValue]) -> EnvValue | None:
+        owner = bound.parser
+        if bound.method == "add_subparsers" and owner.kind == "parser":
             return Parser("subparsers", owner.path)
-        if func.attr != "add_parser" or owner.kind != "subparsers" or not call.args:
+        if bound.method != "add_parser" or owner.kind != "subparsers" or not call.args:
             return None
         names = _command_names(call.args[0], env)
         if names is None:
@@ -846,10 +805,8 @@ def _typer_roots(repo: Path, modules: dict[str, ModuleInfo]) -> set[str]:
 
 
 def _collect_typer(
-    module: ModuleInfo,
-    commands: dict[tuple[str, str], set[str]],
-    edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]],
-    vars_in: dict[str, set[str]],
+    module: ModuleInfo, commands: dict[tuple[str, str], set[str]],
+    edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]], vars_in: dict[str, set[str]],
 ) -> None:
     for node in module.tree.body:
         if isinstance(node, ast.Assign):
@@ -860,9 +817,7 @@ def _collect_typer(
             _typer_call(module, node.value, commands, edges)
 
 
-def _typer_assign(
-    module: ModuleInfo, node: ast.Assign, vars_in: dict[str, set[str]]
-) -> None:
+def _typer_assign(module: ModuleInfo, node: ast.Assign, vars_in: dict[str, set[str]]) -> None:
     if len(node.targets) != 1 or not isinstance(node.targets[0], ast.Name):
         return
     if not isinstance(node.value, ast.Call) or not _is_typer_ctor(node.value):
@@ -875,11 +830,7 @@ def _is_typer_ctor(call: ast.Call) -> bool:
     return isinstance(func, ast.Attribute) and func.attr == "Typer"
 
 
-def _typer_decorators(
-    module: ModuleInfo,
-    func: ast.FunctionDef,
-    commands: dict[tuple[str, str], set[str]],
-) -> None:
+def _typer_decorators(module: ModuleInfo, func: ast.FunctionDef, commands: dict[tuple[str, str], set[str]]) -> None:
     for deco in func.decorator_list:
         if not isinstance(deco, ast.Call):
             continue
@@ -892,9 +843,7 @@ def _typer_decorators(
 
 
 def _typer_call(
-    module: ModuleInfo,
-    call: ast.Call,
-    commands: dict[tuple[str, str], set[str]],
+    module: ModuleInfo, call: ast.Call, commands: dict[tuple[str, str], set[str]],
     edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]],
 ) -> None:
     if isinstance(call.func, ast.Call):
@@ -920,11 +869,7 @@ def _typer_call(
 
 
 def _command_owner(func: ast.expr) -> str | None:
-    if (
-        isinstance(func, ast.Attribute)
-        and func.attr == "command"
-        and isinstance(func.value, ast.Name)
-    ):
+    if isinstance(func, ast.Attribute) and func.attr == "command" and isinstance(func.value, ast.Name):
         return func.value.id
     return None
 
@@ -939,26 +884,16 @@ def _typer_command_name(call: ast.Call, fallback: str) -> str | None:
     named = _keyword_str(call, "name")
     if named is not None:
         return named
-    if (
-        call.args
-        and isinstance(call.args[0], ast.Constant)
-        and isinstance(call.args[0].value, str)
-    ):
+    if call.args and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
         return call.args[0].value
     return fallback
 
 
-def _keyword_str(
-    call: ast.Call,
-    name: str,
-    env: Mapping[str, EnvValue] | None = None,
-) -> str | None:
+def _keyword_str(call: ast.Call, name: str, env: Mapping[str, EnvValue] | None = None) -> str | None:
     for keyword in call.keywords:
         if keyword.arg != name:
             continue
-        if isinstance(keyword.value, ast.Constant) and isinstance(
-            keyword.value.value, str
-        ):
+        if isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
             return keyword.value.value
         if env is not None and isinstance(keyword.value, ast.Name):
             bound = env.get(keyword.value.id)
@@ -985,9 +920,7 @@ def _resolve_typer_name(module: ModuleInfo, node: ast.expr) -> tuple[str, str] |
 
 
 def _select_typer_roots(
-    repo: Path,
-    modules: dict[str, ModuleInfo],
-    vars_in: dict[str, set[str]],
+    repo: Path, modules: dict[str, ModuleInfo], vars_in: dict[str, set[str]],
     edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]],
 ) -> set[tuple[str, str]]:
     nested = {dest for links in edges.values() for dest, _group in links}
@@ -1025,11 +958,7 @@ def _project_scripts(repo: Path) -> dict[str, str]:
     }
 
 
-def _script_typer_targets(
-    repo: Path,
-    modules: dict[str, ModuleInfo],
-    vars_in: dict[str, set[str]],
-) -> set[tuple[str, str]]:
+def _script_typer_targets(repo: Path, modules: dict[str, ModuleInfo], vars_in: dict[str, set[str]]) -> set[tuple[str, str]]:
     found: set[tuple[str, str]] = set()
     for target in _project_scripts(repo).values():
         module_name, sep, attr = target.partition(":")
@@ -1043,9 +972,7 @@ def _script_typer_targets(
     return found
 
 
-def _script_argparse_targets(
-    repo: Path, modules: dict[str, ModuleInfo]
-) -> set[tuple[str, str]]:
+def _script_argparse_targets(repo: Path, modules: dict[str, ModuleInfo]) -> set[tuple[str, str]]:
     """Return declared console-script functions that are not Typer app objects."""
     found: set[tuple[str, str]] = set()
     for target in _project_scripts(repo).values():
@@ -1062,12 +989,8 @@ def _script_argparse_targets(
 
 
 def _walk_typer(
-    key: tuple[str, str],
-    prefix: str,
-    commands: dict[tuple[str, str], set[str]],
-    edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]],
-    found: set[str],
-    seen: set[tuple[str, str]],
+    key: tuple[str, str], prefix: str, commands: dict[tuple[str, str], set[str]],
+    edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]], found: set[str], seen: set[tuple[str, str]],
 ) -> None:
     if key in seen:
         return
@@ -1076,20 +999,14 @@ def _walk_typer(
         for name in commands.get(key, set()):
             found.add(_join_command(prefix, name))
         for dest, group in edges.get(key, []):
-            _walk_typer(
-                dest, _join_command(prefix, group), commands, edges, found, seen
-            )
+            _walk_typer(dest, _join_command(prefix, group), commands, edges, found, seen)
     finally:
         seen.remove(key)
 
 
 def _leaf_commands(commands: set[str]) -> frozenset[str]:
     """Drop a group name when the manual lists its subcommands instead."""
-    return frozenset(
-        command
-        for command in commands
-        if not any(other.startswith(f"{command} ") for other in commands)
-    )
+    return frozenset(c for c in commands if not any(o.startswith(f"{c} ") for o in commands))
 
 
 def commands_with_help(repo: Path) -> tuple[frozenset[str], dict[str, str]]:
@@ -1115,9 +1032,7 @@ def commands_in_repo(repo: Path) -> frozenset[str]:
     return commands_with_help(repo)[0]
 
 
-def _compare_names(
-    practice: str, subject: str, shipped: frozenset[str], documented: frozenset[str]
-) -> list[Finding]:
+def _compare_names(practice: str, subject: str, shipped: frozenset[str], documented: frozenset[str]) -> list[Finding]:
     return [
         *(Finding("missing", subject, practice, n) for n in sorted(shipped - documented)),
         *(Finding("removed", subject, practice, n) for n in sorted(documented - shipped)),
@@ -1136,19 +1051,14 @@ def _installer_options(text: str) -> set[str]:
         *_CASE_OPTIONS.findall(text),
         *re.findall(r"(?im)^.*?usage:[^\n]*install\.sh([^\n]*)", text),
         *re.findall(r"""\.add_argument\(\s*((?:["']-[\w-]+["']\s*,?\s*)+)""", text),
-        *re.findall(
-            r"(?im)^[ \t]*# *(--[\w-]+(?: (?:and|or) --[\w-]+)*) (?:are|is) (?:names?|aliases?) for ",
-            text,
-        ),
+        *re.findall(r"(?im)^[ \t]*# *(--[\w-]+(?: (?:and|or) --[\w-]+)*) (?:are|is) (?:names?|aliases?) for ", text),
     ]
     return {flag for decl in declarations for flag in _LONG_FLAG.findall(decl)} - _COMMON_OPTIONS
 
 
 def _page_options(page: PageInventory, shipped: set[str]) -> frozenset[str]:
     if page.has_flag_list:
-        return frozenset(
-            {f for s in page.flag_code for f in _LONG_FLAG.findall(s)} - _COMMON_OPTIONS
-        )
+        return frozenset({f for s in page.flag_code for f in _LONG_FLAG.findall(s)} - _COMMON_OPTIONS)
     documented: set[str] = set()
     for snippet in page.code:
         if not snippet:
@@ -1162,21 +1072,13 @@ def _page_options(page: PageInventory, shipped: set[str]) -> frozenset[str]:
     return frozenset(documented - _COMMON_OPTIONS)
 
 
-def _compare_flags(
-    practice: Practice, manifest: Manifest, installer: str, page: PageInventory
-) -> list[Finding]:
+def _compare_flags(practice: Practice, manifest: Manifest, installer: str, page: PageInventory) -> list[Finding]:
     findings: list[Finding] = []
     tokens = _host_tokens(installer)
     if tokens:
         shipped_hosts = tokens - _HOST_MODES
-        findings.extend(
-            Finding("missing", "flag", practice.practice_id, f"--host={n}")
-            for n in sorted(shipped_hosts - manifest.hosts)
-        )
-        findings.extend(
-            Finding("removed", "flag", practice.practice_id, f"--host={n}")
-            for n in sorted(manifest.hosts - shipped_hosts)
-        )
+        findings.extend(Finding("missing", "flag", practice.practice_id, f"--host={n}") for n in sorted(shipped_hosts - manifest.hosts))
+        findings.extend(Finding("removed", "flag", practice.practice_id, f"--host={n}") for n in sorted(manifest.hosts - shipped_hosts))
     host_snippets = page.flag_code if page.has_flag_list else page.install_code
     documented_hosts = frozenset(
         name
@@ -1185,14 +1087,9 @@ def _compare_flags(
         for name in re.split(r"[,|]", values)
         if name not in {"value", "csv"}
     )
-    findings.extend(
-        Finding("removed", "flag", practice.practice_id, f"--host={n}")
-        for n in sorted(documented_hosts - tokens)
-    )
+    findings.extend(Finding("removed", "flag", practice.practice_id, f"--host={n}") for n in sorted(documented_hosts - tokens))
     shipped = _installer_options(installer)
-    findings.extend(
-        _compare_names(practice.practice_id, "flag", frozenset(shipped), _page_options(page, shipped))
-    )
+    findings.extend(_compare_names(practice.practice_id, "flag", frozenset(shipped), _page_options(page, shipped)))
     return findings
 
 
@@ -1215,17 +1112,11 @@ def _page_findings(suite_root: Path, practices: tuple[Practice, ...]) -> list[Fi
         if not (tools / f"{pid}.html").is_file()
     ]
     if tools.is_dir():
-        findings.extend(
-            Finding("removed", "page", p.stem, f"docs/tools/{p.name}")
-            for p in sorted(tools.glob("*.html"))
-            if p.stem not in repo_ids
-        )
+        findings.extend(Finding("removed", "page", p.stem, f"docs/tools/{p.name}") for p in sorted(tools.glob("*.html")) if p.stem not in repo_ids)
     return findings
 
 
-def _flag_practice_findings(
-    practice: Practice, practices: tuple[Practice, ...], repos_root: Path
-) -> list[Finding]:
+def _flag_practice_findings(practice: Practice, practices: tuple[Practice, ...], repos_root: Path) -> list[Finding]:
     if practice.flag is None or practice.attaches_to is None:
         return []
     attached = next((i for i in practices if i.practice_id == practice.attaches_to), None)
@@ -1255,14 +1146,10 @@ def check_sync(suite_root: Path, repos_root: Path) -> tuple[Finding, ...]:
         if not page_path.is_file():
             continue
         page, skills, commands = _read_page(page_path), _shipped_skills(repo), commands_in_repo(repo)
-        findings.extend(_compare_names(
-            practice.practice_id, "skill", skills,
-            page.skills if page.has_skill_list else skills & page.code,
-        ))
-        findings.extend(_compare_names(
-            practice.practice_id, "command", commands,
-            page.commands if page.has_command_list else commands & page.code,
-        ))
+        documented_skills = page.skills if page.has_skill_list else skills & page.code
+        findings.extend(_compare_names(practice.practice_id, "skill", skills, documented_skills))
+        documented_commands = page.commands if page.has_command_list else commands & page.code
+        findings.extend(_compare_names(practice.practice_id, "command", commands, documented_commands))
         findings.extend(_compare_flags(practice, manifest, _read_installer(repo), page))
         findings.extend(_compare_nav(practice.practice_id, page))
     unique = {item.line: item for item in findings}
@@ -1309,10 +1196,7 @@ def _skill_desc(path: Path, name: str) -> str:
 
 def _render_nav(indent: str) -> str:
     inner = f"{indent}  "
-    links = "\n".join(
-        f'{inner}<a href="{html.escape(h, quote=True)}">{html.escape(lbl)}</a>'
-        for h, lbl in _TOOL_NAV
-    )
+    links = "\n".join(f'{inner}<a href="{html.escape(h, quote=True)}">{html.escape(lbl)}</a>' for h, lbl in _TOOL_NAV)
     return f'{indent}<nav aria-label="Main">\n{links}\n{indent}</nav>'
 
 
@@ -1354,9 +1238,7 @@ def _dl_row(name: str, desc: str, indent: str, *, inline: bool) -> str:
     return f"{indent}<dt><code>{code_name}</code></dt>\n{indent}<dd>{safe_desc}</dd>\n"
 
 
-def _sync_dl_section(
-    text: str, heading: str, shipped: frozenset[str], descriptions: Mapping[str, str], prefix: str
-) -> str:
+def _sync_dl_section(text: str, heading: str, shipped: frozenset[str], descriptions: Mapping[str, str], prefix: str) -> str:
     marker = f"<h3>{heading}</h3>"
     if (start := text.find(marker)) < 0:
         return text
@@ -1380,13 +1262,7 @@ def _sync_dl_section(
     updated = _DL_ENTRY.sub(_keep_or_drop, text[body_start:end])
     missing = sorted(shipped - kept)
     if missing and (close_idx := updated.rfind("</dl>")) >= 0:
-        rows = "".join(
-            _dl_row(
-                n, _format_sentence(descriptions.get(n, ""), f"{prefix} {n}."),
-                entry_indent, inline=inline_dd,
-            )
-            for n in missing
-        )
+        rows = "".join(_dl_row(n, _format_sentence(descriptions.get(n, ""), f"{prefix} {n}."), entry_indent, inline=inline_dd) for n in missing)
         line_start = updated.rfind("\n", 0, close_idx) + 1
         insert_at = line_start if updated[line_start:close_idx].strip() == "" else close_idx
         updated = updated[:insert_at] + rows + updated[insert_at:]
@@ -1409,9 +1285,7 @@ def sync_manual(suite_root: Path, repos_root: Path) -> tuple[Path, ...]:
         original = page_path.read_text(encoding="utf-8")
         updated = _NAV_BLOCK.sub(lambda m: _render_nav(m.group(1)), original, count=1)
         updated = _sync_flags(updated, _render_flags(manifest, _read_installer(repo)))
-        updated = _sync_dl_section(
-            updated, _SKILL_HEADING, _shipped_skills(repo), _skill_descriptions(repo), "Use"
-        )
+        updated = _sync_dl_section(updated, _SKILL_HEADING, _shipped_skills(repo), _skill_descriptions(repo), "Use")
         commands, cmd_help = commands_with_help(repo)
         updated = _sync_dl_section(updated, _COMMAND_HEADING, commands, cmd_help, "Run")
         if updated != original:

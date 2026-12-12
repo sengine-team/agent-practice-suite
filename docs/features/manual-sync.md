@@ -29,6 +29,6 @@ The same check is `python3 scripts/check_manual_sync.py`.
 
 `just ci` includes `just manual-sync`. `just sync-manual` is the rewrite step. A sibling checkout can be ahead of the published manual until that rewrite runs.
 `building` and `research` ship no `install.sh`. A missing checkout is reported. A checkout with no installer matches a page that lists no host flags.
-Command discovery reads Python argparse and Typer registrations and console script names. The checker reads installer option declarations and examples without executing sibling code. Dynamic commands and options can escape this comparison.
+Command discovery reads Python argparse and Typer registrations and console script names. It follows a helper that receives a bound `add_parser` method. The checker reads installer option declarations and examples without executing sibling code. Dynamic commands and options can escape this comparison.
 
 The repos root is the parent of the `agent-practice-suite` directory. Pass `--suite-root` and `--repos-root` to check another tree.

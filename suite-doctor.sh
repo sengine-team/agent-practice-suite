@@ -188,7 +188,7 @@ JQ
 	codex)
 		cat <<'JQ'
 (if type == "object" then (.installed // []) else . end)
-| [ .[] |
+| [ .[] | select(.enabled != false) |
 	((if (.marketplaceName // "") != "" then .marketplaceName
 	  elif ((.pluginId // "") | contains("@")) then ((.pluginId // "") | split("@")[1:] | join("@"))
 	  else "" end) | sub("-[0-9a-fA-F]{7,64}$"; "")) as $norm

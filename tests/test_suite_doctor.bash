@@ -479,6 +479,34 @@ run_doctor --host claude --json
 check_rc 1
 check_jq '.summary.staged_hashes == 1' "tampered staged tree caught"
 
+# --- Case 10: Codex disabled leftovers beside enabled hook/skills bundles ---
+setup_case "codex-disabled-leftover"
+h1=$(printf '%064d' 1)
+h2=$(printf '%064d' 2)
+h3=$(printf '%064d' 3)
+cat >"$case_dir/codex.json" <<JSON
+{"installed":[
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h1","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h1","enabled":true,"source":{"path":"/tmp/ops/local-$h1/plugin"}},
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h2","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h2","enabled":false,"source":{"path":"/tmp/ops/local-$h2/plugin"}},
+  {"pluginId":"agent-ops@agent-practice-ops-local-skills-$h3","name":"agent-ops","marketplaceName":"agent-practice-ops-local-skills-$h3","enabled":true,"source":{"path":"/tmp/ops/skills-$h3/plugin"}}
+]}
+JSON
+write_host_stub codex "$case_dir/codex.json"
+run_doctor --host codex --json
+check_rc 0
+check_jq '.ok == true' "disabled leftover ignored"
+check_jq '.summary.duplicate_plugins == 0' "enabled=false leftover is not a duplicate"
+
+cat >"$case_dir/codex.json" <<JSON
+{"installed":[
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h1","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h1","enabled":true},
+  {"pluginId":"agent-ops@agent-practice-ops-local-$h2","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h2","enabled":true}
+]}
+JSON
+run_doctor --host codex --json
+check_rc 1
+check_jq '.summary.duplicate_plugins == 1' "two enabled=true same-role bundles still duplicate"
+
 printf 'passes=%s failures=%s\n' "$passes" "$failures"
 if ((failures > 0)); then
 	exit 1

@@ -1,7 +1,7 @@
 ---
 kind: feature
 status: active
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 actors: [human, llm]
 surfaces: [cli]
 ---
@@ -28,7 +28,7 @@ From the repository root, run [suite-doctor.sh](../../suite-doctor.sh).
 
 ## Checks covered
 
-- Duplicate plugin entries in `claude`, `codex`, `grok`, and `agy` registries.
+- Duplicate plugin entries in `claude`, `codex`, `grok`, and `agy` registries. Codex duplicate detection counts a plugin unless `enabled` is `false`.
 - Stale or mismatched staged hashes under `$XDG_DATA_HOME/agent-practices/<repo>/current` versus each installed repo checkout.
 - Broken symlinks in `$XDG_DATA_HOME/agent-practices` and active host plugin, skill, and hook directories.
 - `agy plugin validate --strict` on every installed Antigravity bundle.
@@ -37,3 +37,4 @@ From the repository root, run [suite-doctor.sh](../../suite-doctor.sh).
 
 Exit status is `0` when zero findings are reported, `1` when any finding or runtime error occurs, and `2` for invalid CLI usage.
 `suite-doctor.sh` is read-only; apply the printed remediation commands to resolve findings.
+A disabled Codex leftover (`enabled: false`) is ignored, so an active local or skills bundle plus that leftover is not a duplicate. Two Codex plugins with `enabled: true` and the same bundle role are still duplicates.

@@ -133,10 +133,10 @@ Installed skills: agent-practice-builds, bug-fix, investigate, ...
 Installed hook: PreToolUse (pytest reminder)</pre>
         </div>
         <p>
-          Claude Code and Codex register a local plugin marketplace pointing at
-          your checkout. Grok and Antigravity install the plugin directory
-          directly. In Codex, type <code>/hooks</code> to inspect every active
-          hook.
+          The installer registers a staged copy, so you can move the checkout
+          afterwards. Claude Code and Codex register that staged marketplace.
+          Grok and Antigravity install the staged plugin directory. In Codex,
+          type <code>/hooks</code> to inspect every active hook.
         </p>
         <div class="callout">
           <p class="callout-title">Verify it worked right away</p>
@@ -363,6 +363,13 @@ Usage: agent-practice-docs [OPTIONS] COMMAND [ARGS]...
           register the stdio MCP command directly. ACP is Agent Client
           Protocol. If you use an ACP editor client, run the repository’s
           <code>acp</code> recipe to print the JSON server entry.
+        </p>
+        <p>
+          <code>just install-local</code> builds a local runtime under
+          <code>${XDG_DATA_HOME:-~/.local/share}/agent-practices/agent-practice-docs/runtime-&lt;hash&gt;/</code>.
+          Editing the checkout or switching branches never changes an installed
+          CLI or a running MCP server. Run <code>just install-local</code>
+          again, then start a new agent session, to pick up changes.
         </p>
         <p>
           Open a fresh agent session in an indexed repository and ask the agent

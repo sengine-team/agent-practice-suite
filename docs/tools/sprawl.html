@@ -47,7 +47,7 @@
               </tr>
               <tr>
                 <th scope="row">Module and function budgets</th>
-                <td>Each module gets a line budget. <code>budget_lines</code> starts at measured lines plus 15%. It warns at 90% and fails above the cap. Modules over 2,500 source lines warn with <code>module-ceiling</code> and fail above 4,000 without a dated <code>ceiling_signoff</code>. A second <code>budget_lines</code> increase within 30 days triggers <code>redesign-due</code> until a dated redesign approval is recorded. Functions above <code>cyclomatic_limit</code>, defaulting to <code>15</code> independent paths, copied blocks at <code>dup_min_lines = 8</code>, 23 code smells, and scope drift (<code>refactor-due</code> at 3+ signals) are ratcheted per item so improvements lower the baseline automatically.</td>
+                <td>Each module gets a line budget. <code>budget_lines</code> starts at measured lines plus 15%. It warns at 90% and fails above the cap. Modules over 2,500 source lines warn with <code>module-ceiling</code> and fail above 4,000 without a dated <code>ceiling_signoff</code>. A second <code>budget_lines</code> increase within 30 days triggers <code>redesign-due</code> until a dated redesign approval is recorded. Functions above <code>cyclomatic_limit</code>, defaulting to <code>15</code> independent paths, copied blocks at <code>dup_min_lines = 8</code>, 23 code smells, and scope drift (<code>refactor-due</code> at 3+ signals) are ratcheted per item so improvements lower the baseline automatically. Lizard function smells now include Bash files.</td>
               </tr>
               <tr>
                 <th scope="row">Import-linter and native boundaries</th>
@@ -141,7 +141,7 @@ sh ./install.sh --host auto
 agent-practice-sprawl --help</code></pre>
         <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--no-register</code>, <code>--skip-cli</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
-        <p><code>agent-practice-sprawl.toml</code> declares <code>[growth]</code> settings, <code>[guardrails]</code> caps, <code>[hard_limits]</code> ceilings, <code>[[module]]</code> charters and budgets, and dated <code>[[exception]]</code> entries. <code>.agent-practice-sprawl/baseline.json</code> holds the ratcheted measurements, and <code>.agent-practice-sprawl/rules/</code> holds generated native boundary configs. Commit all three; hand edits to config or baseline surface as <code>config-change</code> warnings until committed.</p>
+        <p><code>agent-practice-sprawl.toml</code> declares <code>[growth]</code> settings, <code>[guardrails]</code> caps, <code>[hard_limits]</code> ceilings, <code>[[module]]</code> charters and budgets, and dated <code>[[exception]]</code> entries. <code>.agent-practice-sprawl/baseline.json</code> holds the ratcheted measurements, and <code>.agent-practice-sprawl/rules/</code> holds generated native boundary configs. Commit all three; hand edits to config or baseline surface as <code>config-change</code> warnings until committed. For an unowned upstream checkout, keep those files in a sidecar. Every command takes <code>--root</code> and <code>--sidecar</code>. <code>status</code> prints the resolved <code>app_root</code>, <code>state_root</code>, sidecar source, config mode, and baseline.</p>
         <h2>Apply it to a repository</h2>
         <p>Initialize from the project root, or pass <code>--paths 'plugins/x/**'</code> for part of a monorepo, and review limits with the people who own the code. Add a <code>just agent-practice-sprawl</code> recipe so humans, agents, and CI run the same command. For a local end-of-session check, opt in with an untracked <code>.claude/agent-practice-sprawl-gate.local</code> file listed in <code>.git/info/exclude</code>; the hook refuses to run if tracked. Personal multi-project settings live under <code>~/.config/agent-practice-sprawl/portfolio.toml</code> by default.</p>
         <h2>Standalone and with Ops</h2>
@@ -175,7 +175,7 @@ agent-practice-sprawl --help</code></pre>
         <dt><code>rules generate</code></dt>
         <dd>Generate native boundary rules from module descriptions.</dd>
         <dt><code>plan-lint</code></dt>
-        <dd>Check a plan against its expected budget.</dd>
+        <dd>Check a plan against its expected budget. A Units table may add <code>tier</code>, <code>mode</code>, <code>irreversibility</code>, and <code>config_writes</code>.</dd>
         <dt><code>adr-lint</code></dt>
         <dd>Check the decision records under docs/adr.</dd>
         <dt><code>library-search</code></dt>
@@ -194,6 +194,8 @@ agent-practice-sprawl --help</code></pre>
         <dd>List expiring exceptions and modules near their ceiling.</dd>
         <dt><code>split-check</code></dt>
         <dd>Verify module splits.</dd>
+        <dt><code>status</code></dt>
+        <dd>Show resolved app and sidecar roots, config mode, and baseline. Writes no files.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-sprawl">Source repository ↗</a>

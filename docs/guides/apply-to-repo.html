@@ -184,6 +184,12 @@ $ agent-practice-docs search import --repo . --limit 3
 2. docs/features/import-recovery.md      — Crash and resume behavior</pre>
         </div>
         <p>
+          Run <code>context-init</code> from the Git work-tree root. A
+          subdirectory is refused, and the command names the root to use.
+          Pass <code>--allow-non-git</code> only for a directory that is not a
+          Git repository.
+        </p>
+        <p>
           Open your coding agent at the repo root and ask it to search for
           <code>import</code> using the registered Docs MCP server. Confirm it
           returns the exact same document paths you just saw in your shell.
@@ -254,7 +260,7 @@ $ agent-practice-docs search import --repo . --limit 3
             <strong>Layer 1, hooks and fast AST or lint gates:</strong> Builds <code>PreToolUse</code> denies a raw <code>pytest</code>, <code>vitest</code>, <code>ctest</code>, <code>cargo test</code>, or <code>go test</code> unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. Writing Code after-edit hooks run the language’s fast checker, such as Ruff, oxlint, or <code>html_fast_check.py</code>. Ops <code>PreToolUse</code> and <code>PostToolUse</code> hold a write that left the approved scope.
           </li>
           <li>
-            <strong>Layer 2, the repository gate:</strong> <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits when the machine is busy. Scratch routing sends heavy temp files to <code>BUILD_SCRATCH_ROOT</code>. A missing tool fails the recipe.
+            <strong>Layer 2, the repository gate:</strong> <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits for a slot in the host-wide build queue. Scratch routing sends heavy temp files to <code>BUILD_SCRATCH_ROOT</code>. A missing tool fails the recipe.
           </li>
           <li>
             <strong>Layer 3, runtime proof:</strong> <code>verify-app</code> drives the real program. Bounded <code>just fuzz</code> and <code>just test-ui-properties</code> stay out of the fast gate. A crash seed is minimized, committed, and replayed in ordinary <code>just test</code>.

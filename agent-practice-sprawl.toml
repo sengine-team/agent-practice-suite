@@ -25,8 +25,8 @@ max_root_source_files = 2
 name = "doctor"
 paths = ["suite-doctor.sh"]
 tests = ["tests/test_suite_doctor.bash"]
-budget_lines = 1256
-reason = "Suite doctor health checker and tests on 2026-12-11, measured lines plus 15%."
+budget_lines = 1609
+reason = "Suite doctor health checker and tests after s1 live-links on 2026-12-14, measured 1399 lines plus 15%; grant b-20261214-0550-0a1d."
 owns = "Check host plugin registries, staged hashes, symlinks, and Antigravity plugin bundles."
 
 [[module]]

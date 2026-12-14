@@ -115,6 +115,22 @@ EOF
 	chmod +x -- "$bin_dir/$host"
 }
 
+write_live_links_stub() {
+	local rc=$1
+	shift
+	{
+		printf '#!%s\n' "${tool_bins[bash]}"
+		printf 'set -euo pipefail\n'
+		printf 'printf "%%s\\n" "$*" >"%s/live-links.args"\n' "$case_dir"
+		local line
+		for line in "$@"; do
+			printf 'printf "%%s\\n" %q\n' "$line"
+		done
+		printf 'exit %s\n' "$rc"
+	} >"$bin_dir/check-live-links"
+	chmod +x -- "$bin_dir/check-live-links"
+}
+
 write_clean_hosts() {
 	local agy_bundle=$home_dir/.gemini/config/plugins/agent-practice-builds
 	mkdir -p -- "$agy_bundle"
@@ -506,6 +522,91 @@ JSON
 run_doctor --host codex --json
 check_rc 1
 check_jq '.summary.duplicate_plugins == 1' "two enabled=true same-role bundles still duplicate"
+
+# --- Case 11: live-links observe check with fixture homes ---
+setup_case "live-links-skip"
+write_clean_hosts
+run_doctor --host claude
+check_rc 0
+check_contains "$last_stdout" "live-links: skipped (check-live-links not on PATH)" "missing command skip"
+check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "skip stays healthy"
+run_doctor --host claude --json
+check_rc 0
+check_jq '.ok == true' "skip json ok"
+check_jq '.summary.total_findings == 0' "skip json findings"
+check_jq '.live_links.status == "skipped"' "skip json status"
+
+setup_case "live-links-ok"
+write_clean_hosts
+write_live_links_stub 0
+run_doctor --host claude
+check_rc 0
+check_contains "$last_stdout" "live-links: OK" "clean live-links text"
+check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "clean live-links healthy"
+live_links_args=$("${tool_bins[cat]}" -- "$case_dir/live-links.args")
+check_contains "$live_links_args" "home $home_dir" "clean live-links argv"
+run_doctor --host claude --json
+check_rc 0
+check_jq '.ok == true' "clean live-links json ok"
+check_jq '.live_links.status == "ok"' "clean live-links json status"
+check_jq '.live_links.exit == 0' "clean live-links json exit"
+
+setup_case "live-links-observe"
+write_clean_hosts
+finding_line="$home_dir/.local/bin/demo -> $src_dir/demo (symlink)"
+write_live_links_stub 1 "$finding_line"
+run_doctor --host claude
+check_rc 0
+check_contains "$last_stdout" "live-links: observe" "observe header"
+check_contains "$last_stdout" "$finding_line" "observe output unchanged"
+check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "observe does not fail doctor"
+run_doctor --host claude --json
+check_rc 0
+check_jq '.ok == true' "observe json ok"
+check_jq '.summary.total_findings == 0' "observe json findings"
+check_jq '.live_links.status == "observe"' "observe json status"
+check_jq '.live_links.exit == 1' "observe json exit"
+check_contains "$last_stdout" "$finding_line" "observe json output"
+
+setup_case "live-links-with-finding"
+write_clean_hosts
+printf '[{"id":"agent-ops@market-a","scope":"user","enabled":true},{"id":"agent-ops@market-b","scope":"user","enabled":true}]\n' >"$case_dir/claude.json"
+write_host_stub claude "$case_dir/claude.json"
+write_live_links_stub 1 "$home_dir/.local/bin/demo -> $src_dir/demo (symlink)"
+run_doctor --host claude --json
+check_rc 1
+check_jq '.ok == false' "other finding still fails"
+check_jq '.summary.duplicate_plugins == 1' "duplicate still counted"
+check_jq '.live_links.status == "observe"' "observe beside other finding"
+
+setup_case "live-links-error"
+write_clean_hosts
+write_live_links_stub 2 "check-live-links: not a directory: $home_dir"
+run_doctor --host claude
+check_rc 0
+check_contains "$last_stdout" "live-links: skipped (check-live-links exited 2)" "usage error skip"
+check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "usage error stays healthy"
+
+setup_case "live-links-fixture-home"
+write_clean_hosts
+make_git_repo "$src_dir/live-src" "live"
+mkdir -p -- "$home_dir/.local/bin"
+ln -s -- "$src_dir/live-src/plugin/skill.md" "$home_dir/.local/bin/live-skill"
+cat >"$bin_dir/check-live-links" <<EOF
+#!${tool_bins[bash]}
+set -euo pipefail
+[[ \${1:-} == home && -n \${2:-} ]] || exit 2
+link=\$2/.local/bin/live-skill
+[[ -L \$link ]] || exit 0
+printf '%s -> %s (symlink)\n' "\$link" "\$(readlink -f -- "\$link")"
+exit 1
+EOF
+chmod +x -- "$bin_dir/check-live-links"
+run_doctor --host claude
+check_rc 0
+check_contains "$last_stdout" "live-links: observe" "fixture home observe"
+check_contains "$last_stdout" "$home_dir/.local/bin/live-skill ->" "fixture home finding"
+check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "fixture home stays healthy"
 
 printf 'passes=%s failures=%s\n' "$passes" "$failures"
 if ((failures > 0)); then

@@ -181,7 +181,7 @@ PASS: 5 documents checked, 0 broken links.</pre>
   └──▶ Worker 2 (`manual` worktree)  ──▶ updates docs + runs `just check-docs`
             └─ commits clean branch ────▶ files `info` brief with link-check receipt
   │
-  ▼  Ops deterministic merge + full `just check` on combined branch
+  ▼  Ops merge after gate: pass + full `just check` on combined branch
   │
   ▼  `agent-ops garden` spots recurring "missing fixture" failure from last week
   │
@@ -197,7 +197,7 @@ Tick spawned 2 parallel workers in plat:ao:
   - recovery (worktree .worktrees/u-recovery, module: storage)
   - guide    (worktree .worktrees/u-guide,    module: manual)
 
-# 2. Both finish and file structured briefs; Ops merges clean branches
+# 2. Both finish and file structured briefs; Ops merges after gate: pass
 $ agent-ops brief list
 b-201  [info]      csv-importer  guide passed just check-docs (commit 4e1b902)
 b-202  [decision]  csv-importer  Should --resume skip malformed lines or abort?

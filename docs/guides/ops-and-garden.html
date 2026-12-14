@@ -238,8 +238,15 @@ ho-20261211-01  [delivered]  Importer recovery</pre>
         </div>
         <p>
           The <code>--inbox</code> flag delivers out of band. Even if the
-          supervisor’s terminal is mid-turn, the ticket waits on disk. The
-          receiving supervisor runs
+          supervisor’s terminal is mid-turn, the ticket waits on disk. After
+          each delivery, <code>agent-ops handoff deliver</code> types one short
+          inbox pointer into the desk. It types only when Herdr reports the
+          desk idle or done, interactive-ready, and not focused, and the
+          visible composer is empty. A busy desk keeps the pointer owed until a
+          later delivery pass.
+        </p>
+        <p>
+          The receiving supervisor runs
           <code>agent-ops handoff ack ho-20261211-01</code> to record receipt
           and <code>agent-ops handoff done ho-20261211-01</code> once the
           verified proof exists. A script retrying a submission can pass
@@ -283,9 +290,16 @@ Launched tab csv-importer:build in csv-importer:ao (engine: codex)</pre>
         </div>
         <p>
           If <a href="../tools/quota-select.html">Quota Select</a> is installed,
-          Ops picks an agent CLI and model with spare usage quota. When the
-          worker finishes its checks and commits on its branch, Ops merges
-          clean branches deterministically and removes the worktree.
+          Ops picks an agent CLI and model with spare usage quota. A local
+          dispatch starts only when free RAM covers one worker plus a 2 GiB
+          floor. Otherwise Ops tries an offload host, then queues the request.
+          When the worker finishes its checks and commits on its branch, Ops
+          merges a clean branch only after an <code>info</code> brief whose
+          title or summary says <code>gate: pass</code>. An open
+          <code>decision</code> or <code>blocker</code> brief holds the merge.
+          A merge hold, including a live-config hold for a diff that touches a
+          path a <code>~/.config</code> symlink points into, also waits. After
+          the merge, Ops removes the worktree.
         </p>
 
         <h3>Option B: A planned multi-unit run</h3>
@@ -329,8 +343,9 @@ b-104  [info]  csv-importer  recovery passed just test-restart (commit 9c3a1f2)<
           <code>max_workers</code>. It checks for overlapping file claims,
           merges dependencies before their consumers start, and runs your full
           <a href="../tools/builds.html">Builds</a> CI check on the combined
-          branch. Any conflict, failed check, or missing decision is recorded
-          in the run log.
+          branch. A merge still waits for <code>gate: pass</code> and any open
+          hold. Any conflict, failed check, or missing decision is recorded in
+          the run log.
         </p>
 
         <h2>Route human decisions and rotate a tired supervisor</h2>
@@ -354,6 +369,21 @@ $ agent-ops oversee plat --rotate --handoff-pane PANE</pre>
           decisions on disk. It starts a fresh supervisor session in the same
           workspace. It verifies the new session can name the next open item
           before retiring the old one.
+        </p>
+        <p>
+          An idle division desk can sleep after 20 minutes by default. The
+          workspace stays open with a <code>&lt;short&gt;:ovr-sleeping</code>
+          tab. <code>oversee</code> never sleeps. A new handoff, message, or
+          brief starts the desk again. <code>agent-ops desks</code> shows which
+          desks are awake, sleeping, or stopped. <code>agent-ops desks sleep</code>
+          and <code>desks wake</code> need an orchestrator session.
+        </p>
+        <p>
+          <code>agent-ops divisions pause</code> stops the tick from touching a
+          division’s runs, handoffs, queued dispatches, and finished merges.
+          <code>oversee</code> is never paused. A pause does not stop a direct
+          <code>dispatch</code>, <code>clean</code>, <code>layout</code>,
+          <code>oversee --rotate</code>, or <code>decisions tick</code>.
         </p>
 
         <div class="callout callout-warn">
@@ -384,12 +414,20 @@ $ agent-ops oversee plat --rotate --handoff-pane PANE</pre>
           Optional local settings live in
           <code>~/.config/agent-practice/host.toml</code>. A missing file
           keeps portable defaults. Live PIDs stay. Dirty, unmerged, or active
-          dispatch worktrees are refused.
+          dispatch worktrees are refused. Cleanup also keeps worktrees covered
+          by an open merge hold.
           <code>./install.sh --cleanup-timer</code> links
           <code>agent-ops-cleanup.timer</code> for a daily 04:40 pass and does
           not enable it. Enable that unit yourself if you want the scheduled
           cleanup. The cleanup timer stays separate from
-          <code>agent-ops-tick.timer</code>.
+          <code>agent-ops-tick.timer</code>. The installer neither links nor
+          enables <code>agent-ops-desk-sleep.timer</code>.
+        </p>
+        <p>
+          <code>agent-ops host-clean</code> cleans this host only. It previews
+          unless you pass <code>--apply</code>. Settings live in
+          <code>[host_clean]</code> of <code>host.toml</code>. A dispatched
+          worker is refused. The command installs no timer.
         </p>
 
         <h2>How Garden turns recurring mistakes into checks</h2>

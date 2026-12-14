@@ -118,7 +118,7 @@
             <strong>Layer 1, hooks and fast lint gates.</strong> Builds <code>PreToolUse</code> denies a raw test suite unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. Writing Code after-edit hooks run the language’s fast checker.</li>
           <li>
             <strong>Layer 2, the repository gate.</strong>
-            <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets.</li>
+            <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits for a slot in the host-wide build queue.</li>
           <li>
             <strong>Layer 3, runtime proof.</strong>
             <code>verify-app</code> drives the real program. Bounded fuzz and UI-property recipes stay out of the fast gate.</li>
@@ -141,7 +141,7 @@
                 <td>
                   <code>justfile</code>, Sprawl config, Docs index, and <code>verify-app</code>
                 </td>
-                <td> Isolated Git worktrees, durable queues, and Garden failure digests. Herdr is a terminal workspace manager for those sessions.</td>
+                <td> Isolated Git worktrees, durable queues, a merge that waits for <code>gate: pass</code>, and Garden failure digests. Herdr is a terminal workspace manager for those sessions.</td>
               </tr>
             </tbody>
           </table>
@@ -310,7 +310,7 @@
             <h3>Operations and knowledge</h3>
             <ul>
               <li>
-                <a href="tools/ops.html"><strong>Ops <span aria-hidden="true">↗</span></strong><small>Coordinate multiple coding agents across isolated Git worktrees, short Herdr labels, durable queues, and Garden pruning.</small></a>
+                <a href="tools/ops.html"><strong>Ops <span aria-hidden="true">↗</span></strong><small>Coordinate multiple coding agents across isolated Git worktrees, short Herdr labels, durable queues, merge holds, and Garden pruning.</small></a>
               </li>
               <li>
                 <a href="tools/quota-select.html"><strong>Quota Select <span aria-hidden="true">↗</span></strong><small>Pick which AI coding CLI and model to use next from remaining quota, with optional strength, effort, and exclude flags.</small></a>

@@ -40,6 +40,7 @@
           <li><strong>Optional hybrid semantic search.</strong> Out of the box, every platform uses SQLite FTS5 BM25 keyword search with no PyTorch required. On Linux with the <code>[semantic]</code> extra, Docs adds <code>sqlite-vec</code> vector search using <code>BAAI/bge-m3</code>. Those 1024-dimensional embeddings are chunked at headings up to 1024 tokens, fused 50/50 with BM25, and re-embedded only when a chunk changes. One machine file chooses the backend: <code>AGENT_PRACTICE_DOCS_CONFIG</code>, <code>~/.config/agent-practice-docs/config.toml</code>, or <code>/etc/agent-practice-docs/config.toml</code>. <code>shared</code> runs one Unix-socket daemon shared by all CLI and MCP clients, unloading after 15 minutes idle by default. <code>inproc</code> loads the model in the calling process. <code>lexical</code> never imports Torch or contacts a daemon. If the daemon is down or config is broken, search falls back to lexical BM25 and reports the reason in <code>status</code>. <code>config show</code> and <code>embed-daemon status</code> are torch-free and never spawn a daemon.</li>
           <li><strong>Readability standard and freeze-checked editing.</strong> The package ships the communication standard, avoided-words list, and doc-editing addendum through <code>writing standard</code>. <code>writing check</code> scans a Markdown file for readability and reference findings as an advisory check (exit <code>0</code>). To protect tool-parsed syntax during prose edits, <code>writing frozen-regions</code> computes four byte-for-byte frozen regions: YAML <code>frontmatter</code>, <code>## Agent Index</code>, <code>required_heading</code> lines, and <code>linked_heading</code> lines targeted by fragment links anywhere in the working tree. <code>writing prepare</code> opens a scratch session with a <code>session_sha256</code> token. <code>writing verify-edit</code> refuses <code>--apply</code> if any frozen byte changed, or flags raw <code>&lt;...&gt;</code> placeholders as <code>indeterminate</code> for manual review.</li>
           <li><strong>Unified four-host installer.</strong> One Bash and <code>uv</code> installer sets up the Python 3.13 CLI and registers plugins, hooks, and MCP entries across Claude Code (<code>claude</code>), Codex (<code>codex</code>), Grok (<code>grok</code>), and Antigravity (<code>agy</code>). It supports four modes: <code>local</code>, pinned <code>repo</code>, torch-free <code>client</code> using a shared daemon, and <code>bridge</code>. Host selection is <code>--host auto|all|none|&lt;csv&gt;</code>. Readability skills are opt-in with <code>--with-writing-docs</code> or standalone <code>./install.sh writing-docs</code>. <code>--dry-run</code> previews. <code>--uninstall</code> removes the install.</li>
+          <li><strong>Sidecar docs for an unowned checkout.</strong> Run <code>agent-practice-docs sidecar init &lt;upstream&gt; &lt;sidecar&gt;</code> or <code>context-init --repo &lt;upstream&gt; --sidecar &lt;sidecar&gt;</code>. Init writes the local pointer <code>&lt;git-common-dir&gt;/info/agent-practice-sidecar</code>, writes <code>app_root</code> in <code>sidecar.toml</code>, and bootstraps config and context only in the sidecar. After that, <code>git -C &lt;upstream&gt; status --porcelain</code> stays empty. Resolution order is <code>--sidecar</code> or <code>AGENT_PRACTICE_SIDECAR</code>, then that pointer, then <code>sidecar.toml</code>, then <code>[sidecars.*]</code> in <code>~/.config/agent-ops/config.toml</code>.</li>
         </ul>
         <h2>What Docs leaves alone</h2>
         <div class="callout callout-warn">
@@ -100,7 +101,7 @@
         </div>
         <h2>How it works</h2>
         <ol>
-        <li>After installation, enter the root of a Git repository. Initialize its documentation and inspect the changes. The initializer supplies <code>AGENTS.md</code>, a <code>CLAUDE.md</code> pointer and <code>AGENT-PRACTICE-DOCS.md</code> where needed.
+        <li>After installation, enter the root of a Git repository. <code>context-init</code> requires that work-tree root. It refuses a subdirectory and names the root to use instead. Pass <code>--allow-non-git</code> only for a directory that is not a Git repository. Initialize its documentation and inspect the changes. The initializer supplies <code>AGENTS.md</code>, a <code>CLAUDE.md</code> pointer and <code>AGENT-PRACTICE-DOCS.md</code> where needed.
 <pre><code>agent-practice-docs context-init --repo .
 git status --short</code></pre></li>
         <li>Review and stage the authored files you want indexed. Build the local index and search for a term in the starter guide. The search results include <code>AGENT-PRACTICE-DOCS.md</code>. The generated index lives under <code>.agent-practice-docs/</code>.
@@ -120,13 +121,13 @@ agent-practice-docs search retrieval --repo . --limit 3
         <pre><code>git clone https://github.com/sengine-team/agent-practice-docs.git
 cd agent-practice-docs
 ./install.sh --host auto</code></pre>
-        <p>Pass <code>local</code> to install from the checkout instead of the pinned <code>repo</code> release. Pass <code>client</code> for a torch-free wheel talking to a shared daemon. Use <code>--host claude,codex,grok,agy</code> or <code>--host none</code> (<code>--cli-only</code>) to pick targets.</p>
+        <p>Pass <code>local</code> to install from the checkout instead of the pinned <code>repo</code> release. <code>just install-local</code> uses that mode. The build installs a wheel into <code>${XDG_DATA_HOME:-~/.local/share}/agent-practices/agent-practice-docs/runtime-&lt;hash&gt;/</code>. Editing the checkout or switching branches never changes an installed CLI or a running MCP server. Run <code>just install-local</code> again, then start a new agent session, to pick up changes. Pass <code>client</code> for a torch-free wheel talking to a shared daemon. Use <code>--host claude,codex,grok,agy</code> or <code>--host none</code> (<code>--cli-only</code>) to pick targets.</p>
         <p>Add <code>--with-writing-docs</code> to include the prose-editing skills. Use <code>--dry-run</code> to preview without changing host state. Use <code>--uninstall</code> to remove registrations and the CLI. For Agent Client Protocol editors, run <code>just install-agent-practice-docs acp</code> to print the MCP server JSON entry.</p>
         <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--client-device</code>, <code>--distribution</code>, <code>--dry-run</code>, <code>--publish-wheel</code>, <code>--ref</code>, <code>--repo-url</code>, <code>--skip-cli</code>, <code>--skip-ref-check</code>, <code>--uninstall</code>, <code>--wheel-dir</code>, <code>--wheel-version</code>, <code>--with-writing-docs</code>.</p>
         <h2>Project inputs</h2>
         <p>Use repository Markdown and <code>agent-practice-docs.toml</code> for project settings. Commit authored documents and ignore <code>.agent-practice-docs/</code>. Machine semantic settings come from <code>AGENT_PRACTICE_DOCS_CONFIG</code>, <code>${XDG_CONFIG_HOME:-~/.config}/agent-practice-docs/config.toml</code>, or <code>/etc/agent-practice-docs/config.toml</code>. Private memory profiles live in a mode-<code>0600</code> <code>memory.toml</code>.</p>
         <h2>Apply it to a repository</h2>
-        <p>Run the initialization and indexing commands above in your project. Search for a real decision by subject, inspect one section with <code>show --section</code>, then use <code>neighbors</code> to see which records link to it before changing the behavior.</p>
+        <p>Run the initialization and indexing commands above in your project. Search for a real decision by subject, inspect one section with <code>show --section</code>, then use <code>neighbors</code> to see which records link to it before changing the behavior. For an unowned upstream checkout, initialize a sidecar and keep the authored files there.</p>
         <h2>Standalone and with Ops</h2>
         <p>You can run every documentation query in the shell. Ops is an optional program that assigns tasks and records results across sessions. Its workers can use the same repository index to find a decision or resume from a saved handoff.</p>
         <h2>What ships</h2>
@@ -159,7 +160,7 @@ cd agent-practice-docs
         <h4>Maintain the project documents</h4>
         <dl>
         <dt><code>new</code></dt><dd>Create a document from a project template.</dd>
-        <dt><code>context-init</code></dt><dd>Write missing starter context files.</dd>
+        <dt><code>context-init</code></dt><dd>Write missing starter context files at the Git work-tree root.</dd>
         <dt><code>reindex</code></dt><dd>Rebuild the searchable document index.</dd>
         <dt><code>check</code></dt><dd>Report broken references and other documentation problems.</dd>
         <dt><code>cleanup</code></dt><dd>Preview mechanical repairs or apply the reviewed changes.</dd>
@@ -212,6 +213,7 @@ cd agent-practice-docs
         <h4>Connect an agent client</h4>
         <dl>
         <dt><code>mcp</code></dt><dd>Start the standard-input/output server used by agent clients.</dd>
+        <dt><code>sidecar init</code></dt><dd>Link an upstream repository to a sidecar docs directory and bootstrap it.</dd>
         </dl>
         <h3>Tools an agent can call over MCP</h3>
         <dl>

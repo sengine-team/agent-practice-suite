@@ -39,13 +39,16 @@
             <li>Set <code>parent = "&lt;parent-division&gt;"</code> to nest divisions to any depth. One branch can have children and grandchildren while a sibling stays flat.</li>
             <li>Parent desks and <code>agent-ops garden</code> roll up briefs and findings across descendant divisions.</li>
             <li>Standing desks run in Herdr <code>&lt;short&gt;:ovr</code> workspaces, with an optional singleton <code>oversee</code> router at position #1.</li>
+            <li>An idle division desk can sleep after 20 minutes by default. The workspace stays open with a <code>&lt;short&gt;:ovr-sleeping</code> tab. <code>oversee</code> never sleeps. A new handoff, message, or brief starts the desk again. <code>agent-ops desks sleep</code> and <code>desks wake</code> need an orchestrator session.</li>
+            <li><code>agent-ops divisions pause</code> stops the tick from touching a division’s runs, handoffs, queued dispatches, and finished merges. <code>oversee</code> is never paused. A pause does not stop a direct <code>dispatch</code>, <code>clean</code>, <code>layout</code>, <code>oversee --rotate</code>, or <code>decisions tick</code>.</li>
             <li>Temporary workers run as <code>&lt;repo&gt;:&lt;slug&gt;</code> tabs in <code>&lt;short&gt;:ao</code> or <code>oversee:ao</code>.</li>
           </ul>
         </li>
         <li><strong>Isolated worker dispatch and planned Git worktrees.</strong> Run one scoped task, or declare a multi-unit batch. <ul>
             <li>Use <code>agent-ops dispatch &lt;repo&gt; "&lt;task&gt;" --mode build|investigate|review|garden|release</code>, or <code>agent-ops start &lt;length&gt; ... --plan docs/plans/run.md --tick</code>.</li>
             <li>Each <code>build</code> worker edits in its own Git worktree and branch under <code>.worktrees/</code>. A subdirectory target resolves to the containing Git root.</li>
-            <li>Completed work merges through <code>tick-dispatches</code> or <code>integrate</code>.</li>
+            <li>Completed work merges through <code>tick-dispatches</code> or <code>integrate</code> only after an <code>info</code> brief whose title or summary says <code>gate: pass</code>. An open <code>decision</code> or <code>blocker</code> brief for the run holds the merge. A merge hold, including a <code>live-config</code> hold for a diff that touches a path a <code>~/.config</code> symlink points into, also waits.</li>
+            <li>A local dispatch starts only when free RAM covers one worker plus a 2 GiB floor. Otherwise Ops tries an offload host, then queues the request. <code>dispatch-queue list</code>, <code>cancel</code>, and <code>drain</code> inspect or start that queue.</li>
             <li>Planned runs enforce <a href="sprawl.html">Sprawl</a> module scopes, 20-minute claim leases, dependency order on <code>run/&lt;id&gt;/integration</code>, and landing checks via <code>reconcile-landing</code>.</li>
             <li>Read-only modes inspect in place. <code>--mode release</code> allows only explicitly granted <code>--allow-tag</code> and <code>--allow-push</code> refs.</li>
           </ul>
@@ -74,13 +77,14 @@
             <li><code>agent-ops garden</code> scans open briefs, <code>events.jsonl</code> alerts, run <code>ledger.jsonl</code> stalls and collisions, blocked Herdr panes, unfinished handoffs, failed <code>systemd --user</code> units mapped to owning repos, Sprawl and <a href="docs.html">Docs</a> checks, nightly knowledge-review verdicts, and passively logged redacted ad-hoc shell calls in <code>adhoc/&lt;repo&gt;-&lt;hash&gt;.jsonl</code> (<code>http-call</code>, <code>remote-op</code>, <code>repo-script</code>, <code>inline-script</code>, <code>service-op</code>).</li>
             <li>A normal pass writes <code>garden/latest.md</code> and <code>garden/divisions/&lt;name&gt;.md</code>. It also archives aged resolved briefs, resolved decisions, and done handoffs.</li>
             <li><code>garden --dry-run</code> previews that digest and those archives and writes nothing.</li>
-            <li>The same pass previews bounded cleanup of aged state, dead temporary files, and merged dispatch worktrees. Pass <code>--apply</code> to delete. <code>--dry-run</code> keeps that cleanup in preview even when <code>--apply</code> is also passed. <code>--host-sessions</code> includes optional host-session retention.</li>
+            <li>The same pass previews bounded cleanup of aged state, dead temporary files, and merged dispatch worktrees. Pass <code>--apply</code> to delete. <code>--dry-run</code> keeps that cleanup in preview even when <code>--apply</code> is also passed. <code>--host-sessions</code> includes optional host-session retention. Cleanup keeps worktrees covered by an open merge hold. Dirty or unmerged worktrees are reported to the owning division.</li>
+            <li><code>agent-ops host-clean</code> cleans this host only. It previews unless <code>--apply</code> is passed. Settings live in <code>[host_clean]</code> of <code>host.toml</code>. A dispatched worker is refused. The command installs no timer.</li>
             <li>Ops records each standing leader’s transcript path on <code>SessionStart</code> and <code>Stop</code>. It parses per-turn input and prompt-cache counters (<code>input_tokens</code>, <code>cache_read_tokens</code>, <code>cache_read_input_tokens</code>, <code>cache_creation_input_tokens</code>, <code>inputTokens</code>, <code>totalTokens</code>) across all four hosts. Rotation nudges fire at <code>150k</code> tokens, 4 hours active, or 2 hours idle.</li>
           </ul>
         </li>
         <li><strong>Unified four-host installer.</strong> One script, also wrapped by <code>just install</code>, stages a verified committed snapshot. <ul>
             <li>The snapshot lives under <code>$XDG_DATA_HOME/agent-practices/host-providers/agent-practice-ops/&lt;sha&gt;</code>. The installer links <code>~/.local/bin/agent-ops</code> and registers Claude, Codex, Grok, and Antigravity via <code>--host auto|all|claude|codex|grok|agy|none|CSV</code>.</li>
-            <li>It supports <code>--revision REV</code>, <code>--dry-run</code>, <code>--uninstall</code>, <code>--skip-cli</code>, <code>--cli-only</code>, <code>--systemd</code>, and <code>--cleanup-timer</code>.</li>
+            <li>It supports <code>--revision REV</code>, <code>--dry-run</code>, <code>--uninstall</code>, <code>--skip-cli</code>, <code>--cli-only</code>, <code>--systemd</code>, and <code>--cleanup-timer</code>. The installer neither links nor enables <code>agent-ops-desk-sleep.timer</code>.</li>
             <li>It refuses unmanaged command collisions or tampered snapshots, verifies Codex’s content-versioned hook and skill bundles through <code>codex app-server</code>, and checks Antigravity bundles with <code>agy plugin validate --strict</code>.</li>
           </ul>
         </li>
@@ -153,7 +157,10 @@ agent-ops handoff ack ID
 # Verify the documented retry command before closing the order.
 agent-ops handoff done ID</code></pre>
         <p>Run <code>agent-ops garden --since 24h</code>, or enable the optional daily <code>agent-garden.timer</code>, to write <code>garden/latest.md</code> and per-division reports under <code>garden/divisions/</code> in the state directory. A normal garden pass writes those files. <code>garden --dry-run</code> previews the digest and the archive of aged briefs, decisions, and handoffs, and writes nothing.</p>
-        <p><code>agent-ops garden</code> and <code>agent-ops clean</code> preview bounded cleanup of aged state, dead temporary files, and merged dispatch worktrees. Pass <code>--apply</code> to delete. <code>--dry-run</code> keeps that cleanup in preview even when <code>--apply</code> is also passed. <code>--host-sessions</code> is optional. From an Ops checkout, <code>just clean</code> previews the same pass, and <code>just clean --apply</code> applies it. <code>./install.sh --cleanup-timer</code> links <code>agent-ops-cleanup.timer</code> for a daily 04:40 pass and does not enable it.</p>
+        <p><code>agent-ops garden</code> and <code>agent-ops clean</code> preview bounded cleanup of aged state, dead temporary files, and merged dispatch worktrees. Pass <code>--apply</code> to delete. <code>--dry-run</code> keeps that cleanup in preview even when <code>--apply</code> is also passed. <code>--host-sessions</code> is optional. Cleanup keeps worktrees covered by an open merge hold. From an Ops checkout, <code>just clean</code> previews the same pass, and <code>just clean --apply</code> applies it. <code>./install.sh --cleanup-timer</code> links <code>agent-ops-cleanup.timer</code> for a daily 04:40 pass and does not enable it.</p>
+        <p>After each delivery, <code>agent-ops handoff deliver</code> types one short inbox pointer into the division desk. It types only when Herdr reports the desk idle or done, interactive-ready, and not focused, and the visible composer is empty. A busy desk keeps the pointer owed until a later delivery pass.</p>
+        <p>A worker that needs review before merge writes <code>hold: owner-review</code> in its brief. <code>agent-ops hold add KEY --reason TEXT</code> stores a hold. Release an owner hold from a plain terminal. A dispatched worker cannot release a lead hold. <code>agent-ops dispatch --hold REASON</code> stores a lead-authority hold before the worker starts.</p>
+        <p>Run <code>agent-ops desks</code> to see which division desks are awake, sleeping, or stopped. <code>agent-ops desks sleep --dry-run</code> previews which idle desks would sleep. <code>agent-ops desks wake DIVISION</code> starts a sleeping desk. A stopped desk exits 1 and tells you to start it with <code>agent-ops oversee DIVISION</code>.</p>
         <p>Default <code>brief list</code> for oversee or a cross-division view shows only actionable blockers and decisions, drops routine info and heartbeats, collapses duplicates, and stops at 25 rows. <code>decisions list</code> hides resolved rows. <code>handoff list</code> hides retired scopes and also stops at 25. Pass <code>--all</code> when you need the omitted rows.</p>
         <h2>What ships</h2>
         <p>A hook is a small program the agent host calls at an event. <code>SessionStart</code> binds the session to its work. <code>PreToolUse</code> checks a requested action against run limits and write scope. <code>PostToolUse</code> records the result. <code>Stop</code> checks whether the session can finish. Claude, Codex and Grok also receive owner input through <code>UserPromptSubmit</code>. Claude reports failed calls through <code>PostToolUseFailure</code>. Grok links new child sessions through <code>SubagentStart</code>. Antigravity supplies <code>PreInvocation</code> before the agent acts. Optional user systemd timers schedule dispatch passes and the morning digest.</p>
@@ -246,10 +253,8 @@ agent-ops handoff done ID</code></pre>
         <dd>Assign one scoped task to a worker. Release workers need explicit grants to tag or push.</dd>
         <dt><code>layout</code></dt>
         <dd>Arrange the terminal workspaces in their configured order.</dd>
-        <dt><code>divisions</code></dt>
-        <dd>Show the configured hierarchy, repositories and outstanding work.</dd>
         <dt><code>clean</code></dt>
-        <dd>Preview finished worker panes and bounded cleanup. Pass <code>--apply</code> to delete aged state, dead temporary files, and merged dispatch worktrees. <code>--host-sessions</code> is optional.</dd>
+        <dd>Preview finished worker panes and bounded cleanup. Pass <code>--apply</code> to delete aged state, dead temporary files, and merged dispatch worktrees. Open merge holds keep their worktrees. <code>--host-sessions</code> is optional.</dd>
         </dl>
         <h4>Send orders and file results</h4>
         <dl>
@@ -264,7 +269,7 @@ agent-ops handoff done ID</code></pre>
         <dt><code>handoff done</code></dt>
         <dd>Mark the order completed.</dd>
         <dt><code>handoff deliver</code></dt>
-        <dd>Deliver queued notices to their leads.</dd>
+        <dd>Deliver queued notices to their leads. When the desk is idle, unfocused, and has an empty composer, type one inbox pointer.</dd>
         <dt><code>brief add</code></dt>
         <dd>File a result, decision request or blocker with a division.</dd>
         <dt><code>brief list</code></dt>
@@ -305,6 +310,54 @@ agent-ops handoff done ID</code></pre>
         <dd>Run build, then review, then land.</dd>
         <dt><code>usage</code></dt>
         <dd>Show token and cache-efficiency telemetry.</dd>
+        <dt><code>chat</code></dt>
+        <dd>Open an owner chat tab, or list chats. Pass a subject, or <code>list</code>.</dd>
+        <dt><code>decisions close</code></dt>
+        <dd>Close a decision or blocker brief. Requires <code>--class</code> and <code>--evidence</code>.</dd>
+        <dt><code>decisions sprawl-grant</code></dt>
+        <dd>Verify and record a lead’s Sprawl grant. Kind is <code>edge</code>, <code>limit-weakening</code>, <code>plan-budget</code>, or <code>redesign</code>.</dd>
+        <dt><code>desks sleep</code></dt>
+        <dd>Sleep idle desks, all of them by default. Pass <code>--dry-run</code> to preview.</dd>
+        <dt><code>desks wake</code></dt>
+        <dd>Start a sleeping desk now. A stopped desk exits 1.</dd>
+        <dt><code>dispatch-queue cancel</code></dt>
+        <dd>Drop one queued dispatch.</dd>
+        <dt><code>dispatch-queue drain</code></dt>
+        <dd>Start queued dispatches that now fit.</dd>
+        <dt><code>dispatch-queue list</code></dt>
+        <dd>Show queued dispatches and wait times.</dd>
+        <dt><code>divisions pause</code></dt>
+        <dd>Hold a division’s tick work. <code>oversee</code> is never paused.</dd>
+        <dt><code>divisions paused</code></dt>
+        <dd>List paused divisions.</dd>
+        <dt><code>divisions resume</code></dt>
+        <dd>Release a division’s tick work.</dd>
+        <dt><code>hold add</code></dt>
+        <dd>Hold a dispatch id, run id, or branch until a named authority releases it.</dd>
+        <dt><code>hold list</code></dt>
+        <dd>Show open holds.</dd>
+        <dt><code>hold release</code></dt>
+        <dd>Record a release so merging can continue.</dd>
+        <dt><code>host-clean</code></dt>
+        <dd>Preview or apply cleanup on this host only. Pass <code>--apply</code> to delete.</dd>
+        <dt><code>message</code></dt>
+        <dd>Send a follow-up, wake, or oversee notice. <code>--kind wake</code> starts a sleeping desk.</dd>
+        <dt><code>offload cleanup</code></dt>
+        <dd>Remove clean merged expired remote workspaces.</dd>
+        <dt><code>offload disable</code></dt>
+        <dd>Turn one named offload host off.</dd>
+        <dt><code>offload enable</code></dt>
+        <dd>Turn one named offload host on.</dd>
+        <dt><code>offload list</code></dt>
+        <dd>Show configured offload hosts.</dd>
+        <dt><code>offload return</code></dt>
+        <dd>Bring back an earlier remote dispatch.</dd>
+        <dt><code>offload status</code></dt>
+        <dd>Show offload hosts with live headroom.</dd>
+        <dt><code>offload sync</code></dt>
+        <dd>Fast-forward clean warm base clones.</dd>
+        <dt><code>relabel</code></dt>
+        <dd>Rename managed Herdr tabs and panes. Preview unless <code>--apply</code>.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-ops">Source repository ↗</a>

@@ -16,7 +16,13 @@ Open `docs/index.html` in a browser. The pages and stylesheet use relative links
 
 ## Check host health
 
-[suite-doctor.sh](suite-doctor.sh) reports host registries, staged hashes, broken symlinks, and Antigravity bundles. The default `--host auto` checks every host CLI found on PATH among `claude`, `codex`, `grok`, and `agy`. `--host all` requires all four. For each checked host it looks for duplicate plugin entries and broken symlinks in that host’s plugin, skill, and hook directories. Staged-hash checks under `$XDG_DATA_HOME/agent-practices/<repo>/current` and the data-root symlink scan run regardless of `--host`. When Antigravity is checked, it also runs `agy plugin validate --strict`. Pass `--host <csv|auto|all>`, `--source-dir DIR`, and `--json` for machine-readable output. `./install-suite.sh --verify` runs the doctor and requires exit 0.
+From the repository root, run [suite-doctor.sh](suite-doctor.sh). It reports host registries, staged hashes, broken symlinks, live runtime links, and Antigravity (`agy`) bundles.
+
+The default `--host auto` checks every host CLI found on PATH among `claude`, `codex`, `grok`, and `agy`. `--host all` requires all four. For each checked host it looks for duplicate plugin entries and broken symlinks in that host’s plugin, skill, and hook directories. Staged-hash checks under `$XDG_DATA_HOME/agent-practices/<repo>/current` and the symlink scan of `$XDG_DATA_HOME/agent-practices` run regardless of `--host`.
+
+When `check-live-links` is on PATH, the doctor runs `check-live-links home "$HOME"`. Exit 0 prints `live-links: OK`. Exit 1 prints the command output unchanged as observe-only findings. Those findings do not change the doctor exit status. A missing `check-live-links`, or any other checker exit, prints a skip line.
+
+When Antigravity is checked, the doctor also runs `agy plugin validate --strict`. Pass `--host <csv|auto|all>` and `--source-dir DIR` to choose hosts and compare staged trees with checkouts under DIR. Pass `--json` for the machine-readable report. Exit status is 0 with no findings, 1 with findings or a runtime error, and 2 for usage errors. `./install-suite.sh --verify` runs the doctor after install and requires exit 0.
 
 ## Check a change
 

@@ -20,8 +20,9 @@ usage() {
 	cat <<'EOF'
 Usage: ./suite-doctor.sh [options]
 
-Check Agent Practices host registries, staged hashes, symlinks, and
-Antigravity plugin bundles across claude, codex, grok, and agy.
+Check Agent Practices host registries, staged hashes, symlinks, live
+runtime links, and Antigravity plugin bundles across claude, codex, grok,
+and agy.
 
 Options:
   --host <csv|auto|all>
@@ -34,6 +35,7 @@ Options:
   --json         Emit a machine-readable JSON report to stdout.
   -h, --help     Show this help.
 
+Live-links findings are observe-only and do not change the exit status.
 Exit status: 0 healthy (0 findings), 1 findings or runtime error, 2 usage error.
 EOF
 }
@@ -614,6 +616,26 @@ summarize_agy_error() {
 	printf '%s\n' "${first:-validation failed}"
 }
 
+check_live_links() {
+	live_links_status=skipped
+	live_links_exit=
+	live_links_output=
+	if ! command -v check-live-links >/dev/null 2>&1; then
+		return 0
+	fi
+	set +e
+	live_links_output=$(check-live-links home "$HOME" 2>&1)
+	live_links_exit=$?
+	set -e
+	if ((live_links_exit == 0)); then
+		live_links_status=ok
+	elif ((live_links_exit == 1)); then
+		live_links_status=observe
+	else
+		live_links_status=skipped
+	fi
+}
+
 check_agy_bundles() {
 	local found_agy=0 host
 	for host in "${active_hosts[@]}"; do
@@ -679,6 +701,10 @@ emit_json_report() {
 	else
 		ok_flag=false
 	fi
+	local live_exit_json=null
+	if [[ -n $live_links_exit ]]; then
+		live_exit_json=$live_links_exit
+	fi
 	jq -n \
 		--argjson ok "$ok_flag" \
 		--argjson hosts_checked "$checked_json" \
@@ -690,6 +716,9 @@ emit_json_report() {
 		--argjson agy "${finding_counts[agy_validate]}" \
 		--argjson cli "${finding_counts[host_cli]}" \
 		--argjson findings "$findings_array" \
+		--arg live_status "$live_links_status" \
+		--argjson live_exit "$live_exit_json" \
+		--arg live_output "$live_links_output" \
 		'{
 			ok: $ok,
 			hosts_checked: $hosts_checked,
@@ -701,6 +730,11 @@ emit_json_report() {
 				broken_symlinks: $links,
 				agy_validate: $agy,
 				host_cli: $cli
+			},
+			live_links: {
+				status: $live_status,
+				exit: $live_exit,
+				output: $live_output
 			},
 			findings: $findings
 		}'
@@ -722,6 +756,21 @@ emit_text_report() {
 		)
 		printf 'hosts skipped (not on PATH): %s\n' "$skipped_label"
 	fi
+	case $live_links_status in
+	ok) printf 'live-links: OK\n' ;;
+	observe)
+		printf 'live-links: observe\n'
+		[[ -z $live_links_output ]] || printf '%s\n' "$live_links_output"
+		;;
+	*)
+		if [[ -z $live_links_exit ]]; then
+			printf 'live-links: skipped (check-live-links not on PATH)\n'
+		else
+			printf 'live-links: skipped (check-live-links exited %s)\n' "$live_links_exit"
+			[[ -z $live_links_output ]] || printf '%s\n' "$live_links_output"
+		fi
+		;;
+	esac
 	for entry in "${findings_json[@]}"; do
 		IFS=$'\t' read -r check host target message remediation < <(
 			jq -r '[.check, (.host // "staged"), .target, .message, .remediation] | @tsv' <<<"$entry"
@@ -751,6 +800,9 @@ staged_marker_hash=
 staged_marker_commit=
 staged_marker_source=
 resolved_checkout=
+live_links_status=skipped
+live_links_exit=
+live_links_output=
 total_findings=0
 requested_tokens=()
 active_hosts=()
@@ -819,6 +871,7 @@ check_all_duplicates
 check_staged_hashes
 check_broken_symlinks
 check_agy_bundles
+check_live_links
 
 if ((json_mode)); then
 	emit_json_report

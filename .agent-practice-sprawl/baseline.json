@@ -1,6 +1,6 @@
 {
   "graph_rule": 1,
-  "identity_origin": "580de549087b6dda75f1bf4119fe79b45c482df4",
+  "identity_origin": "bc26a6da5ea3d5d39e3450e87c9fbbfd32426957",
   "sections": {
     "arch-dead-shim": {},
     "arch-middle-man": {},
@@ -12,7 +12,7 @@
     "boundary-edges": {},
     "clones": {
       "docs/guides/apply-to-repo.html <> docs/guides/install.html": {
-        "value": 36
+        "value": 13
       },
       "docs/guides/apply-to-repo.html <> docs/guides/ops-and-garden.html": {
         "value": 36
@@ -26,98 +26,47 @@
       "docs/guides/apply-to-repo.html <> docs/index.html": {
         "value": 9
       },
-      "docs/guides/apply-to-repo.html <> docs/tools/architecture.html": {
-        "value": 35
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/building.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/builds.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/diagramming.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/docs.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/intake.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/quota-select.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/research.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/shared-knowledge.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/sprawl.html": {
-        "value": 16
-      },
-      "docs/guides/apply-to-repo.html <> docs/tools/writing-code.html": {
-        "value": 16
-      },
       "docs/guides/ops-and-garden.html <> docs/guides/standalone-vs-ops.html": {
         "value": 11
       },
-      "docs/guides/standalone-vs-ops.html <> docs/tools/ops.html": {
-        "value": 16
-      },
       "docs/tools/architecture.html <> docs/tools/building.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/builds.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/diagramming.html": {
-        "value": 27
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/docs.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/intake.html": {
-        "value": 27
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/ops.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/quota-select.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/research.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/shared-knowledge.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/sprawl.html": {
-        "value": 26
+        "value": 17
       },
       "docs/tools/architecture.html <> docs/tools/writing-code.html": {
-        "value": 27
-      },
-      "docs/tools/building.html <> docs/tools/research.html": {
-        "value": 9
-      },
-      "docs/tools/builds.html <> docs/tools/docs.html": {
-        "value": 9
-      },
-      "docs/tools/builds.html <> docs/tools/sprawl.html": {
-        "value": 9
+        "value": 17
       },
       "docs/tools/docs.html <> docs/tools/ops.html": {
         "accepted": "2026-12-11",
         "expires": "2027-03-11",
         "reason": "Shared manual page layout chrome between Docs and Ops HTML reference pages",
         "value": 13
-      },
-      "docs/tools/ops.html <> docs/tools/quota-select.html": {
-        "value": 9
-      },
-      "docs/tools/ops.html <> docs/tools/shared-knowledge.html": {
-        "value": 9
       }
     },
     "edges": {},

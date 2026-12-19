@@ -143,7 +143,7 @@ agent-ops events</code></pre>
 cd agent-practice-ops
 ./install.sh --host auto
 agent-ops --help</code></pre>
-        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cleanup-timer</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--revision</code>, <code>--skip-cli</code>, <code>--systemd</code>, <code>--uninstall</code>.</p>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cleanup-timer</code>, <code>--cli-only</code>, <code>--dashboard-service</code>, <code>--desk-sleep-timer</code>, <code>--dry-run</code>, <code>--garden-escalate-timer</code>, <code>--maintenance-timer</code>, <code>--revision</code>, <code>--skip-cli</code>, <code>--systemd</code>, <code>--uninstall</code>.</p>
         <h2>Project inputs</h2>
         <p>Use a reviewed Markdown plan, a Git checkout, and an executable check command such as <code>just check</code>. For named module scopes, install <a href="sprawl.html">Sprawl</a> and use module names from <code>agent-practice-sprawl.toml</code>. Add optional repository-specific protected globs in <code>agent-ops-guard.toml</code> when verification scripts or hook files sit outside the built-in floor.</p>
         <h2>Apply it to a repository</h2>
@@ -287,8 +287,6 @@ agent-ops handoff done ID</code></pre>
         <dd>Find open decision briefs and terminal dialogs.</dd>
         <dt><code>decisions next</code></dt>
         <dd>Show the current question for the owner.</dd>
-        <dt><code>decisions verify</code></dt>
-        <dd>Check that the dialog or brief is still current.</dd>
         <dt><code>decisions qualify</code></dt>
         <dd>Record the verified basis for asking the owner.</dd>
         <dt><code>decisions local</code></dt>
@@ -358,6 +356,36 @@ agent-ops handoff done ID</code></pre>
         <dd>Fast-forward clean warm base clones.</dd>
         <dt><code>relabel</code></dt>
         <dd>Rename managed Herdr tabs and panes. Preview unless <code>--apply</code>.</dd>
+        <dt><code>dashboard serve</code></dt>
+        <dd>Serve the read-only dashboard.</dd>
+        <dt><code>dashboard tui</code></dt>
+        <dd>Open the dashboard.</dd>
+        <dt><code>decisions dashboard</code></dt>
+        <dd>Show waiting decisions.</dd>
+        <dt><code>desks pin</code></dt>
+        <dd>Inspect, set or clear desk/chat host pins.</dd>
+        <dt><code>dispatch-cleanup</code></dt>
+        <dd>Remove one untouched dispatch worktree.</dd>
+        <dt><code>dispatch-queue priority</code></dt>
+        <dd>Change one queued dispatch&#x27;s priority.</dd>
+        <dt><code>executor-recovery</code></dt>
+        <dd>Retry transient executor failures.</dd>
+        <dt><code>maintenance ack</code></dt>
+        <dd>Record review of one finding revision.</dd>
+        <dt><code>maintenance run</code></dt>
+        <dd>Check configured repositories.</dd>
+        <dt><code>maintenance status</code></dt>
+        <dd>Print stored maintenance state.</dd>
+        <dt><code>pause</code></dt>
+        <dd>Cleanly pause/drain lower-priority work streams at a safe checkpoint.</dd>
+        <dt><code>recipe list</code></dt>
+        <dd>List queued and finished recipes.</dd>
+        <dt><code>recipe queue</code></dt>
+        <dd>Queue one allowlisted command.</dd>
+        <dt><code>recipe run</code></dt>
+        <dd>Run queued recipes.</dd>
+        <dt><code>transcript-archive</code></dt>
+        <dd>Preview or archive a cold offline transcript.</dd>
         </dl>
         <p>
           <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-ops">Source repository ↗</a>

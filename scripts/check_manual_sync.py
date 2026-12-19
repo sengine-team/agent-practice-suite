@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import ast
 import html
+import itertools
 import json
 import re
 import sys
@@ -680,15 +681,8 @@ class _Walker:
             env[stmt.name] = LocalFunc(stmt, env, module)
         elif isinstance(stmt, ast.Return) and stmt.value is not None:
             return self._expr(stmt.value, env, module)
-        elif isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
-            value = self._expr(stmt.value, env, module)
-            target = stmt.targets[0]
-            if isinstance(target, ast.Name) and value is not None:
-                env[target.id] = value
-        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value:
-            value = self._expr(stmt.value, env, module)
-            if value is not None:
-                env[stmt.target.id] = value
+        elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+            self._assign(stmt, env, module)
         elif isinstance(stmt, ast.Expr):
             _ = self._expr(stmt.value, env, module)
         elif isinstance(stmt, ast.For):
@@ -696,6 +690,17 @@ class _Walker:
         else:
             self._compound(stmt, env, module)
         return None
+
+    def _assign(self, stmt: ast.Assign | ast.AnnAssign, env: dict[str, EnvValue], module: ModuleInfo) -> None:
+        if isinstance(stmt, ast.Assign):
+            target = stmt.targets[0] if len(stmt.targets) == 1 else None
+        else:
+            target = stmt.target
+        if not isinstance(target, ast.Name) or stmt.value is None:
+            return
+        value = self._expr(stmt.value, env, module)
+        if value is not None:
+            env[target.id] = value
 
     def _compound(self, stmt: ast.stmt, env: dict[str, EnvValue], module: ModuleInfo) -> None:
         if isinstance(stmt, ast.If):
@@ -800,7 +805,7 @@ def _typer_roots(repo: Path, modules: dict[str, ModuleInfo]) -> set[str]:
     roots = _select_typer_roots(repo, modules, vars_in, edges)
     found: set[str] = set()
     for root in sorted(roots):
-        _walk_typer(root, "", commands, edges, found, set())
+        _walk_typer(root, "", (commands, edges), found, set())
     return found
 
 
@@ -989,17 +994,19 @@ def _script_argparse_targets(repo: Path, modules: dict[str, ModuleInfo]) -> set[
 
 
 def _walk_typer(
-    key: tuple[str, str], prefix: str, commands: dict[tuple[str, str], set[str]],
-    edges: dict[tuple[str, str], list[tuple[tuple[str, str], str]]], found: set[str], seen: set[tuple[str, str]],
+    key: tuple[str, str], prefix: str,
+    graph: tuple[dict[tuple[str, str], set[str]], dict[tuple[str, str], list[tuple[tuple[str, str], str]]]],
+    found: set[str], seen: set[tuple[str, str]],
 ) -> None:
     if key in seen:
         return
+    commands, edges = graph
     seen.add(key)
     try:
         for name in commands.get(key, set()):
             found.add(_join_command(prefix, name))
         for dest, group in edges.get(key, []):
-            _walk_typer(dest, _join_command(prefix, group), commands, edges, found, seen)
+            _walk_typer(dest, _join_command(prefix, group), graph, found, seen)
     finally:
         seen.remove(key)
 
@@ -1176,22 +1183,15 @@ def _skill_desc(path: Path, name: str) -> str:
     lines = path.read_text(encoding="utf-8").splitlines()
     if not lines or lines[0].strip() != "---":
         return fallback
-    collecting, collected = False, []
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        if collecting:
-            if line.startswith((" ", "\t")):
-                collected.append(line.strip())
-                continue
-            break
+    front = list(itertools.takewhile(lambda line: line.strip() != "---", lines[1:]))
+    for index, line in enumerate(front):
         if line.startswith("description:"):
             rest = line.partition(":")[2].strip()
-            if rest in {">", "|", ">-", "|-"}:
-                collecting = True
-            else:
+            if rest not in {">", "|", ">-", "|-"}:
                 return _format_sentence(rest, fallback)
-    return _format_sentence(" ".join(collected), fallback)
+            block = itertools.takewhile(lambda ln: ln.startswith((" ", "\t")), front[index + 1:])
+            return _format_sentence(" ".join(ln.strip() for ln in block), fallback)
+    return fallback
 
 
 def _render_nav(indent: str) -> str:

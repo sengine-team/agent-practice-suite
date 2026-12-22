@@ -106,27 +106,14 @@ resolve_hosts() {
 			;;
 		esac
 	done
-	if [[ $mode == auto ]]; then
-		for host in claude codex grok agy; do
-			if command -v "$host" >/dev/null 2>&1; then
-				active_hosts+=("$host")
-			else
-				skipped_hosts+=("$host")
-			fi
-		done
-		return 0
-	fi
-	if [[ $mode == all ]]; then
-		for host in claude codex grok agy; do
-			picked[$host]=1
-		done
-	fi
 	for host in claude codex grok agy; do
-		if [[ ! -v 'picked[$host]' ]]; then
+		if [[ -z $mode && ! -v 'picked[$host]' ]]; then
 			continue
 		fi
 		if command -v "$host" >/dev/null 2>&1; then
 			active_hosts+=("$host")
+		elif [[ $mode == auto ]]; then
+			skipped_hosts+=("$host")
 		else
 			add_finding "host_cli" "$host" "$host" \
 				"Requested host CLI '$host' is not on PATH." \
@@ -173,6 +160,7 @@ duplicate_remediation() {
 	esac
 }
 
+# Print a filter that groups the entries registered more than once.
 duplicate_jq_filter() {
 	local host=$1
 	case $host in
@@ -184,7 +172,6 @@ duplicate_jq_filter() {
 	entry: (.id // .name // "<unknown>")
 } ]
 | group_by(.key) | map(select(length > 1))
-| map({name: .[0].name, count: length, entries: (map(.entry) | sort | join(", "))})
 JQ
 		;;
 	codex)
@@ -215,7 +202,6 @@ JQ
 		| not
 	)
 ))
-| map({name: .[0].name, count: length, entries: (map(.entry) | sort | join(", "))})
 JQ
 		;;
 	grok)
@@ -225,7 +211,6 @@ JQ
 	entry: (.repo_key // .path // .name // "<unknown>")
 } ]
 | group_by(.name) | map(select(length > 1))
-| map({name: .[0].name, count: length, entries: (map(.entry) | sort | join(", "))})
 JQ
 		;;
 	agy)
@@ -235,7 +220,6 @@ JQ
 	entry: (.path // .source // .name // "<unknown>")
 } ]
 | group_by(.name) | map(select(length > 1))
-| map({name: .[0].name, count: length, entries: (map(.entry) | sort | join(", "))})
 JQ
 		;;
 	esac
@@ -258,7 +242,7 @@ check_host_duplicates() {
 		agy_plugins_json=$raw
 	fi
 	filter=$(duplicate_jq_filter "$host")
-	dup_lines=$(jq -r "$filter | .[] | [.name, (.count | tostring), .entries] | @tsv" <<<"$raw")
+	dup_lines=$(jq -r "$filter"' | .[] | [.[0].name, (length | tostring), (map(.entry) | sort | join(", "))] | @tsv' <<<"$raw")
 	if [[ -z $dup_lines ]]; then
 		return 0
 	fi
@@ -284,24 +268,26 @@ git_clean() {
 	)
 }
 
+# List a tree's content files, without caches and build markers.
+list_content_files() {
+	find . -type f \
+		! -path './.git/*' \
+		! -path '*/__pycache__/*' \
+		! -name '*.pyc' \
+		! -name '.build-marker' \
+		! -name 'BUILD' \
+		! -name 'COMMIT' \
+		! -name '.commit' \
+		! -name '.staged-hash' \
+		-print0
+}
+
 tree_sha256() {
 	local dir=$1
 	local digest_line digest
 	digest_line=$(
 		cd -- "$dir" || exit 1
-		find . -type f \
-			! -path './.git/*' \
-			! -path '*/__pycache__/*' \
-			! -name '*.pyc' \
-			! -name '.build-marker' \
-			! -name 'BUILD' \
-			! -name 'COMMIT' \
-			! -name '.commit' \
-			! -name '.staged-hash' \
-			-print0 |
-			LC_ALL=C sort -z |
-			xargs -0 -r sha256sum |
-			sha256sum
+		list_content_files | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum
 	)
 	read -r digest _ <<<"$digest_line"
 	printf '%s\n' "$digest"
@@ -314,16 +300,7 @@ staged_files_match_checkout() {
 	local sums
 	sums=$(
 		cd -- "$current" || exit 1
-		find . -type f \
-			! -path '*/__pycache__/*' \
-			! -name '*.pyc' \
-			! -name '.build-marker' \
-			! -name 'BUILD' \
-			! -name 'COMMIT' \
-			! -name '.commit' \
-			! -name '.staged-hash' \
-			-print0 |
-			xargs -0 -r sha256sum
+		list_content_files | xargs -0 -r sha256sum
 	) || return 1
 	if [[ -z $sums ]]; then
 		return 1
@@ -392,18 +369,21 @@ hash_matches() {
 	return 1
 }
 
+# Print the hash on the first line of the first file that starts with one.
 read_first_hex_file() {
-	local path=$1 line=
-	if [[ ! -f $path ]]; then
-		return 0
-	fi
-	if IFS= read -r line <"$path"; then
+	local path line
+	for path in "$@"; do
+		line=
+		if [[ ! -f $path ]] || ! IFS= read -r line <"$path"; then
+			continue
+		fi
 		line=${line#"${line%%[![:space:]]*}"}
 		line=${line%"${line##*[![:space:]]}"}
 		if [[ $line =~ ^[0-9a-fA-F]{7,64}$ ]]; then
 			printf '%s\n' "${line,,}"
+			return 0
 		fi
-	fi
+	done
 }
 
 read_staged_metadata() {
@@ -413,12 +393,10 @@ read_staged_metadata() {
 	staged_marker_hash=
 	staged_marker_commit=
 	staged_marker_source=
-	if [[ -L $current ]]; then
-		if resolved=$(readlink -f -- "$current" 2>/dev/null); then
-			base=${resolved##*/}
-			if [[ $base =~ ^[0-9a-fA-F]{7,64}$ ]]; then
-				staged_link_hash=${base,,}
-			fi
+	if [[ -L $current ]] && resolved=$(readlink -f -- "$current" 2>/dev/null); then
+		base=${resolved##*/}
+		if [[ $base =~ ^[0-9a-fA-F]{7,64}$ ]]; then
+			staged_link_hash=${base,,}
 		fi
 	fi
 	if [[ -f $current/.build-marker ]]; then
@@ -433,16 +411,10 @@ read_staged_metadata() {
 		staged_marker_commit=${staged_marker_commit,,}
 	fi
 	if [[ -z $staged_marker_hash ]]; then
-		staged_marker_hash=$(read_first_hex_file "$current/BUILD")
-	fi
-	if [[ -z $staged_marker_hash ]]; then
-		staged_marker_hash=$(read_first_hex_file "$current/.staged-hash")
+		staged_marker_hash=$(read_first_hex_file "$current/BUILD" "$current/.staged-hash")
 	fi
 	if [[ -z $staged_marker_commit ]]; then
-		staged_marker_commit=$(read_first_hex_file "$current/COMMIT")
-	fi
-	if [[ -z $staged_marker_commit ]]; then
-		staged_marker_commit=$(read_first_hex_file "$current/.commit")
+		staged_marker_commit=$(read_first_hex_file "$current/COMMIT" "$current/.commit")
 	fi
 }
 
@@ -466,6 +438,14 @@ locate_checkout() {
 	if [[ -d $data_root/repos/$repo ]]; then
 		resolved_checkout=$data_root/repos/$repo
 	fi
+}
+
+staged_content_matches() {
+	local current=$1 checkout=$2 staged_hash=$3
+	hash_matches "$staged_hash" "$(tree_sha256 "$current")" ||
+		hash_matches "$staged_hash" "$(tree_sha256 "$checkout")" ||
+		perl_tree_hash_matches "$current" "$checkout" "$staged_hash" ||
+		staged_files_match_checkout "$current" "$checkout"
 }
 
 compare_staged_with_checkout() {
@@ -509,10 +489,7 @@ compare_staged_with_checkout() {
 	if hash_matches "$staged_hash" "$head" ||
 		hash_matches "$staged_hash" "$tree" ||
 		hash_matches "$staged_hash" "$plugin_tree" ||
-		hash_matches "$staged_hash" "$(tree_sha256 "$current")" ||
-		hash_matches "$staged_hash" "$(tree_sha256 "$checkout")" ||
-		perl_tree_hash_matches "$current" "$checkout" "$staged_hash" ||
-		staged_files_match_checkout "$current" "$checkout"; then
+		staged_content_matches "$current" "$checkout" "$staged_hash"; then
 		return 0
 	fi
 	add_finding "staged_hashes" "" "$current" \
@@ -570,23 +547,12 @@ check_staged_hashes() {
 scan_broken_symlinks_in_dir() {
 	local host=$1 root=$2
 	local link target
-	if [[ -L $root && ! -e $root ]]; then
-		if ! target=$(readlink -- "$root" 2>/dev/null); then
-			target='<unreadable>'
-		fi
-		add_finding "broken_symlinks" "$host" "$root" \
-			"Broken symlink: $root -> $target." \
-			"Remove the broken symlink (rm -- $root) or reinstall the owning practice."
-		return 0
-	fi
-	if [[ ! -d $root ]]; then
+	if [[ ! -d $root && ! -L $root ]]; then
 		return 0
 	fi
 	while IFS= read -r -d '' link; do
 		if [[ ! -e $link ]]; then
-			if ! target=$(readlink -- "$link" 2>/dev/null); then
-				target='<unreadable>'
-			fi
+			target=$(readlink -- "$link" 2>/dev/null) || target='<unreadable>'
 			add_finding "broken_symlinks" "$host" "$link" \
 				"Broken symlink: $link -> $target." \
 				"Remove the broken symlink (rm -- $link) or reinstall the owning practice."
@@ -642,9 +608,6 @@ summarize_agy_error() {
 }
 
 check_live_links() {
-	live_links_status=skipped
-	live_links_exit=
-	live_links_output=
 	if ! command -v check-live-links >/dev/null 2>&1; then
 		return 0
 	fi
@@ -656,19 +619,11 @@ check_live_links() {
 		live_links_status=ok
 	elif ((live_links_exit == 1)); then
 		live_links_status=observe
-	else
-		live_links_status=skipped
 	fi
 }
 
 check_agy_bundles() {
-	local found_agy=0 host
-	for host in "${active_hosts[@]}"; do
-		if [[ $host == agy ]]; then
-			found_agy=1
-		fi
-	done
-	if ((found_agy == 0)) || [[ -z $agy_plugins_json ]]; then
+	if [[ -z $agy_plugins_json ]]; then
 		return 0
 	fi
 	local bundles name path output status detail
@@ -713,25 +668,11 @@ json_string_array() {
 }
 
 emit_json_report() {
-	local checked_json skipped_json findings_array ok_flag
+	local checked_json skipped_json findings_array
 	checked_json=$(json_string_array "${active_hosts[@]}")
 	skipped_json=$(json_string_array "${skipped_hosts[@]}")
-	if ((${#findings_json[@]} == 0)); then
-		findings_array='[]'
-	else
-		findings_array=$(printf '%s\n' "${findings_json[@]}" | jq -s .)
-	fi
-	if ((total_findings == 0)); then
-		ok_flag=true
-	else
-		ok_flag=false
-	fi
-	local live_exit_json=null
-	if [[ -n $live_links_exit ]]; then
-		live_exit_json=$live_links_exit
-	fi
+	findings_array=$(printf '%s\n' "${findings_json[@]}" | jq -s .)
 	jq -n \
-		--argjson ok "$ok_flag" \
 		--argjson hosts_checked "$checked_json" \
 		--argjson hosts_skipped "$skipped_json" \
 		--argjson total "$total_findings" \
@@ -742,10 +683,10 @@ emit_json_report() {
 		--argjson cli "${finding_counts[host_cli]}" \
 		--argjson findings "$findings_array" \
 		--arg live_status "$live_links_status" \
-		--argjson live_exit "$live_exit_json" \
+		--argjson live_exit "${live_links_exit:-null}" \
 		--arg live_output "$live_links_output" \
 		'{
-			ok: $ok,
+			ok: ($total == 0),
 			hosts_checked: $hosts_checked,
 			hosts_skipped: $hosts_skipped,
 			summary: {
@@ -765,37 +706,28 @@ emit_json_report() {
 		}'
 }
 
+join_csv() {
+	local IFS=,
+	printf '%s' "$*"
+}
+
 emit_text_report() {
-	local checked_label="none" skipped_label="" entry check host target message remediation
-	if ((${#active_hosts[@]} > 0)); then
-		checked_label=$(
-			IFS=','
-			printf '%s' "${active_hosts[*]}"
-		)
-	fi
-	printf 'hosts checked: %s\n' "$checked_label"
+	local checked_label live_links_label entry check host target message remediation
+	checked_label=$(join_csv "${active_hosts[@]}")
+	printf 'hosts checked: %s\n' "${checked_label:-none}"
 	if ((${#skipped_hosts[@]} > 0)); then
-		skipped_label=$(
-			IFS=','
-			printf '%s' "${skipped_hosts[*]}"
-		)
-		printf 'hosts skipped (not on PATH): %s\n' "$skipped_label"
+		printf 'hosts skipped (not on PATH): %s\n' "$(join_csv "${skipped_hosts[@]}")"
 	fi
-	case $live_links_status in
-	ok) printf 'live-links: OK\n' ;;
-	observe)
-		printf 'live-links: observe\n'
-		[[ -z $live_links_output ]] || printf '%s\n' "$live_links_output"
-		;;
-	*)
-		if [[ -z $live_links_exit ]]; then
-			printf 'live-links: skipped (check-live-links not on PATH)\n'
-		else
-			printf 'live-links: skipped (check-live-links exited %s)\n' "$live_links_exit"
-			[[ -z $live_links_output ]] || printf '%s\n' "$live_links_output"
-		fi
-		;;
+	case $live_links_status:$live_links_exit in
+	ok:*) live_links_label=OK ;;
+	observe:*) live_links_label=observe ;;
+	*:) live_links_label='skipped (check-live-links not on PATH)' ;;
+	*) live_links_label="skipped (check-live-links exited $live_links_exit)" ;;
 	esac
+	printf 'live-links: %s\n' "$live_links_label"
+	if [[ $live_links_status != ok && -n $live_links_output ]]; then
+		printf '%s\n' "$live_links_output"
+	fi
 	for entry in "${findings_json[@]}"; do
 		IFS=$'\t' read -r check host target message remediation < <(
 			jq -r '[.check, (.host // "staged"), .target, .message, .remediation] | @tsv' <<<"$entry"

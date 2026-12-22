@@ -40,7 +40,7 @@ exceptions = []
 
 [[module]]
 name = "manual-sync"
-paths = ["scripts/check_manual_sync.py"]
+paths = ["scripts/**"]
 tests = ["tests/test_manual_sync.py"]
 budget_lines = 1998
 reason = "Manual inventory checker and fixture tests, measured together with 15% headroom."

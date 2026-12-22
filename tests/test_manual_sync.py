@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import override
 
 from scripts import check_manual_sync as CHECKER
+from scripts.manual_sync.commands import commands_with_help
 
 SUITE = Path(__file__).resolve().parents[1]
-SCRIPT = SUITE / "scripts" / "check_manual_sync.py"
 
 
 def write_page(path: Path, *, skills: list[str], commands: list[str], flags: list[str]) -> None:
@@ -292,7 +292,7 @@ class ManualSyncTests(unittest.TestCase):
             'demo = "pkg.cli:app"\n',
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"first status", "second status"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"first status", "second status"}))
 
     def test_command_walk_stops_recursive_parser_registration(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
@@ -314,7 +314,7 @@ class ManualSyncTests(unittest.TestCase):
             "    return parser\n",
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"loop"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"loop"}))
 
     def test_command_walk_follows_public_pipeline_and_usage_registration(self) -> None:
         repo = self.practice_repo("agent-practice-ops")
@@ -343,7 +343,7 @@ class ManualSyncTests(unittest.TestCase):
             "    parser.add_argument('--since')\n",
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"pipeline", "usage"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"pipeline", "usage"}))
 
     def test_command_walk_follows_bound_add_parser_helpers(self) -> None:
         repo = self.practice_repo("agent-practice-intake")
@@ -362,7 +362,7 @@ class ManualSyncTests(unittest.TestCase):
             "    sub.add_parser('validate')\n    add_scaffold(sub.add_parser)\n"
             "    add_compile(sub.add_parser)\n    return parser\n",
             encoding="utf-8")
-        cmds, helps = CHECKER.commands_with_help(repo)
+        cmds, helps = commands_with_help(repo)
         self.assertEqual(cmds, frozenset({"compile-plan", "scaffold feature-request", "scaffold interview", "validate"}))
         self.assertEqual(helps["compile-plan"], "Compile a run policy.")
         self.assertEqual(helps["scaffold feature-request"], "Scaffold a request.")
@@ -413,7 +413,7 @@ class ManualSyncTests(unittest.TestCase):
             'demo-check = "pkg.argparse_cli:main"\n',
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"check", "status"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"check", "status"}))
 
     def test_command_walk_reports_invalid_python_source(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
@@ -421,13 +421,13 @@ class ManualSyncTests(unittest.TestCase):
         src.mkdir()
         (src / "cli.py").write_text("def invalid(:\n", encoding="utf-8")
         with self.assertRaisesRegex(CHECKER.CheckError, r"invalid Python source.*cli.py"):
-            CHECKER.commands_in_repo(repo)
+            commands_with_help(repo)
 
     def test_command_walk_reports_invalid_pyproject_toml(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
         (repo / "pyproject.toml").write_text("[project\n", encoding="utf-8")
         with self.assertRaisesRegex(CHECKER.CheckError, r"invalid .*pyproject.toml"):
-            CHECKER.commands_in_repo(repo)
+            commands_with_help(repo)
 
     def test_reference_only_repo_without_an_installer_matches(self) -> None:
         self.practice_repo("agent-practice-samples")
@@ -458,8 +458,8 @@ class ManualSyncTests(unittest.TestCase):
             hosts=["claude", "codex"],
         )
         completed = subprocess.run(
-            [sys.executable, str(SCRIPT), "--suite-root", str(self.suite), "--repos-root", str(self.repos)],
-            check=False, capture_output=True, text=True,
+            [sys.executable, "-m", "scripts.check_manual_sync", "--suite-root", str(self.suite), "--repos-root", str(self.repos)],
+            check=False, capture_output=True, text=True, cwd=SUITE,
         )
         self.assertEqual(completed.returncode, 1)
         self.assertEqual(completed.stdout, "missing skill docs write-readably\n")
@@ -545,7 +545,7 @@ class ManualSyncTests(unittest.TestCase):
             "    return parser\n",
             encoding="utf-8",
         )
-        cmds, helps = CHECKER.commands_with_help(repo)
+        cmds, helps = commands_with_help(repo)
         self.assertEqual(cmds, frozenset({"check", "split-check"}))
         self.assertEqual(helps["split-check"], "verify module splits")
 
@@ -592,15 +592,15 @@ class ManualSyncTests(unittest.TestCase):
             "    raise SystemExit(main())\n",
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"status"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"status"}))
         main_cli = (pkg / "side.py").read_text(encoding="utf-8").replace("freeze", "run").replace("audit", "stop")
         (pkg / "__main__.py").write_text(main_cli, encoding="utf-8")
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"status", "run", "stop"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"status", "run", "stop"}))
         (pkg / "__main__.py").unlink()
         (pkg / "uses.py").write_text("import demo.side\n", encoding="utf-8")
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"status", "freeze", "audit"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"status", "freeze", "audit"}))
         (pkg / "uses.py").write_text("from demo.side import main\n", encoding="utf-8")
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"status", "freeze", "audit"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"status", "freeze", "audit"}))
 
     def test_top_level_script_main_guard_still_counts(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
@@ -618,7 +618,7 @@ class ManualSyncTests(unittest.TestCase):
             "    raise SystemExit(main())\n",
             encoding="utf-8",
         )
-        self.assertEqual(CHECKER.commands_in_repo(repo), frozenset({"home"}))
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"home"}))
 
     def test_documented_group_with_subcommands_is_not_removed(self) -> None:
         repo = self.practice_repo("agent-practice-demo")

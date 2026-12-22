@@ -86,4 +86,4 @@ printf '%s\n' "$evidence"
 | docs/features/manual-checks.md | justfile, README.md, .github/workflows/pages.yml |
 | docs/features/install-suite.md | install-suite.sh, suite-manifest.json, tests/test_*.bash, tests/harness.bash |
 | docs/features/suite-doctor.md | suite-doctor.sh, tests/test_suite_doctor.bash |
-| docs/features/manual-sync.md | scripts/check_manual_sync.py, tests/test_manual_sync.py, justfile, suite-manifest.json, docs/tools/*.html |
+| docs/features/manual-sync.md | scripts/check_manual_sync.py, scripts/manual_sync/*.py, tests/test_manual_sync.py, justfile, suite-manifest.json, docs/tools/*.html |

@@ -12,11 +12,11 @@ test:
 
 # Compare the ten practice pages with sibling checkouts.
 manual-sync:
-    python3 -B scripts/check_manual_sync.py
+    python3 -B -m scripts.check_manual_sync
 
 # Update generated fragments in the ten practice pages from sibling checkouts.
 sync-manual:
-    python3 -B scripts/check_manual_sync.py --sync
+    python3 -B -m scripts.check_manual_sync --sync
 
 # Compare the tree with the Sprawl baseline.
 agent-practice-sprawl *ARGS:

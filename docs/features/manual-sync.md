@@ -17,7 +17,7 @@ The checker reports skills, commands, and install flags that a practice page and
 ## How to get to it
 
 From the repository root, use Python 3.12 or later to run `just manual-sync`.
-The same check is `python3 scripts/check_manual_sync.py`.
+The same check is `python3 -m scripts.check_manual_sync`.
 
 ## Driving it
 

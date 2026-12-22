@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "clone_base": "https://github.com/sengine-team",
+  "default_profile": "standalone",
+  "hosts": ["claude", "codex", "grok", "agy"],
+  "required_tools": ["git", "uv", "jq", "flock"],
+  "aliases": {
+    "minimal": "core"
+  },
+  "profiles": {
+    "core": ["builds", "architecture", "intake", "writing-code", "sprawl"],
+    "standalone": [
+      "builds",
+      "architecture",
+      "intake",
+      "writing-code",
+      "sprawl",
+      "docs",
+      "writing-docs",
+      "diagramming",
+      "shared-knowledge"
+    ],
+    "full": [
+      "ops",
+      "builds",
+      "architecture",
+      "intake",
+      "writing-code",
+      "sprawl",
+      "docs",
+      "writing-docs",
+      "diagramming",
+      "shared-knowledge",
+      "quota-select"
+    ]
+  },
+  "practices": {
+    "ops": {
+      "repo": "agent-practice-ops",
+      "tier": "A2",
+      "order": 10,
+      "reference_only": false,
+      "adoption": "Divisions live in $XDG_CONFIG_HOME/agent-ops/config.toml. A product repo may add docs/plans/run.md."
+    },
+    "builds": {
+      "repo": "agent-practice-builds",
+      "tier": "A1",
+      "order": 20,
+      "reference_only": false,
+      "adoption": "In a project repo, add a justfile and mark test recipes with a comment such as # agent-practice-builds: pytest."
+    },
+    "architecture": {
+      "repo": "agent-practice-architecture",
+      "tier": "A1",
+      "order": 30,
+      "reference_only": false,
+      "adoption": "Start a new host session in the project. Architecture adds no target-repo files."
+    },
+    "intake": {
+      "repo": "agent-practice-intake",
+      "tier": "A1",
+      "order": 40,
+      "reference_only": false,
+      "adoption": "Copy interview skills into a project, or keep interviews in docs/interviews and requests in docs/feature-requests."
+    },
+    "writing-code": {
+      "repo": "agent-practice-writing-code",
+      "tier": "A1",
+      "order": 50,
+      "reference_only": false,
+      "accepts_lang": true,
+      "adoption": "Optional language convention files stay in the project. Host plugins are registered by the installer."
+    },
+    "sprawl": {
+      "repo": "agent-practice-sprawl",
+      "tier": "A2",
+      "order": 60,
+      "reference_only": false,
+      "adoption": "In a project repo, run agent-practice-sprawl init and commit agent-practice-sprawl.toml plus .agent-practice-sprawl/baseline.json."
+    },
+    "docs": {
+      "repo": "agent-practice-docs",
+      "tier": "A2",
+      "order": 70,
+      "reference_only": false,
+      "adoption": "In a project repo, run agent-practice-docs context-init --repo . && agent-practice-docs reindex --repo . && agent-practice-docs check --strict --repo ."
+    },
+    "writing-docs": {
+      "kind": "docs-flag",
+      "attaches_to": "docs",
+      "flag": "--with-writing-docs",
+      "reference_only": false,
+      "adoption": "Docs is installed with --with-writing-docs so the prose-editing skills are included."
+    },
+    "diagramming": {
+      "repo": "agent-practice-diagramming",
+      "tier": "A1",
+      "order": 80,
+      "reference_only": false,
+      "renderer": true,
+      "adoption": "Diagramming adds no target-repo files. Java and Graphviz, or mise, must be on PATH. The repo installer accepts --check-renderer and --install-plantuml."
+    },
+    "shared-knowledge": {
+      "repo": "agent-practice-shared-knowledge",
+      "tier": "A2",
+      "order": 90,
+      "reference_only": false,
+      "adoption": "Facts live in one global store under $XDG_DATA_HOME/agent-knowledge. No target-repo files are required."
+    },
+    "quota-select": {
+      "repo": "agent-practice-quota-select",
+      "tier": "A3",
+      "order": 100,
+      "reference_only": false,
+      "adoption": "Quota Select is a CLI. It adds no host plugin and no target-repo files."
+    }
+  }
+}

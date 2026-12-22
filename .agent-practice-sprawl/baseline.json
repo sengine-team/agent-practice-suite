@@ -1,0 +1,130 @@
+{
+  "graph_rule": 1,
+  "identity_origin": "bc26a6da5ea3d5d39e3450e87c9fbbfd32426957",
+  "sections": {
+    "arch-dead-shim": {},
+    "arch-middle-man": {},
+    "arch-passthrough": {},
+    "arch-repeated-literal": {},
+    "arch-shim": {},
+    "arch-single-impl": {},
+    "arch-version-pair": {},
+    "boundary-edges": {},
+    "clones": {
+      "docs/guides/apply-to-repo.html <> docs/guides/install.html": {
+        "value": 13
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/ops-and-garden.html": {
+        "value": 36
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/standalone-vs-ops.html": {
+        "value": 25
+      },
+      "docs/guides/apply-to-repo.html <> docs/guides/workflows.html": {
+        "value": 36
+      },
+      "docs/guides/apply-to-repo.html <> docs/index.html": {
+        "value": 9
+      },
+      "docs/guides/ops-and-garden.html <> docs/guides/standalone-vs-ops.html": {
+        "value": 11
+      },
+      "docs/tools/architecture.html <> docs/tools/building.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/builds.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/diagramming.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/docs.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/intake.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/ops.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/quota-select.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/research.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/shared-knowledge.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/sprawl.html": {
+        "value": 17
+      },
+      "docs/tools/architecture.html <> docs/tools/writing-code.html": {
+        "value": 17
+      },
+      "docs/tools/docs.html <> docs/tools/ops.html": {
+        "accepted": "2026-12-11",
+        "expires": "2027-03-11",
+        "reason": "Shared manual page layout chrome between Docs and Ops HTML reference pages",
+        "value": 13
+      }
+    },
+    "edges": {},
+    "exceptions": {},
+    "fork-or-upstream": {},
+    "functions": {},
+    "module-capability": {},
+    "module-cluster": {
+      "installer::clusters": {
+        "value": 0
+      },
+      "manual-directory::clusters": {
+        "value": 0
+      },
+      "manual-guides::clusters": {
+        "value": 0
+      },
+      "manual-home::clusters": {
+        "value": 0
+      },
+      "verify-app::clusters": {
+        "value": 0
+      }
+    },
+    "module-consumer": {},
+    "module-prefixes": {},
+    "module-surface": {},
+    "reimplementation": {},
+    "smell-async": {},
+    "smell-changelog-comment": {},
+    "smell-cognitive-complexity": {},
+    "smell-commented-out-code": {},
+    "smell-complex-boolean": {},
+    "smell-deep-nesting": {},
+    "smell-doc-signature-mismatch": {},
+    "smell-file-complexity": {},
+    "smell-furb": {},
+    "smell-hedging-comment": {},
+    "smell-narrating-comment": {},
+    "smell-numbered-name": {},
+    "smell-or-true": {
+      "tests/harness.bash::<module>": {
+        "value": 1
+      },
+      "tests/test_selection.bash::<module>": {
+        "value": 1
+      }
+    },
+    "smell-perf": {},
+    "smell-placeholder": {},
+    "smell-skipped-test": {},
+    "smell-suppression": {},
+    "smell-swallowed-exception": {},
+    "smell-test-without-assertion": {},
+    "smell-todo-without-owner": {},
+    "smell-too-many-parameters": {},
+    "smell-too-many-returns": {},
+    "smell-vague-name": {}
+  },
+  "version": 1
+}

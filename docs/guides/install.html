@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Install the practices · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <!-- Install guide chrome. -->
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
+        >
+        <!-- Install guide nav starts here. -->
+        <nav aria-label="Main">
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <!-- Install guide header ends here. -->
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Next:
+        <a href="apply-to-repo.html">Adopt the suite in a repository</a>
+      </p>
+      <article>
+        <p class="eyebrow">Guide 1 of 5 · Setup</p>
+        <h1>Install the practices</h1>
+        <p class="intro">
+          Installing a practice puts small tools and skills on your computer.
+          Work repositories stay untouched until you choose to adopt a tool
+          inside a repo.
+        </p>
+
+        <h2>Four terms the installer uses</h2>
+        <p>
+          These packages add local files. None of them require a cloud account
+          or a hosted service.
+        </p>
+        <dl class="glossary">
+          <div>
+            <dt>Agent host (coding agent CLI)</dt>
+            <dd>
+              The terminal program you already run to talk to an AI coding
+              model: Claude Code (<code>claude</code>), OpenAI Codex
+              (<code>codex</code>), Grok CLI (<code>grok</code>), or Antigravity
+              (<code>agy</code>).
+            </dd>
+          </div>
+          <div>
+            <dt>Skill</dt>
+            <dd>
+              A short Markdown playbook file (<code>SKILL.md</code>) stored in
+              your agent’s plugin directory. Your agent loads it when a task
+              matches, keeping prompts short.
+            </dd>
+          </div>
+          <div>
+            <dt>Hook</dt>
+            <dd>
+              A small script your coding agent runs automatically at specific
+              moments. Those moments include session startup, the moment before
+              a shell command, and the moment before stopping.
+            </dd>
+          </div>
+          <div>
+            <dt>MCP server</dt>
+            <dd>
+              Model Context Protocol: a local helper program your coding agent
+              talks to over standard input and output so it can call structured
+              tools, such as searching indexed project docs.
+            </dd>
+          </div>
+        </dl>
+
+        <h2>Where files go when you install</h2>
+        <p>
+          Keep cloned tool repositories in a personal folder such as
+          <code>~/tools/</code>, separate from your work projects. Each
+          installer puts commands and plugin files in your home directory and
+          leaves work repositories untouched.
+        </p>
+        <p>
+          The suite installer can also store managed checkouts under
+          <code>$XDG_DATA_HOME/agent-practices/repos/</code>. Pass
+          <code>--source-dir</code> to reuse checkouts already on disk.
+        </p>
+        <div class="tree-block">
+          <div class="block-label">On your machine after installing</div>
+          <pre>~/tools/                          # Where you clone the practice repos
+├── agent-practice-builds/
+├── agent-practice-sprawl/
+└── agent-practice-docs/
+
+~/.local/bin/                     # CLI commands added to your PATH
+├── agent-practice-sprawl
+└── agent-practice-docs
+
+~/.config/                        # Personal tool settings (XDG_CONFIG_HOME)
+├── agent-practice/host.toml      # Local scratch and cleanup paths
+└── agent-ops/config.toml         # Local Ops divisions and repo paths
+~/.local/share/                   # Installed tool data &amp; releases (XDG_DATA_HOME)
+~/.local/state/                   # Runtime logs, queues &amp; digests (XDG_STATE_HOME)
+
+~/work/your-app/                  # UNTOUCHED until you opt in per repo</pre>
+        </div>
+
+        <h2>Start with one practice: install Builds in 2 minutes</h2>
+        <p>
+          Start with <a href="../tools/builds.html">Builds</a>. It teaches your
+          coding agent to wrap real CI and test commands in a
+          <code>justfile</code>. A justfile is a simple task file run by the
+          <code>just</code> command.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Run once in your tools folder</div>
+          <pre>$ mkdir -p ~/tools &amp;&amp; cd ~/tools
+$ git clone https://github.com/sengine-team/agent-practice-builds.git
+$ cd agent-practice-builds
+$ ./install.sh --host codex  # Or claude, grok, agy, or auto
+Registered local plugin: agent-practice-builds (host: codex)
+Installed skills: agent-practice-builds, bug-fix, investigate, ...
+Installed hook: PreToolUse (pytest reminder)</pre>
+        </div>
+        <p>
+          The installer registers a staged copy, so you can move the checkout
+          afterwards. Claude Code and Codex register that staged marketplace.
+          Grok and Antigravity install the staged plugin directory. In Codex,
+          type <code>/hooks</code> to inspect every active hook.
+        </p>
+        <div class="callout">
+          <p class="callout-title">Verify it worked right away</p>
+          <p>
+            Restart your coding agent inside any normal work repository and ask:
+            <em
+              >“Use the Builds skill to inspect our CI workflow and show me the
+              exact test command CI runs.”</em
+            >
+            You should see the agent load the <code>agent-practice-builds</code>
+            skill and report the exact command from your CI files instead of
+            guessing.
+          </p>
+        </div>
+
+        <h2>Install a profile with one command</h2>
+        <p>
+          The suite checkout can install several practices together. It clones
+          or updates the selected repositories and runs each
+          <code>./install.sh</code>.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Standalone profile, the default</div>
+          <pre>$ git clone https://github.com/sengine-team/agent-practice-suite.git
+$ cd agent-practice-suite
+$ ./install-suite.sh --host auto</pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Profile</th>
+                <th scope="col">Practices</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>core</code>, also <code>minimal</code></th>
+                <td>Builds, Architecture, Intake, Writing Code, and Sprawl</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>standalone</code>, the default</th>
+                <td>
+                  Core plus Docs with writing-docs, Diagramming, and Shared
+                  Knowledge
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><code>full</code></th>
+                <td>Standalone plus Ops and Quota Select. Ops runs first.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>--dry-run</code> prints the plan and changes nothing.
+          <code>--list</code> prints the practices in a profile.
+          <code>--practices builds,docs</code> installs only those ids.
+          Checkouts already on disk can be reused with
+          <code>--source-dir</code>. Otherwise the installer stores them under
+          <code>$XDG_DATA_HOME/agent-practices/repos/</code>.
+        </p>
+
+        <h2>Check the install with suite-doctor</h2>
+        <p>
+          After a profile install, run the doctor. It checks host registries,
+          staged hashes, broken symlinks, and Antigravity bundles.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Verify hosts after install</div>
+          <pre>$ ./install-suite.sh --host auto --verify
+$ ./suite-doctor.sh --host auto
+$ ./suite-doctor.sh --host all --json
+$ ./suite-doctor.sh --source-dir ~/tools</pre>
+        </div>
+        <p>
+          <code>--verify</code> runs <code>suite-doctor.sh</code> and requires
+          exit 0. Pass <code>--source-dir DIR</code> when checkouts live in a
+          personal folder such as <code>~/tools</code>.
+        </p>
+
+        <h2>Pick the next practices by what you need</h2>
+        <p>
+          Each package lives in its own repository. Run clone and install
+          commands inside the tool checkout. Run project adoption commands
+          inside the work repository you want to improve.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Practice</th>
+                <th scope="col">Profile</th>
+                <th scope="col">Mode</th>
+                <th scope="col">First command</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="../tools/builds.html">Builds</a></th>
+                <td>core</td>
+                <td>Standalone</td>
+                <td><code>./install.sh --host auto</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/sprawl.html">Sprawl</a></th>
+                <td>core</td>
+                <td>Standalone</td>
+                <td>
+                  <code>./install.sh --host none</code> for the CLI only.
+                  <code>--cli-only</code> is an alias. <code>--host auto</code>
+                  also registers hosts on PATH. Sprawl uses Python’s
+                  <code>uv</code> tool runner.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/writing-code.html">Writing Code</a>
+                </th>
+                <td>core</td>
+                <td>Standalone</td>
+                <td><code>./install.sh --host auto --lang python,rust</code></td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/architecture.html">Architecture</a>
+                </th>
+                <td>core</td>
+                <td>Standalone</td>
+                <td><code>./install.sh --host auto</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/intake.html">Intake</a></th>
+                <td>core</td>
+                <td>Standalone, Partial with Ops</td>
+                <td>
+                  <code>./install.sh --host auto</code> registers Claude Code,
+                  Codex, Grok, and Antigravity when those CLIs are on PATH.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/diagramming.html">Diagramming</a>
+                </th>
+                <td>standalone</td>
+                <td>Standalone</td>
+                <td>
+                  Needs Java and Graphviz. Then
+                  <code>./install.sh --host auto</code>.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/docs.html">Docs</a></th>
+                <td>standalone</td>
+                <td>Standalone</td>
+                <td>
+                  <code>./install.sh --host auto</code>. Add
+                  <code>--with-writing-docs</code> for the readability skills.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/shared-knowledge.html">Shared Knowledge</a>
+                </th>
+                <td>standalone</td>
+                <td>Standalone</td>
+                <td><code>./install.sh --host auto --setup</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/ops.html">Ops</a></th>
+                <td>full</td>
+                <td>Ops + Herdr</td>
+                <td>
+                  <code>./install.sh --host auto</code>. Pair with Herdr for
+                  live supervised workers.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/quota-select.html">Quota Select</a>
+                </th>
+                <td>full</td>
+                <td>Optional</td>
+                <td>
+                  <code>./install.sh --host none</code>. It is an editable
+                  <code>uv</code> tool.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Connect Docs (CLI + MCP search server)</h2>
+        <p>
+          Docs gives you a shell command,
+          <code>agent-practice-docs</code>, and a local MCP server,
+          <code>agent-practice-docs mcp</code>. Put <code>uv</code> and
+          <code>just</code> on your <code>PATH</code> first.
+          <code>just install</code> accepts the same arguments as
+          <code>./install.sh</code>.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Install Docs CLI and register your host</div>
+          <pre>$ cd ~/tools
+$ git clone https://github.com/sengine-team/agent-practice-docs.git
+$ cd agent-practice-docs
+$ ./install.sh --host auto
+$ agent-practice-docs --help
+Usage: agent-practice-docs [OPTIONS] COMMAND [ARGS]...
+  search, reindex, check, context-init, mcp, ...</pre>
+        </div>
+        <p>
+          Claude and Codex receive host plugins that launch
+          <code>agent-practice-docs mcp</code>. The Grok and Antigravity recipes
+          register the stdio MCP command directly. ACP is Agent Client
+          Protocol. If you use an ACP editor client, run the repository’s
+          <code>acp</code> recipe to print the JSON server entry.
+        </p>
+        <p>
+          <code>just install-local</code> builds a local runtime under
+          <code>${XDG_DATA_HOME:-~/.local/share}/agent-practices/agent-practice-docs/runtime-&lt;hash&gt;/</code>.
+          Editing the checkout or switching branches never changes an installed
+          CLI or a running MCP server. Run <code>just install-local</code>
+          again, then start a new agent session, to pick up changes.
+        </p>
+        <p>
+          Open a fresh agent session in an indexed repository and ask the agent
+          to look up a document title with
+          <code>agent_practice_docs_search</code>. Compare the returned path
+          with <code>agent-practice-docs search &lt;term&gt;</code> in your
+          shell. Both should point to the same file. To also install the
+          optional readability writing skills, run
+          <code>./install.sh --host auto --with-writing-docs</code>.
+        </p>
+
+        <h2>Set up Shared Knowledge (optional cross-repo facts)</h2>
+        <p>
+          Shared Knowledge stores verified environment facts in a Git
+          repository outside your code repos. It requires Linux with Bash, Git,
+          <code>jq</code>, <code>flock</code>, and a configured Git user name
+          and email.
+        </p>
+        <p>
+          The installer stages a release under your data directory and registers
+          each agent host you select. <code>--setup</code> creates or adopts the
+          facts checkout. <code>--host none</code> installs the commands without
+          registering a host. <code>--user</code> remains an alias for that mode.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Install Shared Knowledge and register your host</div>
+          <pre>$ cd ~/tools
+$ git clone https://github.com/sengine-team/agent-practice-shared-knowledge.git
+$ cd agent-practice-shared-knowledge
+$ ./install.sh --host auto --setup
+$ export PATH="$HOME/.local/bin:$PATH"
+$ agent-knowledge doctor
+OK: git identity configured
+OK: knowledge checkout ready</pre>
+        </div>
+        <p>
+          Compare the agent’s <code>knowledge_index</code> tool output with
+          <code>knowledge-remember index --project sample</code> in your shell.
+          Automatic SessionStart hook delivery to the model in Grok is not yet
+          verified.
+        </p>
+
+        <h2>What stays personal vs. what gets committed to your team’s repo</h2>
+        <p>
+          Shared project rules belong in the work repo. Personal machine setup
+          stays in XDG directories. <code>XDG_CONFIG_HOME</code> defaults to
+          <code>~/.config</code>, <code>XDG_DATA_HOME</code> to
+          <code>~/.local/share</code>, and <code>XDG_STATE_HOME</code> to
+          <code>~/.local/state</code>.
+        </p>
+        <div class="compare">
+          <div class="card card-after">
+            <h3>Commit in your Git repo (shared by teammates)</h3>
+            <ul>
+              <li><code>justfile</code>: project test and check commands</li>
+              <li>
+                <code>agent-practice-sprawl.toml</code> and
+                <code>.agent-practice-sprawl/baseline.json</code>: module
+                boundaries
+              </li>
+              <li>
+                <code>AGENTS.md</code>, <code>agent-practice-docs.toml</code>,
+                and your Markdown docs
+              </li>
+              <li>
+                <code>.agents/skills/verify-app/SKILL.md</code> and
+                <code>docs/features/</code>: how to test the real app
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Keep on your machine only (never committed)</h3>
+            <ul>
+              <li>Which coding agent CLI you prefer (Claude, Codex, Grok, agy)</li>
+              <li>
+                <code>~/.config/agent-practice/host.toml</code>: local scratch
+                and cleanup paths for this machine
+              </li>
+              <li>
+                <code>~/.config/agent-ops/config.toml</code>: your local repo
+                paths and Ops divisions
+              </li>
+              <li>
+                <code>~/.local/state/agent-ops/</code>: run logs, handoffs,
+                briefs, and Garden reports
+              </li>
+              <li>
+                Local scratch paths (<code>.env.just</code>), generated search
+                indexes (<code>.agent-practice-docs/</code>), and optional quota
+                profiles
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          Next step: pick one real repository and walk through
+          <a href="apply-to-repo.html">Adopt the suite in a repository</a>.
+        </p>
+      </article>
+    </main>
+    <!-- Install guide footer starts here. -->
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

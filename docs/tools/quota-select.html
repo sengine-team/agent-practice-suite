@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quota Select · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <!-- Quota Select page chrome. -->
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <!-- Quota Select header ends here. -->
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Operations and knowledge</p>
+        <h1>Quota Select</h1>
+        <p class="intro">Quota Select chooses which coding-agent subscription should run a named task. It reads local usage files for Claude, Codex, Grok, and Antigravity, scores each one from the weekly quota still left and the hours until that quota resets, and prints a JSON launch recommendation. The same files, clock, task, and override always produce the same JSON. The command does not start the agent.</p>
+        <h2>How it works</h2>
+        <ol>
+        <li>After installing the CLI, make a temporary directory for sample usage. In a Bash shell with GNU date and jq, create one fresh Codex record. The fraction 0.60 means 60 percent already used, so 40 percent remains. The reset is four hours away.
+<pre><code>usage=$(mktemp -d)
+jq -n --argjson now "$(date +%s%3N)" --arg reset "$(date -u -d '+4 hours' +%FT%TZ)" '{fetchedAtMs:$now,limits:[{label:"Weekly",percent:0.60,resetsAt:$reset}]}' &gt; "$usage/codex-limits.json"</code></pre></li>
+        <li>Run the bundled build task against that directory. Claude, Grok, and Antigravity have no file, so they cannot win. Codex can. The selected agent is <code>codex</code>. The picker only returns a choice. You decide whether to launch.
+<pre><code>agent-practice-quota-select pick --task build --cache "$usage" --no-refresh | jq .agent
+# "codex"</code></pre></li>
+        <li>The score is the percent still left, divided by the hours until reset. Forty divided by four is 10 when the reset is exactly four hours away. The divisor never drops below one hour, so a reset a few minutes away cannot produce an infinite score. For this sample the JSON sets <code>kind</code> to <code>codex</code>, leaves <code>model</code> and <code>effort</code> null, and sets <code>flags</code> to <code>["--yolo"]</code>. The build task names a model only for Grok, and Grok had no file here.</li>
+        </ol>
+        <h2>Pick, status, and refresh</h2>
+        <p><code>pick</code> needs <code>--task</code>. The bundled names are <code>oversee</code>, <code>build</code>, <code>investigate</code>, <code>review</code>, <code>notification</code>, <code>knowledge-review</code>, and <code>research</code>. Each one allows all four hosts and requires at least 3 percent of the weekly window left. The <code>research</code> task pins Antigravity to <code>gemini-4-neon-high</code>.</p>
+        <p>A host qualifies only when its file was fetched within the last 30 minutes, its weekly window has not already reset, and no short session window blocks it. A session window whose reset has already passed marks the host stale. A session window that resets within 24 hours and is at least 90 percent used also blocks the host. That skip text starts with <code>short window</code>.</p>
+        <p>Exit 0 means a host qualified and the JSON is on stdout. Exit 2 means the profiles file could not be read, or the task name is unknown. The error is on stderr and stdout is empty. Exit 3 means nobody qualified. Stdout is still JSON, with <code>agent</code> set to null and a <code>reason</code> that names every skip, such as <code>no limits</code> or <code>stale</code>.</p>
+        <p><code>status</code> takes no task. With no temporary override, it prints four lines in this order: <code>claude</code>, <code>codex</code>, <code>grok</code>, <code>agy</code>. Each line shows percent left, hours to reset, score, and a skip reason when that host cannot be chosen. A missing file shows <code>no limits</code>. Status always uses a 3 percent minimum. It does not read a task profile.</p>
+        <p>There is no <code>refresh</code> subcommand. Omit <code>--no-refresh</code> and <code>pick</code> or <code>status</code> runs <code>omarchy-agent-usage-update --force --limits-only</code> plus the host name, once for each host whose file is missing or older than 30 minutes. That updater gets 30 seconds. If it is missing, times out, or writes nothing new, the old file stays and the host is skipped. <code>--no-refresh</code> scores only the files already on disk.</p>
+        <p>Both commands ask <code>agent-quota override show --json --no-refresh</code> when that program is on <code>PATH</code>. An active override replaces scoring. <code>pick</code> returns that host, and that model when the override names one, with an empty <code>scores</code> list. The reason begins with <code>temporary quota override:</code>. <code>status</code> prints that same sentence and skips the table. An inactive override, a missing <code>agent-quota</code> command, or a failed lookup leaves normal scoring in place. <code>pick</code> still requires a real task name. An active override may name a host the task would not otherwise consider.</p>
+        <h2>Try it</h2>
+        <pre><code>agent-practice-quota-select pick --task build --cache "$(mktemp -d)" --no-refresh</code></pre>
+        <p>Without an override, the empty cache yields JSON with a null agent, a skip reason for each of the four hosts, and exit 3. An invalid profile or an unknown task exits 2. Run <code>status --cache "$usage" --no-refresh</code> on the sample directory from the first section to see the four-line table, including Codex at about 40 percent and a score of about 10.</p>
+        <h2>Install Quota Select</h2>
+        <p>The installer wraps <code>uv tool install --reinstall</code> on this checkout. It prints <code>CLI-only, no host plugin</code> and installs or removes the command. <code>--host auto</code>, <code>--host all</code>, <code>--host none</code>, <code>--cli-only</code>, and a list such as <code>--host claude,codex</code> are accepted so a suite installer can pass the same flag it passes to other practices. Those values do not write a plugin, a skill, or a hook. A missing host command is not an error. The picker runs before a session starts, so it has no session to attach to.</p>
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-quota-select.git
+cd agent-practice-quota-select
+./install.sh --host none
+agent-practice-quota-select --help</code></pre>
+        <p><code>--editable</code> installs this checkout so later edits apply without another install. <code>--dry-run</code> prints the <code>uv</code> command and does not run it. <code>--uninstall</code> removes the command. Combining <code>--editable</code> with <code>--uninstall</code> exits 2. An unknown option exits 2. A missing <code>uv</code>, or a failed install, exits 1. Uninstall exits 0 when the command is already absent. <code>just install</code> passes its arguments through to <code>./install.sh</code>. <code>just --dry-run install</code> only prints the recipe. The package needs Python 3.12 or later and has no third-party dependencies.</p>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--cli-only</code>, <code>--dry-run</code>, <code>--editable</code>, <code>--uninstall</code>.</p>
+        <h2>Project inputs</h2>
+        <p>Point <code>--cache</code> at one directory of limit files. Without <code>--cache</code>, the command reads <code>~/.cache/omarchy/agent-usage</code> and <code>~/.local/state/omarchy/agents/usage</code>, and keeps the newest valid record for each host. Older collectors write <code>&lt;agent&gt;-limits.json</code>. Current Omarchy collectors write <code>&lt;agent&gt;-limits-&lt;hash&gt;.json</code>, one file per signed-in account. The usage directory may also hold <code>&lt;agent&gt;.json</code>. Several files for one host collapse to the file whose recorded fetch time is latest. Two accounts of the same host are not scored against each other.</p>
+        <p>A weekly entry that counts has the label <code>Weekly (7-day)</code>, <code>Weekly</code>, or <code>Monthly allowance</code>, and its title is absent or <code>Weekly</code>. A title that names one model is ignored. <code>percent</code> is the fraction already used, from 0 to 1. <code>resetsAt</code> is the reset time. Cache files record <code>fetchedAtMs</code> in milliseconds. Usage-state files may use <code>limitsFetchedAt</code> instead.</p>
+        <p>Pass <code>--profiles FILE</code> to select a task file. Otherwise, when <code>XDG_CONFIG_HOME</code> is set, the user file is <code>$XDG_CONFIG_HOME/agent-practice-quota-select/profiles.toml</code>. When it is unset, the user file is <code>~/.config/agent-practice-quota-select/profiles.toml</code>. If that file is missing, the bundled <code>profiles.toml</code> is used.</p>
+        <p>The build task sets Grok’s model to <code>grok-4.7</code> and leaves the other models empty. The knowledge-review task names one model per host: Claude <code>claude-opus-5-5</code>, Codex <code>gpt-6.2-sol</code> at medium effort, Grok <code>grok-4.7</code>, and Antigravity <code>gemini-4-neon-high</code>. The research task pins Antigravity to <code>gemini-4-neon-high</code>. Grok’s printed effort becomes <code>high</code> on knowledge-review, because that task leaves effort empty. An empty model stays null in the JSON so the caller can choose one.</p>
+        <p>The bundled file also maps the strength names <code>fast</code>, <code>balanced</code>, <code>max</code>, and <code>frontier</code> to a concrete model per host. <code>pick --strength</code> fills a model the task left empty. <code>pick --effort low|medium|high|xhigh</code> fills an effort the task left empty. A task model, a task effort, and an override model stay as written. Repeatable <code>--exclude &lt;agent&gt;</code> skips that host without refreshing its collector. An excluded override falls through to scoring. <code>doctor</code> and <code>doctor --json</code> check installed CLIs, model caches, profiles, and the fallback chain.</p>
+        <h2>Apply it to a repository</h2>
+        <p>From the project’s launch script, request the task name that matches the work and read the exit status before choosing a provider. Exit 0 means use the JSON. Exit 3 means do not launch from this pick. Exit 2 means fix the task name or the profiles file. The command reads the selected cache and profiles independently of the project. It creates no repository files.</p>
+        <h2>Standalone and with Ops</h2>
+        <p>Call the picker yourself before a build. Ops is an optional program that assigns work and supervises agents. Its dispatcher, or a lead rotating out of a session, can use the same JSON when selecting the next agent. Quota Select does not register a hook inside Ops. The caller still chooses whether to pass the printed flags.</p>
+        <h2>What ships</h2>
+        <p>A successful <code>pick</code> prints one JSON object. <code>agent</code> and <code>kind</code> are the same host name: <code>claude</code>, <code>codex</code>, <code>grok</code>, or <code>agy</code>. <code>model</code> and <code>effort</code> come from the task, or stay null when the task left them empty. <code>flags</code> is a suggestion, not a launch.</p>
+        <p>The permission flag comes first: <code>--dangerously-skip-permissions</code> for Claude and Antigravity, <code>--yolo</code> for Codex, and <code>--always-approve</code> for Grok. A model adds <code>--model</code> for Claude and Antigravity, or <code>-m</code> for Codex and Grok. Effort adds <code>--effort</code> for Claude and Antigravity, Codex <code>-c model_reasoning_effort=...</code>, or Grok <code>--reasoning-effort</code>. When the chosen model is <code>grok-4.7</code> and the task set no effort, the printed effort is <code>high</code>, so the flags include <code>--reasoning-effort high</code>.</p>
+        <p><code>task</code>, <code>cwd</code>, <code>prompt</code>, and <code>sandbox</code> copy the task profile. <code>scores</code> has one row per candidate, with <code>left_pct</code>, <code>hours</code>, <code>value</code>, and <code>skipped</code>. <code>reason</code> states the percent left, the hours, and the score.</p>
+        <p>Python callers import the library and skip the command line. <code>pick_agent</code> returns the same kind of dictionary. The library does not consult <code>agent-quota</code>. Pass <code>run=lambda agent: None</code> to skip the updater. Pass <code>default_choice</code> to fill a model or effort the task left empty. A value the task already set wins over that fallback. <code>score_agent</code> scores one host, <code>choose</code> returns the highest unskipped score, and <code>score_all</code> scores a list of hosts. <code>load_profiles</code>, <code>load_strengths</code>, and <code>load_efforts</code> read the tables. <code>agent_flags</code> builds the flag list. <code>UsageDirs</code> is any object with <code>cache_dir</code> and <code>usage_dir</code>.</p>
+        <pre><code>from datetime import UTC, datetime
+from pathlib import Path
+from agent_practice_quota_select.limits import DefaultUsageDirs
+from agent_practice_quota_select.pick import pick_agent
+from agent_practice_quota_select.profiles import load_profiles
+
+task = load_profiles(Path("profiles.toml"))["build"]
+result = pick_agent(
+    task,
+    DefaultUsageDirs(cache_dir=Path("usage"), usage_dir=None),
+    datetime.now(UTC),
+    run=lambda agent: None,
+)</code></pre>
+        <h2>What Quota Select does not do</h2>
+        <h3>It does not install a skill or a plugin</h3>
+        <p>The install script only runs <code>uv tool install</code> or <code>uv tool uninstall</code>. It writes no skill file, no hook, and no plugin manifest for Claude, Codex, Grok, or Antigravity. Host flags are accepted so one suite command can target every practice. Quota Select is a command and a Python library because the decision happens before a session exists. There is nothing inside the session for a plugin to change.</p>
+        <h3>It does not change a --kind or --model you already typed</h3>
+        <p><code>pick</code> has no <code>--kind</code> flag and no <code>--model</code> flag. It never starts an agent, and it never rewrites a command you already typed. <code>kind</code> in the JSON repeats the recommended host name. <code>flags</code> may include <code>--model</code> or <code>-m</code> as text you can copy. A launch that already pins a host or a model stays as written when you ignore that text. Applying the recommendation in secret would hide which subscription ran.</p>
+        <p>A temporary Agent Quota override is a separate choice, and the output shows it. <code>pick</code> returns that host, and that model when the override includes one, instead of the scored winner. <code>status</code> prints the override line and does not print scores. A model written in <code>profiles.toml</code> is the task’s own setting. It shows up in the JSON. It is not a silent edit of a command you already ran. When the task names no model, <code>model</code> is null unless a Python caller passed <code>default_choice</code>.</p>
+        <h3>It does not read credentials or skip a provider login</h3>
+        <p>Scoring reads JSON files a collector already wrote. Quota Select does not open provider accounts, read API keys or session cookies, or call a provider HTTP API. The optional refresh shells out to <code>omarchy-agent-usage-update --force --limits-only</code> plus the host name. That local program is the one that already holds the signed-in session. If that program cannot run, the host is skipped. Quota Select cannot mint a session or bypass a login wall.</p>
+        <h2>The choice is arithmetic</h2>
+        <p>The routing decision is entirely deterministic. Quota Select never sends the limits, the task, or the scores to a language model. Percent of the weekly window still left, divided by hours until reset, is the whole score. The hours used in that division are at least one. The highest score among hosts the task allows wins. Equal scores keep the host that appears earlier in the task’s agent list. The same limit files, clock, profile, and override produce the same JSON.</p>
+        <p>The optional updater can replace a missing or stale file before that arithmetic runs. The updater does not vote, and <code>--no-refresh</code> turns it off. After the files and the override are fixed, nothing in the choice is random and nothing is inferred by a model.</p>
+        <h3>Command reference</h3>
+        <dl>
+        <dt><code>doctor</code></dt><dd>Verify installed CLIs, model caches, profiles, and fallback chain.</dd>
+        <dt><code>pick</code></dt><dd>Print the agent whose remaining weekly quota, divided by hours until reset, is highest. The hours used in that division are at least one.</dd>
+        <dt><code>status</code></dt><dd>Print the active override or one score line per agent.</dd>
+        </dl>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-quota-select">Source repository ↗</a>
+        </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
+      </article>
+    </main>
+    <!-- Quota Select footer starts here. -->
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

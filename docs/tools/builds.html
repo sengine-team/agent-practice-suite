@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Builds · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <!-- Builds page chrome. -->
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <!-- Builds header ends here. -->
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Checks and documentation</p>
+        <h1>Builds</h1>
+        <p class="intro">Builds puts a project’s real check commands behind short names, so you, an agent, and continuous integration run the same command. Start with the three steps under How it works. Contributor gates and scratch helpers sit later on this page.</p>
+        <h2>When a local test and CI disagree</h2>
+        <p>Continuous integration, CI for short, is the automated check on a proposed change. It often runs on another machine.</p>
+        <p>An import test can pass on your computer and fail in CI when the local command skipped the working directory, the environment, or the arguments CI uses.</p>
+        <p>Builds finds that command and gives it one name. You and CI both run the name. Anyone with the <code>just</code> runner and the project’s tools can run the recipes, with or without the plugin.</p>
+        <h2>How it works</h2>
+        <ol>
+        <li>In the target checkout, ask “Use agent-practice-builds. Trace the Python test job back to its working directory, environment and arguments.” Suppose it runs <code>uv run pytest</code> from the root with the locked environment already installed. uv is the runner for that locked Python environment. pytest is the Python test runner.</li>
+        <li>Ask the agent to expose that command in the project’s <code>justfile</code>. A justfile is a text file of named recipes, and <code>just</code> runs one recipe by name. Here is a recipe for a project that uses pytest. The comment tells the optional reminder hook that the recipe accepts pytest arguments. A hook is a small program the host calls at an event. This one can suggest the recipe. It does not run it.
+        <pre><code>set positional-arguments
+
+# agent-practice-builds: pytest
+test *args:
+    uv run pytest "$@"</code></pre>
+       </li>
+        <li>From the root, run the recipe against one existing test. For a project with the file and case below, sample output is “1 passed, 3 deselected”. Run the full CI recipe too. A filter can pass while another test fails.</li>
+        </ol>
+        <h2>Try it</h2>
+        <p>These two commands belong to the example pytest project above, not to the Builds checkout. <code>just --list</code> prints that project’s recipe names. The second command runs one file and keeps the test named resume. In that project, sample output is “1 passed, 3 deselected”. The Builds checkout’s own <code>just test</code> runs <code>python3 -B -m unittest</code> through <code>scripts/with-build-scratch</code>.</p>
+        <pre><code>just --list
+just test tests/test_import.py -k resume</code></pre>
+        <h2>The checks the Builds gate runs, in order</h2>
+        <p>A gate is the set of commands the project requires before it accepts a change. In the Builds repository, <code>just ci</code> is that gate, and it runs the same list as <code>just check</code>. Each recipe must exit 0.</p>
+        <ol>
+        <li><code>format-check-config</code> checks justfile formatting with <code>just --unstable --fmt --check</code> and TOML formatting with <code>taplo fmt --check</code>. Without <code>--check</code>, <code>just --fmt</code> writes the file. <code>--unstable</code> is still required.</li>
+        <li><code>lint</code> runs shfmt and ShellCheck on <code>install.sh</code>, <code>clean-build-scratch</code>, <code>clean-scratch</code>, <code>copy-build-scratch-env</code>, <code>init-sidecar</code>, <code>with-build-scratch</code>, <code>wait-for-cpu</code>, <code>build-queue</code>, and <code>check-live-links</code>.</li>
+        <li><code>lint-py</code> runs Ruff on the Python hook, the Python scripts, and the tests, and it does not rewrite files.</li>
+        <li><code>lint-config</code> runs markdownlint-cli2, <code>taplo lint</code>, and <code>yamllint --strict -d relaxed</code>.</li>
+        <li><code>typecheck-py</code> runs basedpyright in strict mode.</li>
+        <li><code>test</code> runs the Python unit tests inside the scratch wrapper described below.</li>
+        <li><code>verify-features</code> runs <code>scripts/verify_features.py --strict-coverage</code> inside that same wrapper.</li>
+        <li><code>test-audit</code> runs <code>scripts/audit_tests.py</code> on the <code>tests</code> directory.</li>
+        <li><code>docs</code> runs <code>agent-practice-docs check --strict</code>.</li>
+        <li><code>agent-practice-sprawl</code> runs <code>agent-practice-sprawl check --no-update</code>.</li>
+        </ol>
+        <p><code>setup-strict-checks</code> copies this shape into other repositories. A language recipe gets a suffix, such as <code>lint-py</code> or <code>format-check-rs</code>, so two languages can share one justfile. A repository with one language can name its recipes <code>lint</code>, <code>format-check</code>, and <code>typecheck</code> with no suffix.</p>
+        <p>A typecheck that is too slow for <code>check</code>, such as a full <code>tsc -b</code> on a large monorepo, stays out of <code>typecheck</code>. Add it as <code>ci: check typecheck-slow</code>. It still runs in <code>ci</code>.</p>
+        <p>That skill owns the shared header. It sets <code>set shell := ["sh", "-eu", "-c"]</code>, turns on positional arguments, and adds a default recipe that lists the others. It then builds <code>format-check</code>, <code>lint</code>, <code>typecheck</code>, and <code>test</code> from the suffixed recipes. <code>check</code> runs the fast checks first.</p>
+        <p>A check recipe does not write files. It lists files with <code>git ls-files</code>. It fails when its tool is missing from PATH, the list of directories searched for programs. A language recipe fails when that language has no files. A config recipe with no matching files exits 0. That covers justfiles, Markdown, TOML, GitHub workflows, YAML, and Dockerfiles.</p>
+        <p>Two recipes stay outside <code>just check</code> and <code>just ci</code>. Run them when you ask for them. <code>just mutate-py</code> runs mutmut on changed Python files under <code>plugin/</code>. The comparison is the merge base with <code>origin/HEAD</code>, or with <code>origin/master</code> when that remote HEAD ref is missing. Pass <code>--full</code> to scan every target. With no extra arguments, if no such file changed, it exits 0 and tells you to pass <code>--full</code>.</p>
+        <p><code>just upgrade-deps</code> runs the Python upgrade, then the tool upgrade. Pass <code>--check</code> to preview without writing. The Python recipe refuses when <code>pyproject.toml</code> or <code>uv.lock</code> has uncommitted changes. The tools recipe refuses when <code>mise.toml</code> has uncommitted changes. A <code>mise.toml</code> with uncommitted changes does not stop the Python upgrade.</p>
+        <h2>Where temporary files go</h2>
+        <p>Heavy tests write temporary files. Point them at a scratch disk so they do not fill the small system temp directory. Put <code>BUILD_SCRATCH_ROOT</code> in an ignored <code>.env.just</code> file. Git does not commit that file. The <code>just</code> runner loads it only when the justfile sets <code>set dotenv-filename := ".env.just"</code>.</p>
+        <p><code>scripts/with-build-scratch</code> runs the next command. When the variable is unset, the command keeps its existing environment. When the variable is set, the wrapper creates a private directory. The name starts with <code>agent-practice-builds.</code> and ends with eight random characters. The script in this repository always uses that project name.</p>
+        <p>The wrapper exports that directory as <code>TMPDIR</code>, takes an exclusive <code>flock</code> on it, and writes a marker file named <code>.build-scratch-project</code>. It then uses <code>exec</code>, so the recipe exits with the command’s own status.</p>
+        <p>An empty or unusable root, a missing <code>flock</code>, or a failed <code>mktemp</code> stops the run with exit 1. These scripts need util-linux <code>flock</code> and have been tested on Linux only.</p>
+        <p><code>scripts/clean-build-scratch</code> takes one project name. It removes a run directory only when you own it, nobody holds its lock, and the marker contains exactly that name. Cleaning <code>acme</code> leaves runs marked <code>acme.api</code> in place.</p>
+        <p>A missing name, an empty name, or a name that contains <code>/</code> exits 2. An unset <code>BUILD_SCRATCH_ROOT</code> exits 0 and deletes nothing. A set but empty or unusable root exits 1. An unexpected <code>flock</code>, <code>cmp</code>, or <code>rm</code> failure exits with that command’s status.</p>
+        <p>A git worktree is a second checkout. <code>git worktree add</code> does not copy ignored files, so a new worktree has no <code>.env.just</code> and its builds fall back to the system temp directory with no warning. On Linux, <code>/tmp</code> can be a memory disk with a per-user quota. A few parallel test runs can fill it and stop every tool that needs a temp file.</p>
+        <p><code>scripts/copy-build-scratch-env</code> copies the setting into that worktree. <code>just install-worktree-hook</code> stores a post-checkout hook in the checkout’s own git config. The hook finds the script through the main worktree. The copy runs only for a new linked worktree, when the main <code>.env.just</code> is a regular file, the target is absent, and git ignores <code>.env.just</code> there. The hook exits 0 even when it copies nothing, so the copy cannot fail the checkout. <code>git worktree add --no-checkout</code> runs no hook. A clone made with <code>--separate-git-dir</code> has no main <code>.env.just</code> to copy.</p>
+        <p><code>scripts/wait-for-cpu</code> waits for a slot in the host-wide build queue. At most three heavy runs hold a slot by default. Jobs start in order of priority, then arrival, and only when free RAM covers the job’s estimated peak. The default peak estimate is 11 GiB. Under <code>just</code>, the slot stays held until the outermost <code>just</code> exits. A timeout never starts a job early. Pass <code>--fail-on-timeout</code> with <code>--max-wait</code> to exit 124. <code>--window</code> and <code>--poll</code> are accepted for old recipes and ignored. <code>--threshold PCT</code> also waits until the 1-minute load average is below that percent of the cores. <code>--no-queue</code> runs at once. <code>build-queue status</code> and <code>wait-for-cpu --status</code> show who holds a slot and who waits. <code>./install.sh</code> copies <code>wait-for-cpu</code>, <code>build-queue</code>, <code>build_queue.py</code>, <code>clean-scratch</code>, <code>clean_scratch.py</code>, <code>init-sidecar</code>, and <code>init_sidecar.py</code> into <code>~/.local/bin</code>. <code>just install-cpu-gate</code> installs those same helpers.</p>
+        <p><code>clean-scratch</code> reclaims stale temp and scratch directories. It reads optional <code>${XDG_CONFIG_HOME:-$HOME/.config}/agent-practice/host.toml</code>. A missing file is valid. The command then uses <code>TMPDIR</code> and <code>BUILD_SCRATCH_ROOT</code> when those variables name directories. <code>[fast_tmp]</code> may set <code>path</code>, <code>byte_watermark_pct</code>, <code>inode_watermark_pct</code>, <code>max_age_hours</code>, and the <code>skip</code> and <code>descend</code> name lists. Unset watermarks mean no pressure eviction. <code>warn_bytes_pct</code> and <code>warn_inodes_pct</code> are spill warnings and are ignored. <code>agent-ops</code> is never touched. <code>pytest-of-*</code>, <code>aoci</code>, and <code>apd-ci</code> are shared roots whose children age separately. A child that changed in the last hour stays. <code>[disk_scratch]</code> may set <code>path</code>, <code>max_age_days</code>, and <code>max_size_gb</code>. Keep those machine paths in the local file. The default is <code>--dry-run</code>. Pass <code>--apply</code> to delete. Keep shared tooling out of that host file.</p>
+        <p><code>scripts/check-live-links home</code> reports runtime paths that load code from a Git work tree. It checks <code>.config/omarchy/plugins</code>, <code>.config/systemd/user</code>, <code>.local/bin</code>, <code>.claude/skills</code>, and <code>.agents/skills</code>. It also reports unit <code>ExecStart</code> paths, editable installs, and a running <code>quickshell</code> or <code>qs</code> process. Pass <code>--repo</code> to report only targets inside that repository. The allow file <code>${XDG_CONFIG_HOME:-$HOME/.config}/agent-practice/live-links-allow.toml</code> is read only when the check uses the real home directory. The installer does not copy this helper into <code>~/.local/bin</code>.</p>
+        <p><code>setup-strict-checks</code> makes <code>test</code>, <code>typecheck</code>, <code>check</code>, and <code>ci</code> depend on <code>_wait-cpu</code>. That recipe calls <code>wait-for-cpu</code> when the program is on PATH and otherwise does nothing. Bounded <code>just fuzz</code> and <code>just test-ui-properties</code> also depend on it and stay out of <code>check</code> and <code>test</code>.</p>
+        <h2>Strict checks for each language</h2>
+        <p><code>setup-strict-checks</code> looks at the languages in the repository and connects the matching skills to <code>just check</code> and <code>just ci</code>. Each skill configures tools. It does not teach you how to write the language.</p>
+        <p>A repository with many existing findings records the count per tool. Where the tool can write a baseline, such as <code>basedpyright --writebaseline</code>, commit that file. Otherwise limit the strict paths and commit the excluded list. A check fails if that list grows.</p>
+        <p>The last step proves the gate. A deliberate error must fail it. A tool removed from PATH must fail it too.</p>
+        <ul>
+        <li><code>strict-python-checks</code> covers Ruff lint and format checks and strict basedpyright in a uv project, plus pytest. deptry and vulture are optional recipes kept out of <code>check</code>. Add them to <code>ci</code> only after they pass.</li>
+        <li><code>strict-html-checks</code> picks <code>web-app</code> or <code>epub-standard-ebooks</code>. HTML5 pages use <code>html-validate</code> and <code>lychee --offline --include-fragments</code>. Standard Ebooks XHTML uses <code>xmllint --noout --nonet</code> plus <code>xmlns:epub</code> and <code>epub:type</code>. One html-validate void-style cannot serve both profiles.</li>
+        <li><code>strict-css-checks</code> uses the same two profiles. Web CSS stays low-specificity and bans <code>!important</code>. EPUB CSS keeps contextual selectors and bans <code>position</code>, viewport units, and <code>calc</code> until reading systems are checked.</li>
+        <li><code>strict-js-checks</code> covers standalone JavaScript with <code>oxlint</code>, <code>node --check</code>, and <code>tsc --allowJs --checkJs --noEmit</code>. A tree that already has TypeScript uses <code>strict-typescript-checks</code> instead.</li>
+        <li><code>strict-cpp-checks</code> format-checks C and C++, compiles with Clang 23 <code>-Wlifetime-safety-all</code> as errors, then runs clang-tidy, clang-query, ast-grep, <code>ctest --no-tests=error</code>, and ASan plus UBSan.</li>
+        <li><code>strict-typescript-checks</code> covers a strict <code>tsconfig.json</code>, <code>tsc</code>, an ESLint flat config with typescript-eslint, and Vitest. knip is optional. Run it by hand until its configuration is clean, then decide whether to gate on it.</li>
+        <li><code>strict-rust-checks</code> covers rustfmt, pedantic Clippy, rustdoc warnings, Cargo lint tables, and <code>rust-toolchain.toml</code>. cargo-deny is an optional extra, with cargo-machete. Keep that audit out of <code>check</code>. It needs the network and an advisory database.</li>
+        <li><code>strict-shell-checks</code> covers ShellCheck and shfmt. Both infer the dialect from the shebang, the <code>#!</code> line. shfmt treats a <code>.sh</code> file with no shebang as Bash, so Bash syntax passes. A POSIX file needs a <code>sh</code> shebang, or <code>shfmt -ln posix</code>.</li>
+        <li><code>strict-qml-checks</code> covers Qt 6 <code>qmllint</code>, including import paths. Use Qt 6.8 or later. Since 6.8, warnings exit 0 unless you pass <code>--max-warnings 0</code>. Qt 6.7 and earlier reject that flag and already fail on warnings. An <code>info</code> finding, including an unused import, still exits 0. The binary is often not named <code>qmllint</code> on PATH. The recipe must find the Qt 6 binary, or use a <code>QMLLINT</code> override.</li>
+        <li><code>strict-lua-checks</code> covers <code>luac</code> or <code>luajit</code>, luacheck or selene, stylua, and lua-language-server. Name the host, such as Neovim, Hyprland, or Yazi, so the linter allows that host’s globals. <code>lua-language-server --check</code> exits 0 on findings before version 3.13.6.</li>
+        <li><code>strict-config-checks</code> covers <code>just --unstable --fmt --check</code>, actionlint, zizmor, markdownlint-cli2, <code>yamllint --strict</code>, taplo, and hadolint. Keep <code>--unstable</code> even on just 1.50 or later, because older just fails without it. Those tools check justfiles, GitHub Actions workflows, Markdown, YAML, TOML, and Dockerfiles. This repository’s own config recipe adds <code>-d relaxed</code> to yamllint. zizmor runs its online audits only when <code>GH_TOKEN</code> or <code>GITHUB_TOKEN</code> is set. A run that must stay off the network needs <code>--offline</code>.</li>
+        </ul>
+        <h3>Prove a custom lint before adopting it</h3>
+        <p>A test that only checks skill names does not prove a custom lint rule. <code>setup-strict-checks</code> replays the rule before a language skill adopts it. A passing replay is still not adoption. The worked rule id is <code>local/no-db-in-controller</code>. The diagnostic must be the sentence below, and the output must contain the rule id. The fixture formatter must print both unchanged. ESLint’s default formatter drops the final period. The phrases “Restricted import” and “architecture violation” fail the replay.</p>
+        <pre><code>Do not import a database client from a controller. Move the query into a service module and call that service from the controller.</code></pre>
+        <p>The deny case must fail with that rule id and that sentence. The repaired controller must pass. A service that imports the database client must pass. A controller that uses <code>import type</code> must pass. <code>src/controllers/orders.test.ts</code> must pass.</p>
+        <p>A missing rule, an ignore, or a bad config fails the proof. Record an allow-case failure in <code>ledger.json</code> under <code>false_positives</code> and leave <code>promoted</code> false. Keep <code>gaps</code> as <code>["dynamic-import"]</code> until a dynamic <code>import()</code> is caught. Do not copy this rule into a language skill while <code>promoted</code> is false.</p>
+        <p>From the Builds checkout, run the replay:</p>
+        <pre><code>just test discover -s tests -p test_custom_lint_replay.py</code></pre>
+        <h2>Playbooks for one working session</h2>
+        <p>These skills are instructions for one agent session in the target project. They do not open a division. They stay in that one session, except <code>local-code-review</code>. At the deep and frontier tiers, that skill runs read-only finder passes on other installed agent CLIs. When the host supports subagents, it can start those finder passes inside the session.</p>
+        <p><code>route-task</code> classifies a request that names no skill. It writes a checklist, chains the specialist skill, and requires a runtime proof before the agent may say the work is done.</p>
+        <ul>
+        <li>A bug goes to <code>bug-fix</code>.</li>
+        <li>A read-only question goes to <code>investigate</code>.</li>
+        <li>A speed change goes to <code>perf-hillclimb</code>.</li>
+        <li>Comment cleanup goes to <code>kill-comments</code>.</li>
+        <li>Test cleanup goes to <code>test-cleanup</code>.</li>
+        <li>A new behavior in one session is the feature route. The checklist names the next skill, such as <code>work-within-a-module</code> or <code>design-module-boundaries</code>.</li>
+        <li>A structural cleanup with no behavior change is the refactor route. The checklist names <code>refactor-into-modules</code> or <code>work-within-a-module</code>.</li>
+        <li>A missing runtime verification skill, or features that are not mapped yet, goes to <code>verify-setup</code>. That route uses <code>create-verification-skill</code> and <code>migrate-features</code>.</li>
+        <li>Multi-unit, multi-hour, or unattended work is handed to <code>start-project-run</code>.</li>
+        <li>Cross-project work is handed to <code>oversee</code>. <a href="ops.html">Ops</a> provides <code>start-project-run</code> and <code>oversee</code>.</li>
+        </ul>
+        <ul>
+        <li><code>bug-fix</code> reproduces a reported failure before any edit. After the fix, that same case must pass, and a regression test must cover it.</li>
+        <li><code>investigate</code> answers by inspecting the repository without editing it. The answer cites the file and the line. The working tree stays unchanged.</li>
+        <li><code>perf-hillclimb</code> measures a performance change against one repeatable baseline. Keep a change only when the same workload measures better, and revert the rest.</li>
+        <li><code>kill-comments</code> removes comments that restate the code. A public API’s requirements and effects stay. So do explanations of constraints that are not obvious. An input precondition becomes a type, a raised or returned error, or a test. It does not become an assert.</li>
+        <li><code>local-code-review</code> reviews a proposed change locally before you open it for others. Run the deterministic checks first. The tiers are fast, standard, deep, and an opt-in frontier tier. Findings name the reviewed revision. A bug fix with no new or updated fail-before and pass-after test is marked Important. So is a check-then-write race, a dropped unknown field, a missing outbound deadline, or an unbounded queue.</li>
+        <li><code>mutation-testing</code> makes a controlled change to behavior and checks whether a test catches it. That changed program is a mutant. A survivor is a mutant no test caught. Split the legal inputs into groups that do not overlap, and include the boundary values, before a diff-scoped run. When one rule covers many inputs or a history of events, write one property a person can run again. Explain each survivor, or write a stronger test. This repository uses mutmut for Python. When no tool is configured, the skill injects two or three changes by hand, requires the tests to fail on each, and reverts every change. A mutant must not stay in the working tree. Keep the recipe outside <code>just check</code>.</li>
+        <li><code>test-cleanup</code> splits a mixed suite and drops duplicates. Keep a before-and-after list of cases. A retained test must fail on each sampled fault the deleted cases caught. A suite that only passes is not enough.</li>
+        </ul>
+        <p><code>create-verification-skill</code> writes <code>.agents/skills/verify-app/SKILL.md</code> and a first <code>docs/features/</code> map. Exercise a public entry point on scratch data and record the commands and the evidence.</p>
+        <p><code>migrate-features</code> documents existing features and how to exercise them. Expect operator instructions, stable ids, and an explicit record of behavior that was not run.</p>
+        <p><code>upgrade-deps</code> adds a repeatable dependency-update recipe with project checks. <code>--check</code> previews. A separate path applies the upgrade. Outside a dated migration, each dependency has one selected version. Keep the recipe out of <code>just check</code>.</p>
+        <h2>Commands with a real exit status</h2>
+        <p>The gate, the scratch scripts, and the two Python programs below are commands. Each one passes or fails by its own exit status. An agent’s report of that command is not the result.</p>
+        <p><code>scripts/verify_features.py</code> reads <code>docs/features/*.md</code> and runs the fenced shell blocks tagged <code>verify</code> or <code>proof</code>. Each block runs in its own scratch directory. The runner records that block’s exit status. It exits 1 when a block fails, a proof file does not parse, or strict coverage finds a gap. A block that runs longer than 60 seconds counts as a failure. It exits 2 when a feature file is missing or a <code>--feature</code> id is unknown.</p>
+        <p>Blocks tagged <code>manual</code> or <code>judgment</code> are listed and not executed. An automated run cannot pretend an agent session happened.</p>
+        <p><code>just verify-features</code> passes <code>--strict-coverage</code> when you give it no other arguments, and it runs inside <code>scripts/with-build-scratch</code>. Strict coverage exits 1 when a declared feature id has neither an automated block nor an explicit manual or judgment entry. <code>--list --strict-coverage</code> reports those gaps without running the blocks.</p>
+        <p>The hook, the shell helpers, the custom-lint replay, this runner, and <code>scripts/audit_tests.py</code> have automated blocks. Installer and host registration are tested with substitute host programs in disposable home directories, plus one manual entry that needs the real host CLI.</p>
+        <p><code>scripts/audit_tests.py</code> is the static pre-check for <code>test-cleanup</code>. It does not run the tests. It scans Python, Bash, TypeScript, JavaScript, and Rust. It reports <code>monolithic-file</code> when a Python, Bash, or TypeScript/JavaScript file is over 300 lines, or when any file has over 20 tests. For Rust, a file under <code>tests/</code> counts every line. Another Rust file counts its <code>#[cfg(test)]</code> module when one exists, and the whole file when none does. It also reports <code>assertionless-test</code>, <code>sleep-flakiness</code>, and <code>tautological-assertion</code>. A finding exits 1. A missing path, or a limit below 1, exits 2. <code>--exit-zero</code> prints the findings and exits 0. <code>just test-audit</code> scans the <code>tests</code> directory. The script itself scans the current directory when you pass no path.</p>
+        <h2>Prompts a live agent session follows</h2>
+        <p>The plugin ships 26 skills. They are Markdown instructions the host loads when you ask for that work. Package tests check each skill’s name and description. They do not start Claude, Codex, Grok, or Antigravity.</p>
+        <h2>Bounded fuzzing and property UI runs</h2>
+        <p><code>fuzz-testing</code> adds a public <code>just fuzz</code> recipe with a time or iteration cap. Rust uses cargo-fuzz, proptest, or Bolero. C and C++ use libFuzzer or Google FuzzTest. Go uses <code>go test -fuzz</code>. Python uses Hypothesis. JavaScript uses <code>fast-check</code> as the primary fuzzer. <code>jazzer.js</code> is a pinned opt-in for coverage-guided parser fuzzing. Compiled binaries can use AFL++ or Radamsa. Schemathesis fuzzes OpenAPI, GraphQL, and gRPC APIs. CLI and MCP/stdio campaigns check exit codes, JSON round-trips, and JSON-RPC on stdout. A hang, a crash, or a log line on stdout fails the run. Minimize each crash, commit the seed, and replay those seeds in ordinary <code>just test</code>. The campaign itself stays out of <code>check</code> and <code>test</code>.</p>
+        <p><code>property-ui-testing</code> explores random valid UI actions and fails when an invariant breaks: uncaught errors, undo/redo, focus traps, dead-end states, repeated actions, or overflow. Web runs use <code>fast-check</code> with Playwright, or Bombadil over CDP. A TUI uses a real PTY and a virtual terminal. The TUI run sends SIGWINCH resizes, including 1x1 and 10x1. After the child exits, the virtual terminal must restore the alternate screen, cursor, mouse reporting, and cooked termios. Qt desktop runs use offscreen plus accessibility, or <code>gui-sandbox</code> when a compositor is required. On every random transition, inspect AT-SPI2 names, roles, and modal focus. Shrink a failing sequence, commit the replay, and keep <code>just test-ui-properties</code> out of the fast gate. Named journeys still belong to Architecture’s <code>verify-user-flow</code>.</p>
+        <h2>Sidecar path for an unowned app</h2>
+        <p>When the upstream checkout is not yours to edit, keep Builds files in a companion directory. That sidecar is the working directory. <code>APP_ROOT</code> names the upstream tree. Recipes still call the upstream native commands. After the gate, <code>git -C "$APP_ROOT" status --porcelain</code> stays empty. Run <code>init-sidecar &lt;upstream_repo&gt; &lt;sidecar_dir&gt;</code> to create <code>sidecar.toml</code>, a sidecar justfile, scratch wrappers, a first feature map, and the local pointer <code>&lt;git-common-dir&gt;/info/agent-practice-sidecar</code>. Linked worktrees inherit that pointer, and <code>git status</code> stays empty. Resolution order is <code>--sidecar</code> or <code>AGENT_PRACTICE_SIDECAR</code>, then that pointer, then <code>sidecar.toml</code>, then <code>[sidecars.*]</code> in <code>~/.config/agent-ops/config.toml</code>. The sidecar holds the justfile, <code>_wait-cpu</code>, scratch routing, strict-check overlays, <code>docs/features/</code>, and <code>.agents/skills/verify-app/SKILL.md</code>. A missing sidecar justfile, a missing <code>APP_ROOT</code>, or an <code>APP_ROOT</code> that is not a directory fails with a named error. A repository that already owns its justfile keeps the in-repo layout when no sidecar is configured.</p>
+        <p>The guides for task playbooks, strict checks, and project verification mark those interactive prompts as <code>judgment</code> blocks. The feature pages call the host sessions Unrun: no host session was exercised for each prompt.</p>
+        <p>The reminder hook has the same limit. On a direct pytest call it can suggest the marked recipe, with your original arguments. It does not run that recipe. The agent decides whether to follow the suggestion. The recipe’s exit status is the result, not the agent’s report of it.</p>
+        <h2>What Builds leaves to other practices</h2>
+        <h3>It does not replace Writing Code</h3>
+        <p><a href="writing-code.html">Writing Code</a> ships language plugins that tell an agent how to edit and review Python, Rust, C++, TypeScript, JavaScript, HTML, CSS, Bash, and POSIX shell. Builds does not replace those rules. A Builds recipe can run the lint or test command Writing Code already uses. The recipe does not decide ownership, types, or how a function should fail. Use both when a change needs an edit and a repeatable check. Writing Code supplies the language practice. Builds exposes the resulting commands as recipes.</p>
+        <h3>It does not supervise agents the way Ops does</h3>
+        <p><a href="ops.html">Ops</a> records a plan, starts workers, limits the files a worker may change, and keeps divisions, inboxes, and digests. Builds does not do that work. A Builds worktree is only a second checkout that needs the same scratch setting. The copy hook does not assign a unit, open an agent session, or choose a division. When a worker’s acceptance command should be a recipe, Ops runs that recipe. Builds still does not manage the worker.</p>
+        <h3>It does not treat an agent’s report as a passing test</h3>
+        <p>An agent can say a check passed. That sentence is not a result. A required gate counts as passed only when the command’s exit status is success and the relevant output is recorded. With no passing exit status, the work stays unverified. Narrower commands can diagnose a failure. Rerun the required gate afterward. <code>test-cleanup</code> needs a failure before the deletion and a pass after it. The feature runner counts a shell block’s exit status. It never counts a judgment block as that run. A custom-lint replay can exit 0 and still leave <code>promoted</code> false.</p>
+        <h2>Install Builds</h2>
+        <p>These commands apply on Linux, macOS, or WSL. Run them in a separate checkout, then open your project in a new agent session. <code>./install.sh</code> is the only installer. The scratch scripts do not register a host. A real install exits 1 without <code>flock</code> and <code>jq</code> on PATH. A dry run does not need those two tools.</p>
+        <p>Native Windows does not run <code>install.sh</code>. The script needs a POSIX shell. The source repository’s <code>docs/install.md</code> lists the host CLI commands for that case. This site’s install guide does not list those commands.</p>
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-builds.git
+cd agent-practice-builds
+./install.sh --host codex</code></pre>
+        <p>One script registers any combination of four hosts: Claude Code (<code>claude</code>), Codex (<code>codex</code>), Grok (<code>grok</code>), and Antigravity (<code>agy</code>). The example above registers Codex. Swap the name, or use the selectors below.</p>
+        <ul>
+        <li>The default, <code>--host auto</code>, registers every one of those four CLIs found on PATH and prints a skip line for each missing CLI. If none are on PATH, it exits 1 before staging, including on a dry run.</li>
+        <li><code>--host all</code>, a comma list, or repeated <code>--host</code> flags require every named CLI. One missing CLI exits 1 before anything is written.</li>
+        <li><code>--host none</code> stages the plugin and registers nobody.</li>
+        <li><code>--dry-run</code> prints the plan and writes nothing.</li>
+        <li><code>--uninstall</code> removes registrations and does not publish a new tree.</li>
+        <li><code>-h</code> and <code>--help</code> print usage and exit 0. Any other argument exits 2. A positional host name still works and prints a deprecation warning.</li>
+        </ul>
+        <p>Staging writes one directory under <code>${XDG_DATA_HOME:-$HOME/.local/share}/agent-practices/agent-practice-builds/versions/</code>. The directory name is a Git tree hash of the plugin and the marketplace manifests. A lock keeps two installs from publishing at once.</p>
+        <p>Claude Code and Codex register that staged marketplace. Its name is <code>agent-practice-builds-local</code>. Grok installs the staged <code>plugin/</code> directory with <code>--trust</code>. Antigravity validates and installs a staged bundle that keeps its own hook manifest and drops <code>hooks/hooks.json</code>.</p>
+        <p>For Codex, the installer then runs <code>agent-ops trust-codex-hooks --plugin agent-practice-builds@agent-practice-builds-local</code> when that flag exists. A missing or older helper prints one warning and the install continues. A trust command that runs and fails exits 1.</p>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--dry-run</code>, <code>--uninstall</code>.</p>
+        <h2>Project inputs</h2>
+        <p>The source of truth is the current CI job, the native test configuration, and the repository instructions. Preserve setup, environment, arguments, and working directory when you wrap an existing command.</p>
+        <p>Hand each command on with its working directory, its environment, the file it came from, whether it is required, and the result you expect. After it runs, record the exit status. Passed, failed, unavailable, and absent are different. A required gate with no passing result leaves the work unverified.</p>
+        <h2>Apply it to a repository</h2>
+        <p>Install <code>just</code> and the project’s existing test dependencies. Commit the reviewed <code>justfile</code>. If workers need separate build directories, put <code>BUILD_SCRATCH_ROOT</code> in an ignored <code>.env.just</code>. Add <code>set dotenv-filename := ".env.just"</code> to the justfile so <code>just</code> loads that file. Route supported outputs to the <code>BUILD_SCRATCH_ROOT</code> directory.</p>
+        <p>In a fresh clone of Builds itself, install mise first. mise reads <code>mise.toml</code> and installs the pinned binaries. Run <code>mise trust</code> before <code>mise install</code>, because mise ignores an untrusted <code>mise.toml</code>. That install provides shfmt, ShellCheck, taplo, markdownlint-cli2, and yamllint.</p>
+        <p><code>agent-practice-docs</code> and <code>agent-practice-sprawl</code> are commands from the Agent Practice Docs and Agent Practice Sprawl repositories. Install them and put them on PATH with <code>uv</code>, then run <code>just ci</code>. uv installs Ruff, basedpyright, pytest, and mutmut from <code>uv.lock</code> on first use.</p>
+        <h2>Standalone and with Ops</h2>
+        <p>Run the recipe yourself to reproduce CI. Ops is an optional scheduler that gives agents work and checks whether it finished. Use the same recipe as the worker’s acceptance command and run the full suite on the combined result.</p>
+        <h2>What ships</h2>
+        <p>The plugin is 26 skills plus a hook, <code>plugin/hooks/remind.py</code>. The host calls this hook before a shell command runs. That host event is named <code>PreToolUse</code>. The hook needs Python 3.10 or later. The Builds repository’s own tests need Python 3.12 or newer. The hook is checked against that 3.10 minimum.</p>
+        <p>The same hook now denies a raw suite run. It treats pytest, vitest, ctest, shellspec, <code>cargo test|build|clippy</code>, <code>npm</code> or <code>pnpm test</code>, and <code>go test</code> as raw unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. If a parent justfile has <code>test</code>, <code>ci</code>, or <code>check</code>, the deny text is “Run just test or just ci; prefix a targeted run with wait-for-cpu.” If there is no such justfile, <code>wait-for-cpu</code> is on PATH, and the run is not a targeted file or test name, the deny text is “Prefix this suite with wait-for-cpu.” Set <code>AGENT_PRACTICE_BUILDS_ALLOW_RAW_TEST=1</code> to skip that deny. A compound shell line is left alone.</p>
+        <p>The hook still suggests a recipe for a plain pytest call. It drops a leading <code>uv run</code>, and it treats <code>python -m pytest</code> and <code>python3 -m pytest</code> as pytest. A line break gets no suggestion. So does any of these characters: <code>; &amp; | &lt; &gt; ( ) ` $ * ? [ ] # ~ \</code>. For example, <code>pytest tests/test_*.py</code> gets no suggestion because of <code>*</code>. A help flag or a version flag also gets no suggestion. It reads the first <code>justfile</code>, <code>Justfile</code>, or <code>.justfile</code> in the call’s directory. Exactly one <code># agent-practice-builds: pytest</code> marker must sit above one recipe whose only parameter is variadic, such as <code>test *args:</code>. A <code>[doc]</code> attribute may sit between the marker and the recipe. <code>test path *args:</code> and <code>test +args:</code> do not match. Two matching recipes suppress the suggestion. The hook does not run the command. Antigravity delivers the saved suggestion on the next model call in that conversation.</p>
+        <p><code>scripts/perf_hillclimb.py</code> records a measured baseline, evaluates a candidate, compares two commands, and prints a report. <code>scripts/review_harness.py</code> prepares a review, records a round, prints status, and resets the branch state. Those eight subcommands are listed below.</p>
+        <p>The installer copies these helpers into <code>~/.local/bin</code>: <code>wait-for-cpu</code>, <code>build-queue</code>, <code>build_queue.py</code>, <code>clean-scratch</code>, <code>clean_scratch.py</code>, <code>init-sidecar</code>, and <code>init_sidecar.py</code>. <code>with-build-scratch</code> redirects supported outputs. <code>clean-build-scratch</code> removes scratch outputs. <code>copy-build-scratch-env</code> carries settings into another checkout. <code>wait-for-cpu</code> waits for a queue slot before a heavy check. <code>clean-scratch</code> previews or reclaims stale temp and scratch directories from optional <code>host.toml</code> settings. <code>init-sidecar</code> scaffolds a companion build directory. <code>scripts/check-live-links</code> stays in the Builds checkout. Two Python programs sit with the helpers: <code>scripts/verify_features.py</code> runs the fenced proofs, and <code>scripts/audit_tests.py</code> audits tests without running them.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>agent-practice-builds</code></dt>
+        <dd>Find the project’s actual checks and make them repeatable for contributors.</dd>
+        <dt><code>bug-fix</code></dt>
+        <dd>Reproduce a reported failure and verify the fix against the original case.</dd>
+        <dt><code>create-verification-skill</code></dt>
+        <dd>Write project-specific instructions an agent can follow to prove the product works.</dd>
+        <dt><code>investigate</code></dt>
+        <dd>Answer a question by inspecting the repository without editing it.</dd>
+        <dt><code>kill-comments</code></dt>
+        <dd>Remove redundant comments while preserving explanations maintainers need.</dd>
+        <dt><code>local-code-review</code></dt>
+        <dd>Review a proposed change locally before opening it for others.</dd>
+        <dt><code>migrate-features</code></dt>
+        <dd>Document existing features and how to exercise them.</dd>
+        <dt><code>mutation-testing</code></dt>
+        <dd>Make a controlled change to behavior and see whether the test catches it.</dd>
+        <dt><code>perf-hillclimb</code></dt>
+        <dd>Measure a performance change against a repeatable baseline.</dd>
+        <dt><code>route-task</code></dt>
+        <dd>Choose a workflow that fits the requested investigation, fix or implementation.</dd>
+        <dt><code>setup-strict-checks</code></dt>
+        <dd>Add project-wide checks and connect them to CI.</dd>
+        <dt><code>strict-config-checks</code></dt>
+        <dd>Validate build recipes, workflows and configuration files.</dd>
+        <dt><code>strict-lua-checks</code></dt>
+        <dd>Set up lint and format checks for Lua.</dd>
+        <dt><code>strict-python-checks</code></dt>
+        <dd>Configure Python formatting, lint and type checking.</dd>
+        <dt><code>strict-qml-checks</code></dt>
+        <dd>Check QML interface files using the project’s Qt tooling.</dd>
+        <dt><code>strict-rust-checks</code></dt>
+        <dd>Configure Rust formatting, compiler and Clippy checks.</dd>
+        <dt><code>strict-shell-checks</code></dt>
+        <dd>Check shell syntax, formatting and portability for the project’s shell dialect.</dd>
+        <dt><code>strict-typescript-checks</code></dt>
+        <dd>Configure TypeScript type checking and lint for the package.</dd>
+        <dt><code>test-cleanup</code></dt>
+        <dd>Split mixed test files and drop duplicates, and keep a test that fails on each sampled fault the deleted cases caught.</dd>
+        <dt><code>upgrade-deps</code></dt>
+        <dd>Add a repeatable dependency-update recipe with project checks.</dd>
+        <dt><code>fuzz-testing</code></dt>
+        <dd>Add a bounded <code>just fuzz</code> recipe, replay minimized crash seeds in <code>just test</code>, and choose cargo-fuzz, Bolero, FuzzTest, <code>go test -fuzz</code>, AFL++, Radamsa, Schemathesis, Hypothesis, <code>fast-check</code>, or pinned <code>jazzer.js</code>.</dd>
+        <dt><code>property-ui-testing</code></dt>
+        <dd>Explore random valid UI actions, wire a bounded <code>just test-ui-properties</code> recipe, drive a TUI through a PTY and virtual terminal, and shrink a failing sequence to a committed replay.</dd>
+        <dt><code>strict-cpp-checks</code></dt>
+        <dd>Check C or C++ with Clang 23 <code>-Wlifetime-safety-all</code>, clang-tidy, clang-format, clang-query, ast-grep, ctest, and sanitizers.</dd>
+        <dt><code>strict-css-checks</code></dt>
+        <dd>Check <code>web-app</code> or <code>epub-standard-ebooks</code> CSS with Stylelint 18 or later, Biome, or a profile that keeps low-specificity web rules off Standard Ebooks stylesheets.</dd>
+        <dt><code>strict-html-checks</code></dt>
+        <dd>Check web-app HTML5 or epub-standard-ebooks XHTML5 with a matching validator profile, including xmllint, html-validate, <code>lychee --offline --include-fragments</code>, ast-grep, or optional vnu.</dd>
+        <dt><code>strict-js-checks</code></dt>
+        <dd>Check standalone vanilla JavaScript with oxlint, <code>node --check</code>, <code>tsc --allowJs --checkJs --noEmit</code>, or HTML script extraction, including the boundary with <code>strict-typescript-checks</code>.</dd>
+        </dl>
+        <h3>Command reference</h3>
+        <dl>
+        <dt><code>baseline</code></dt><dd>Capture a clean N-run baseline and persist hillclimb state.</dd>
+        <dt><code>compare</code></dt><dd>Run a one-shot N-run A/B comparison of two commands.</dd>
+        <dt><code>evaluate</code></dt><dd>Benchmark candidate against baseline, keep winners, auto-revert non-winners.</dd>
+        <dt><code>prepare</code></dt><dd>Compute diff stats, tier, base-branch pinned rules, and next state transition.</dd>
+        <dt><code>record</code></dt><dd>Record a review round and update HEAD-bound state.</dd>
+        <dt><code>report</code></dt><dd>Print a Markdown or JSON summary table of kept and reverted iterations.</dd>
+        <dt><code>reset</code></dt><dd>Delete the persisted review state file for the current branch.</dd>
+        <dt><code>status</code></dt><dd>Inspect current HEAD verdict against persisted review state.</dd>
+        <dt><code>home</code></dt><dd>Report live runtime paths that load code from a Git work tree.</dd>
+        <dt><code>surfaces</code></dt><dd>Exit 1 when the repo has a built-in live-surface path.</dd>
+        <dt><code>verify</code></dt><dd>Check that a change has the sandbox-install receipts it needs.</dd>
+        </dl>
+        <p><a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-builds">Source repository ↗</a></p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
+      </article>
+    </main>
+    <!-- Distinct ending so this page does not copy the Docs page footer. -->
+    <!-- Builds footer starts here. -->
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

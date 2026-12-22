@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Follow three developer workflows · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
+        >
+        <nav aria-label="Main">
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="ops-and-garden.html">Run Ops and Garden</a>. Next:
+        <a href="../index.html#directory">the directory</a>.
+      </p>
+      <article>
+        <p class="eyebrow">Guide 5 of 5 · End-to-End Examples</p>
+        <h1>Follow three developer workflows</h1>
+        <p class="intro">
+          Workflows 1 and 2 run standalone in a normal terminal on one work
+          repo. Workflow 3 needs Ops and Herdr for parallel workers and the
+          Garden feedback loop. Pick the scenario closest to your day.
+        </p>
+
+        <h2>
+          Workflow 1: Fix a bug in one session
+          <span class="badge">Standalone</span>
+        </h2>
+        <p>
+          Your team’s CSV importer duplicates rows if the process crashes
+          halfway through and gets restarted. You are working solo in your
+          normal terminal with Claude Code or Codex. This path needs no Ops,
+          no Herdr, and no extra setup. The recovery case is three rows in,
+          kill after row one, restart to three unique rows.
+        </p>
+
+        <div class="compare">
+          <div class="card card-before">
+            <h3>What usually goes wrong</h3>
+            <p>
+              You paste the bug report into your agent. It edits
+              <code>checkpoint.py</code>, adds a mocked unit test, and announces
+              <em>“Fixed! 15 tests passed.”</em> When you test the real CLI on
+              a 3-row CSV, it still writes 4 rows.
+            </p>
+          </div>
+          <div class="card card-after">
+            <h3>What happens with Builds and Writing Code</h3>
+            <p>
+              The <a href="../tools/builds.html">Builds</a>
+              <code>bug-fix</code> skill forces the agent to reproduce the exact
+              4-row failure through the real CLI before editing a single line of
+              code. Then it proves the same command now produces 3 unique rows
+              and passes <code>just check</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="terminal-block">
+          <div class="block-label">Step-by-step screen transcript</div>
+          <pre># 1. Reproduce BEFORE touching code (3-row fixture, kill after row 1, restart)
+$ uv run csv-importer import fixtures/three-rows.csv --interrupt-after 1
+Saved 1 row, interrupted as requested.
+$ uv run csv-importer import fixtures/three-rows.csv --resume
+Imported remaining rows. Total rows in DB: 4   &lt;-- BUG REPRODUCED (expected 3)
+
+# 2. Agent fixes checkpoint offset in src/storage/checkpoint.py and adds a
+#    regression test using your language skill (Writing Code)
+
+# 3. Re-run the exact same real-CLI repro + focused test + full project gate
+$ uv run csv-importer import fixtures/three-rows.csv --interrupt-after 1 --reset
+$ uv run csv-importer import fixtures/three-rows.csv --resume
+Imported remaining rows. Total rows in DB: 3   &lt;-- VERIFIED (3 unique rows)
+
+$ just test -k restart
+======================= 2 passed in 0.14s =======================
+$ just check
+======================= 16 passed in 0.45s =======================
+All checks passed!</pre>
+        </div>
+        <p>
+          Your teammate sees one small checkpoint diff, one regression test,
+          the exact before and after row counts (<code>4 → 3</code>), and one
+          command they can re-run locally: <code>just check</code>. If the fix
+          grows into a new product feature, such as adding a Resume button in a
+          UI, capture the expected behavior with
+          <a href="../tools/intake.html">Intake</a> and
+          <a href="../tools/architecture.html">Architecture</a> before changing
+          the UI. See also <a href="../tools/writing-code.html">Writing Code</a>.
+        </p>
+
+        <h2>
+          Workflow 2: Onboard an existing work repo while shipping a change
+          <span class="badge">Standalone</span>
+        </h2>
+        <p>
+          You joined a messy repo. The working test invocation is buried inside
+          a 200-line CI script. Nobody remembers which folder owns database
+          code. Every new coding-agent session has to be hand-held from
+          scratch. This path is still standalone.
+        </p>
+        <div class="diagram-block">
+          <div class="block-label">30-minute repo onboarding sequence</div>
+          <pre>CI YAML ──▶ 1. Wrap real test command in `justfile` (`just check`)
+        ──▶ 2. Snapshot current folders with `agent-practice-sprawl init`
+        ──▶ 3. Index your restart design decision with `agent-practice-docs`
+        ──▶ 4. Save the reopen-and-count proof in `.agents/skills/verify-app/SKILL.md`
+        ──▶ 5. Open a BRAND-NEW agent session to prove zero hand-holding works</pre>
+        </div>
+        <div class="terminal-block">
+          <div class="block-label">What you run and observe</div>
+          <pre># Wrap CI check, snapshot structure, and index docs
+$ just check
+PASS (matches CI)
+
+$ agent-practice-sprawl init &amp;&amp; agent-practice-sprawl check --no-update
+OK: 0 boundary violations, 0 budget regressions vs baseline.
+
+$ agent-practice-docs context-init --repo .
+$ git add AGENTS.md CLAUDE.md AGENT-PRACTICE-DOCS.md agent-practice-docs.toml docs/
+$ agent-practice-docs reindex --repo . &amp;&amp; agent-practice-docs check --strict --repo .
+PASS: 5 documents checked, 0 broken links.</pre>
+        </div>
+        <div class="callout">
+          <p class="callout-title">Open a brand-new session</p>
+          <p>
+            Close your terminal, open a fresh coding-agent session with zero
+            chat history, and ask:
+            <em
+              >“Which module owns import checkpoints, why does it work that way,
+              and how do we verify restart recovery?”</em
+            >
+            Success means the fresh session searches indexed Docs, names the
+            <code>storage</code> module from
+            <code>agent-practice-sprawl.toml</code>, runs
+            <code>just check</code>, and executes the reopen-and-count proof
+            from <code>verify-app</code> using only files committed in the repo.
+            See
+            <a href="apply-to-repo.html">Adopt the suite in a repository</a> for
+            every step in detail.
+          </p>
+        </div>
+
+        <h2>
+          Workflow 3: Run parallel workers in Ops and close the Garden loop
+          <span class="badge badge-ops">Ops + Herdr</span>
+        </h2>
+        <p>
+          Your division has two approved tasks ready in the same repository. One
+          is a checkpoint recovery fix in <code>storage</code>. The other is a
+          documentation update in <code>manual</code>. Last week two workers
+          wasted time because a test fixture file was missing in fresh
+          checkouts.
+        </p>
+
+        <div class="diagram-block">
+          <div class="block-label">Parallel execution and Garden feedback loop</div>
+          <pre>Division supervisor (`plat:ovr` in Herdr)
+  │  reads docs/plans/run.md (max_workers: 2)
+  │
+  ├──▶ Worker 1 (`storage` worktree) ──▶ implements fix + runs `just test-restart`
+  │         └─ hits product question? ──▶ files `decision` brief (doesn't stall Worker 2!)
+  │
+  └──▶ Worker 2 (`manual` worktree)  ──▶ updates docs + runs `just check-docs`
+            └─ commits clean branch ────▶ files `info` brief with link-check receipt
+  │
+  ▼  Ops merge after gate: pass + full `just check` on combined branch
+  │
+  ▼  `agent-ops garden` spots recurring "missing fixture" failure from last week
+  │
+  ▼  Add automatic fixture generation to `just test-restart` (Layer 1/3 fix)
+     ──▶ Next week's workers succeed from a clean checkout with zero manual setup</pre>
+        </div>
+
+        <div class="terminal-block">
+          <div class="block-label">Watch the run, integration, and Garden cycle</div>
+          <pre># 1. Supervisor starts the bounded batch from the repo root
+$ agent-ops start 1h "Recovery fix and manual update" --plan docs/plans/run.md --tick
+Tick spawned 2 parallel workers in plat:ao:
+  - recovery (worktree .worktrees/u-recovery, module: storage)
+  - guide    (worktree .worktrees/u-guide,    module: manual)
+
+# 2. Both finish and file structured briefs; Ops merges after gate: pass
+$ agent-ops brief list
+b-201  [info]      csv-importer  guide passed just check-docs (commit 4e1b902)
+b-202  [decision]  csv-importer  Should --resume skip malformed lines or abort?
+b-203  [info]      csv-importer  recovery passed just test-restart: 3 rows (commit 8a7c41d)
+
+# 3. Combined branch passes the full CI recipe; handoff is marked done
+$ just check
+PASS: 18 tests, Sprawl OK, Docs OK
+
+# 4. Run Garden after the batch to eliminate recurring friction
+$ agent-ops garden
+Wrote ~/.local/state/agent-ops/garden/latest.md
+# Recurring issue flagged (3x): workers failed when fixtures/three-rows.csv
+# was absent in fresh worktrees.
+
+# 5. Fix at the lowest deterministic layer: make `just test-restart` create the
+#    fixture automatically in a temp scratch directory, then prove it in a clean checkout.
+$ just test-restart
+Created fresh 3-row fixture in scratch dir -&gt; interrupt/resume -&gt; 3 rows OK.</pre>
+        </div>
+        <p>
+          Instead of writing another sentence in <code>AGENTS.md</code> telling
+          workers to create a fixture by hand, Garden surfaced the repeating
+          failure and turned it into a deterministic command inside the
+          <code>justfile</code>. Every future developer and worker gets a
+          reliable test automatically. See
+          <a href="ops-and-garden.html">Run Ops and Garden</a> for full setup
+          and commands.
+        </p>
+        <p>
+          Next, open a practice from the
+          <a href="../index.html#directory">directory</a>, or return to
+          <a href="install.html">Install the practices</a> if the tools are not
+          on this machine yet.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

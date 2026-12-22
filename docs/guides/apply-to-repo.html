@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adopt the suite in a repository · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
+        >
+        <nav aria-label="Main">
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="install.html">Install the practices</a>. Next:
+        <a href="standalone-vs-ops.html">Choose standalone or Ops</a>.
+      </p>
+      <article>
+        <p class="eyebrow">Guide 2 of 5 · Single-Repo Adoption</p>
+        <h1>Adopt the suite in a repository</h1>
+        <p class="intro">
+          Steps 1 through 6 work in one terminal with no orchestration. You can
+          stop after any step and keep the files you already committed.
+        </p>
+
+        <h2>What files get added to your repository</h2>
+        <p>
+          Imagine you are adding the suite to an existing Python CSV importer
+          repo called <code>csv-importer</code>. Here is the exact set of files
+          you end up with if you complete Steps 1–5. Every file is plain text
+          you can read in a pull request. Local scratch and cleanup paths stay
+          in <code>~/.config/agent-practice/host.toml</code>. They do not
+          belong in this tree.
+        </p>
+        <div class="tree-block">
+          <div class="block-label">Exact repository tree after Steps 1–5</div>
+          <pre>csv-importer/
+├── justfile                              # Step 1: exact check &amp; test commands (humans, agents, CI)
+├── agent-practice-sprawl.toml            # Step 2: module names, size budgets, allowed imports
+├── .agent-practice-sprawl/
+│   └── baseline.json                     # Step 2: committed snapshot of today's measurements
+├── AGENTS.md                             # Step 3: short entry instructions for any coding agent
+├── CLAUDE.md -&gt; AGENTS.md                # Step 3: symlink so Claude Code reads the same file
+├── agent-practice-docs.toml              # Step 3: where your repo's Markdown docs live
+├── .agent-practice-docs/                 # Step 3: GITIGNORED local search index
+├── .agents/
+│   └── skills/
+│       └── verify-app/
+│           └── SKILL.md                  # Step 5: exact steps to run &amp; verify the real app
+├── docs/
+│   ├── adr/
+│   │   └── 0001-checkpoint-recovery.md   # Step 3: searchable design decisions
+│   └── features/
+│       └── import-recovery.md            # Step 5: observable user-facing feature behavior
+└── src/
+    ├── cli/
+    └── storage/</pre>
+        </div>
+
+        <h2>Step 1. Give humans, agents, and CI one command to run</h2>
+        <p>
+          <strong>The problem:</strong> Your CI workflow runs tests with three
+          specific flags and an environment variable, while your coding agent
+          guesses plain <code>pytest</code> and misses failures.
+        </p>
+        <p>
+          <strong>The fix:</strong> Put that exact CI command into a
+          <code>justfile</code> at your repo root. <code>just</code> is a tiny
+          command runner (like <code>make</code>, without tab-indentation bugs
+          or stale file-timestamp rules). Open your CI config, copy the real
+          command into a <code>justfile</code> (or ask
+          <a href="../tools/builds.html">Builds</a> to draft it for you), and
+          point CI at <code>just check</code>.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">justfile (committed at repo root)</div>
+          <pre># agent-practice-builds: pytest
+test *args:
+    uv run pytest {{args}}
+
+check:
+    uv run pytest
+    uv run ruff check src tests</pre>
+        </div>
+        <div class="terminal-block">
+          <div class="block-label">What you see in your terminal</div>
+          <pre>$ just check
+uv run pytest
+======================= 14 passed in 0.42s =======================
+uv run ruff check src tests
+All checks passed!</pre>
+        </div>
+        <p>
+          Now every developer, coding agent, and CI runner uses the exact same
+          entry point. The optional <code># agent-practice-builds: pytest</code>
+          comment lets the Builds hook remind your agent to run
+          <code>just test -k restart</code> instead of raw <code>pytest</code>
+          when it tries to filter tests.
+        </p>
+
+        <h2>Step 2. Snapshot your current module boundaries with Sprawl</h2>
+        <p>
+          <strong>The problem:</strong> Coding agents take shortcuts. They
+          import database internals straight from a CLI file, or grow a
+          200-line helper into a 1,200-line catch-all module.
+        </p>
+        <p>
+          <strong>The fix:</strong> Run
+          <a href="../tools/sprawl.html">Sprawl</a> once to measure your current
+          codebase and save that snapshot as a baseline. It does not force you
+          to clean up old legacy code on day one; instead, it stops new patches
+          from making things worse or crossing boundaries you explicitly forbid.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Initialize and verify Sprawl in your repo</div>
+          <pre>$ agent-practice-sprawl init
+Measured 2 modules (cli, storage) across 18 files.
+Wrote agent-practice-sprawl.toml
+Wrote .agent-practice-sprawl/baseline.json
+
+$ agent-practice-sprawl check --no-update
+OK: 0 boundary violations, 0 budget regressions vs baseline.</pre>
+        </div>
+        <p>
+          Open <code>agent-practice-sprawl.toml</code>, confirm the module names
+          (for example <code>cli</code> and <code>storage</code>) and which
+          folders may import which, then commit both
+          <code>agent-practice-sprawl.toml</code> and
+          <code>.agent-practice-sprawl/baseline.json</code>. Next time an agent
+          introduces a forbidden import, the check fails immediately and names
+          the exact file and line:
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Sample failure caught before code review</div>
+          <pre>$ agent-practice-sprawl check --no-update
+FAIL boundary: src/storage/checkpoint.py imports cli.prompts
+  Rule: module `storage` may not import `cli` (see agent-practice-sprawl.toml)</pre>
+        </div>
+
+        <h2>Step 3. Make written decisions searchable by terminal and agent</h2>
+        <p>
+          <strong>The problem:</strong> Important “why we built it this way”
+          notes sit buried in random Markdown files or old pull requests, so
+          fresh coding-agent sessions never see them.
+        </p>
+        <p>
+          <strong>The fix:</strong> Initialize
+          <a href="../tools/docs.html">Docs</a> in your repo. It scaffolds a
+          small doc structure, builds a local gitignored search index, checks
+          for broken internal links, and exposes the exact same search to your
+          coding agent over MCP.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Scaffold, index, and search project docs</div>
+          <pre>$ agent-practice-docs context-init --repo .
+Created AGENTS.md, CLAUDE.md, AGENT-PRACTICE-DOCS.md, agent-practice-docs.toml
+
+# Review the generated files and `git add` the authored Markdown you want indexed
+$ git add AGENTS.md CLAUDE.md AGENT-PRACTICE-DOCS.md agent-practice-docs.toml docs/
+
+$ agent-practice-docs reindex --repo .
+Indexed 6 documents (0 errors).
+
+$ agent-practice-docs check --strict --summary --repo .
+PASS: 6 documents checked, 0 broken links, 0 missing frontmatter fields.
+
+$ agent-practice-docs search import --repo . --limit 3
+1. docs/adr/0001-checkpoint-recovery.md  — Resume interrupted CSV imports
+2. docs/features/import-recovery.md      — Crash and resume behavior</pre>
+        </div>
+        <p>
+          Run <code>context-init</code> from the Git work-tree root. A
+          subdirectory is refused, and the command names the root to use.
+          Pass <code>--allow-non-git</code> only for a directory that is not a
+          Git repository.
+        </p>
+        <p>
+          Open your coding agent at the repo root and ask it to search for
+          <code>import</code> using the registered Docs MCP server. Confirm it
+          returns the exact same document paths you just saw in your shell.
+        </p>
+
+        <h2>Step 4. Wire language checks to your project gate</h2>
+        <p>
+          If you installed <a href="../tools/writing-code.html">Writing Code</a>
+          for your repo’s language, such as Python or Rust, its coding and
+          review skills discover your <code>justfile</code> check command. That
+          command is your <strong>project gate</strong>. The skills run it
+          before declaring an edit done.
+        </p>
+        <p>
+          Before the first edit, ask the agent:
+          <em
+            >“Show me which project gate command you will run for this
+            change.”</em
+          >
+          In a monorepo, if it picks a slow repo-wide command when you only want
+          one package checked, declare the intended package command in the
+          language conventions file so every future session runs the fast,
+          correct gate.
+        </p>
+
+        <h2>Step 5. Write down how to prove the real app works</h2>
+        <p>
+          <strong>The problem:</strong> Unit tests often mock away the exact
+          file system, database, or CLI wiring where real bugs hide. An agent
+          can pass every unit test while the real program is still broken.
+        </p>
+        <p>
+          <strong>The fix:</strong> Ask your agent to run the Builds
+          <code>create-verification-skill</code> skill to create
+          <code>.agents/skills/verify-app/SKILL.md</code>, and
+          <code>migrate-features</code> to document real user-facing behaviors
+          in <code>docs/features/</code>.
+        </p>
+        <div class="callout">
+          <p class="callout-title">What goes inside verify-app/SKILL.md</p>
+          <p>
+            Write the exact user action that proves the feature works end to
+            end. For our CSV importer: name the 3-row input file, run the real
+            CLI command, interrupt it after row 1 is saved, re-run the CLI, and
+            verify the output database has exactly 3 unique rows, not 4. Record
+            the observed output as proof, and note any check that could not run,
+            such as a network-dependent step.
+          </p>
+        </div>
+
+        <h2>Step 6. Turn rough bug reports into testable backlog items</h2>
+        <p>
+          When the next feature request or bug report arrives, ask
+          <a href="../tools/intake.html">Intake</a> to run a short requirements
+          interview. It writes a readable record that links the observation to a
+          concrete acceptance example: input, action, and expected output. The
+          person who owns the code grooms the backlog before anyone starts
+          editing. Once accepted, a small item goes straight into a normal local
+          coding session.
+        </p>
+
+        <h2>How the checks catch a skipped rule</h2>
+        <p>
+          A written reminder is easy to miss. The suite moves the same rule into a command that exits nonzero. The three layers below are the check stack a repository can run. Garden’s later guardrail ladder is a different ranking of how to replace prose. This section is the runtime stack.
+        </p>
+        <ul>
+          <li>
+            <strong>Layer 1, hooks and fast AST or lint gates:</strong> Builds <code>PreToolUse</code> denies a raw <code>pytest</code>, <code>vitest</code>, <code>ctest</code>, <code>cargo test</code>, or <code>go test</code> unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. Writing Code after-edit hooks run the language’s fast checker, such as Ruff, oxlint, or <code>html_fast_check.py</code>. Ops <code>PreToolUse</code> and <code>PostToolUse</code> hold a write that left the approved scope.
+          </li>
+          <li>
+            <strong>Layer 2, the repository gate:</strong> <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits for a slot in the host-wide build queue. Scratch routing sends heavy temp files to <code>BUILD_SCRATCH_ROOT</code>. A missing tool fails the recipe.
+          </li>
+          <li>
+            <strong>Layer 3, runtime proof:</strong> <code>verify-app</code> drives the real program. Bounded <code>just fuzz</code> and <code>just test-ui-properties</code> stay out of the fast gate. A crash seed is minimized, committed, and replayed in ordinary <code>just test</code>.
+          </li>
+        </ul>
+        <p>
+          Concrete moves from prose to code: “run the same tests as CI” became the marked <code>just test</code> recipe; “do not import across modules” became a Sprawl boundary fail; “the restart must keep three rows” became a <code>just test-restart</code> recipe that kills the real CLI and asserts the count.
+        </p>
+
+        <h2>Step 7. Optional: Add Ops only when you want parallel workers</h2>
+        <p>
+          <strong>You can stop right here.</strong> A solo developer or a team
+          working one task per terminal never needs Step 7.
+        </p>
+        <p>
+          Add <a href="ops-and-garden.html">Ops and Garden</a> later only when
+          you have multiple independent backlog items ready at once and want
+          separate coding agents editing isolated Git worktrees in parallel,
+          using your Sprawl module names to keep writers out of each other’s
+          way and your <code>just</code> recipes as each worker’s completion
+          check.
+        </p>
+        <p>
+          Not sure whether you need Ops yet? Read
+          <a href="standalone-vs-ops.html">Choose standalone or Ops</a>.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

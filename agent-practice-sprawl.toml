@@ -1,0 +1,131 @@
+[growth]
+mode = "enforce"
+dup_min_lines = 8
+source = [
+  "install-suite.sh",
+  "suite-doctor.sh",
+  "scripts/**/*.py",
+  "suite-manifest.json",
+  "docs/**/*.html",
+  "docs/**/*.css",
+  "docs/features/**/*.md",
+  ".agents/skills/verify-app/**",
+]
+tests = ["tests/**/*.bash", "tests/**/*.py"]
+generated = []
+vendor = []
+
+[hygiene]
+require_files = ["README.md"]
+pytest_timeout = false
+max_unpushed_commits = 30
+max_root_source_files = 2
+
+[layers]
+order = ["app", "manual"]
+
+[[module]]
+name = "doctor"
+paths = ["suite-doctor.sh"]
+tests = ["tests/test_suite_doctor.bash"]
+budget_lines = 1609
+reason = "Suite doctor health checker and tests after s1 live-links on 2026-12-14, measured 1399 lines plus 15%; grant b-20261214-0550-0a1d."
+owns = "Check host plugin registries, staged hashes, symlinks, and Antigravity plugin bundles."
+may_import = []
+public = []
+external = []
+layer = "app"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "manual-sync"
+paths = ["scripts/check_manual_sync.py"]
+tests = ["tests/test_manual_sync.py"]
+budget_lines = 1998
+reason = "Manual inventory checker and fixture tests, measured together with 15% headroom."
+owns = "Compare the suite manual and manifest with the skills, commands and installer options in sibling checkouts."
+may_import = []
+public = []
+external = []
+layer = "app"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "tests"
+paths = ["tests/**"]
+budget_lines = 945
+reason = "Installer behavior tests on 2026-12-11, measured lines plus 15%."
+
+[[module]]
+name = "installer"
+tests = ["tests/test_install_suite.bash"]
+paths = ["install-suite.sh", "suite-manifest.json"]
+budget_lines = 891
+reason = "Suite installer and manifest on 2026-12-11, measured lines plus 15%."
+owns = "Read the suite manifest and install, plan, or uninstall the selected practices."
+may_import = []
+public = []
+external = []
+layer = "app"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "manual-home"
+paths = ["docs/index.html", "docs/style.css"]
+budget_lines = 1179
+reason = "Home page and shared stylesheet on 2026-12-11, measured lines plus 15%."
+owns = "Present the suite home page and the shared manual stylesheet."
+may_import = []
+public = []
+external = []
+layer = "manual"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "manual-guides"
+paths = ["docs/guides/**"]
+budget_lines = 1951
+reason = "Five developer guides on 2026-12-11, measured lines plus 15%."
+owns = "Explain install, repository adoption, standalone or Ops, garden, and workflows."
+may_import = []
+public = []
+external = []
+layer = "manual"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "manual-directory"
+paths = ["docs/tools/**"]
+budget_lines = 2521
+reason = "Ten practice pages after the December 11 manual expansion, 2192 measured lines plus 15%."
+owns = "Describe each of the ten practices in the suite directory."
+may_import = []
+public = []
+external = []
+layer = "manual"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "verify-app"
+paths = [".agents/skills/verify-app/**", "docs/features/**"]
+budget_lines = 458
+reason = "Feature map including manual sync and the offline browser driver, measured lines plus 15%."
+owns = "Map shipped features to verification steps and check manual pages in Chromium."
+may_import = []
+public = []
+external = ["playwright"]
+layer = "app"
+consumers = []
+exceptions = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Every measured source file belongs to the installer, the manual, or verification."

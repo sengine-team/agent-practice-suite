@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Writing Code · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <!-- Writing Code page chrome. -->
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
+        <nav aria-label="Main">
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+        </nav>
+      </div>
+    </header>
+    <!-- Writing Code header ends here. -->
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <article>
+        <p class="eyebrow">Design and delivery</p>
+        <h1>Writing Code</h1>
+        <p class="intro">A Python change passes the formatter, but the app still imports the same row twice after a restart. Writing Code is nine language plugins and one installer. It helps an agent edit in the project’s language, run that project’s real checks, and bring the result to a reviewer.</p>
+        <h2>How it works</h2>
+        <ol>
+        <li>Install the language plugin below and start a new agent session in the target repository. In a Python importer project, ask “Use writing-python to fix duplicate rows after restart. Find this project’s lint, type and test commands before editing.”</li>
+        <li>The agent resolves the project commands, inspects the importer and changes the responsible code. For example, a patch might change <code>src/importer.py</code> and add a restart case to <code>tests/test_import.py</code>. Inspect exactly what changed.
+<pre><code>git diff --stat
+git status --short --untracked-files=all</code></pre></li>
+        <li>In a project whose <code>justfile</code> defines lint, typecheck and test, the agent can run the commands below. Look for the actual restart test in the results. A sample test summary is “12 passed”. The reviewer checks the patch for remaining failure cases.</li>
+        </ol>
+        <h2>What the nine plugins do</h2>
+        <p>Each plugin covers one language: Python, Rust, TypeScript, C++, Bash, POSIX shell, HTML, CSS, or JavaScript. It ships a skill, an implementer agent that edits, a read-only reviewer agent, a resolver that prints the project’s check commands, and optional hooks. The TypeScript plugin also includes <code>writing-react</code> for components and hooks, and <code>writing-app-state</code> for who owns application state. There is no separate product command and no tool server.</p>
+        <p>The six original languages now run mechanical rules in code. Python’s backstop is Ruff, basedpyright, and <code>check_python_ast.py</code>, which flags bare suppressions, <code>dict[str, Any]</code> signatures, and import-time I/O. Rust adds <code>strict-lints.toml</code>, <code>clippy.toml</code>, and ast-grep rules for collect-then-iterate, blocking calls in async, and detached <code>tokio::spawn</code>. TypeScript pairs a strict tsconfig with typed ESLint, plus oxlint and ast-grep when those tools are installed. C++ adds <code>strict-ast.query</code> and <code>check_suppressions.sh</code>. Bash and POSIX shell run AST safety checks beside ShellCheck.</p>
+        <p><code>writing-html</code> picks <code>web-html5</code>, <code>epub-xhtml5-se</code>, or <code>static-docs</code>. <code>writing-css</code> picks <code>web-app</code>, <code>epub-standard-ebooks</code>, or <code>print-static</code>. <code>writing-js</code> owns <code>.js</code>, <code>.mjs</code>, <code>.cjs</code>, and inline HTML scripts, and hands TypeScript packages to <code>writing-typescript</code>.</p>
+        <p>The resolver only reads files. It prints <code>lint:</code>, <code>typecheck:</code>, and <code>test:</code> lines and does not run those commands while it looks. An explicit conventions file wins. Otherwise it looks, in order, for a Makefile, a justfile, mise, a Taskfile, then that language’s own runners. A broken conventions file exits 2. An unclear match prints <code>ask:</code> lines. <code>resolve_gate.sh --run</code> is a read-only backstop, and the skills say it never counts as the gate.</p>
+        <p>Hooks stay off until the checkout has an empty untracked <code>.claude/&lt;plugin&gt;-gate.local</code> file. A file that Git tracks does not turn them on. The after-edit hook runs when the host reports a write. Antigravity matches <code>write_file</code> or <code>edit_file</code> and allows 5 seconds. Both hooks always exit 0, so they advise and never block the session.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">After an eligible edit</th>
+                <th scope="col">When the turn ends</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Python</th>
+                <td>Ruff formats the file, sorts imports, and reports remaining lint.</td>
+                <td>Runs the resolved typecheck command.</td>
+              </tr>
+              <tr>
+                <th scope="row">Rust</th>
+                <td>Formatting can rewrite the file. The hook reports format or Clippy findings.</td>
+                <td>Runs the resolved lint command.</td>
+              </tr>
+              <tr>
+                <th scope="row">TypeScript</th>
+                <td>ESLint reports findings and leaves the file unchanged.</td>
+                <td>Runs the resolved typecheck command.</td>
+              </tr>
+              <tr>
+                <th scope="row">C++</th>
+                <td>clang-format can rewrite the file. The hook reports format or clang-tidy findings.</td>
+                <td>Runs the resolved lint command.</td>
+              </tr>
+              <tr>
+                <th scope="row">Bash and POSIX shell</th>
+                <td>Read-only static checks for that dialect. The hook never executes the script.</td>
+                <td>Repeats those static checks.</td>
+              </tr>
+              <tr>
+                <th scope="row">HTML</th>
+                <td>Runs <code>html_fast_check.py</code> for the chosen profile, plus <code>xmllint</code> on XML documents. The fast checker must stay under 40ms.</td>
+                <td>Does not replace the project gate.</td>
+              </tr>
+              <tr>
+                <th scope="row">CSS</th>
+                <td>Reports stylelint or biome findings for the chosen profile.</td>
+                <td>Does not replace the project gate.</td>
+              </tr>
+              <tr>
+                <th scope="row">JavaScript</th>
+                <td>Runs oxlint on the edited JavaScript or HTML file.</td>
+                <td>Runs the coarse gate after a recorded edit.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A second stop with no new edit stays quiet. The touch ledger consumes that session’s record once. On Codex, hook warnings go to the person, so the model may not see them. On Grok, the model may receive no after-edit message, so look at the file for formatting changes.</p>
+        <p>Python, Rust, and TypeScript share one outbound rule. Every call to another service needs a deadline, and every queue the caller creates needs a bound. The deadline starts after the call has a slot, so time spent waiting for capacity is not subtracted from the call. Executable checks drive a fake transport. Python’s <code>test_client_contract.py</code> expects a timeout to cancel a hung call and release its permit, and a limit of 2 to keep five calls at a peak of 2. The same tests show the failures: a timeout that returns while the call is still active, and a fan-out that starts all five at once. Rust’s <code>rust-async.md</code> doctest polls a fake future by hand and checks the same deadline and slot contract. TypeScript’s <code>typescript-async.md</code> proofs require a hanging call to cancel, and require the peak number of active calls to stay inside the limit.</p>
+        <p><code>./install.sh</code> is the one installer for all four hosts: Claude Code (<code>claude</code>), Codex (<code>codex</code>), Grok (<code>grok</code>), and Antigravity (<code>agy</code>). <code>--host auto</code> registers each of those CLIs that is on PATH and skips the rest. <code>--host all</code> stops if any of the four is missing. <code>--host none</code> only stages the Claude, Codex, and Antigravity marketplaces. Grok reuses the Claude build. The Grok install then drops non-Grok <code>model:</code> front matter and keeps <code>grok-*</code> pins except <code>grok-4.6</code>. Releases land under <code>${XDG_DATA_HOME:-$HOME/.local/share}/agent-practices/agent-practice-writing-code/</code>, and a symlink flip keeps a running session on a valid path. Grok’s hook file points at that staged tree, so leave the tree in place. Antigravity runs <code>agy plugin validate --strict</code> before install. A staged skill larger than its 24 KiB loader limit is trimmed, and the full text stays in <code>antigravity-skill-reference.md</code>.</p>
+        <h2>What this release leaves out</h2>
+        <p>The repository contains those nine plugins and no others. <code>./install.sh --lang qml</code> exits 1 with “This release does not ship a writing-qml plugin” before it stages files or calls a host. Any other language name is rejected as an invalid selection, also before an install starts. A name with no skill, resolver, hooks, and tests is not registered as an empty plugin.</p>
+        <p>The plugins call the project’s tools. They do not install Ruff, basedpyright, Cargo, clang-format, ESLint, or uv. Python hooks need <code>uvx</code> on PATH. The installer needs Python 3.12 or newer. The resolvers inside the plugins need Python 3.11 or newer.</p>
+        <p><a href="builds.html">Builds</a> owns the shared CI command. It wraps the real CI job in <code>just</code> recipes so a person, an agent, and CI run the same command, with the same working directory and environment. Writing Code discovers a compatible recipe and can run it. It does not choose those arguments. Keeping one definition avoids two tools drifting apart on what “the tests” means.</p>
+        <p><a href="sprawl.html">Sprawl</a> owns module boundaries. It compares a patch with committed measurements of function complexity, module size, duplication, and which modules may import which. A language gate can pass while a function crosses a complexity limit or an import crosses a boundary. Writing Code does not enforce those budgets, because they are repository structure, not a language check on one file.</p>
+        <p>Hook text comes from the tool that ran, not from the model. On a failing coarse check the hook prints the command, the exit code, and the tool output, and says that hooks never satisfy done. Silence is unknown, not a pass. A missing program, a missing opt-in file, or a resolver that printed no command stays silent and still exits 0. The user manual treats that silence as unknown. A model can report that the change is finished. The gate is the project’s command and its exit status. The hook will not turn a guess, or its own silence, into a pass.</p>
+        <h2>What runs without a model</h2>
+        <p>The writing-code feature map, checked on 2026-12-11, splits programs you can run from turns that need a live model.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Result that day</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Marketplace staging, dry-run, and install and uninstall tests for all four hosts</th>
+                <td>Passed. Approving hooks in an interactive Codex <code>/hooks</code> screen was not run.</td>
+              </tr>
+              <tr>
+                <th scope="row">All nine resolvers on a disposable project</th>
+                <td>Passed. They printed the expected commands.</td>
+              </tr>
+              <tr>
+                <th scope="row">Opt-in, after-edit, and end-of-turn hook fixtures for all nine plugins</th>
+                <td>Passed.</td>
+              </tr>
+              <tr>
+                <th scope="row">Outbound deadline and concurrency proofs for Python, Rust, and TypeScript</th>
+                <td>Passed.</td>
+              </tr>
+              <tr>
+                <th scope="row">Invoking a language skill, React, application state, the implementer, or the reviewer</th>
+                <td>Not run. Each of those calls an external model.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Use the program results as evidence that install, discovery, hooks, and the contracts behave. Treat a model’s summary as a lead, then run the printed gate yourself. Python, Rust, C++, HTML, CSS, and JavaScript ask a separate adversarial-review plugin for one read-only pass after the gate, or they mark the review incomplete when the host cannot start one. Bash, POSIX shell, and TypeScript follow their own review-policy files.</p>
+        <h2>Try it</h2>
+        <pre><code>just lint
+just typecheck
+just test</code></pre>
+        <h2>Install Writing Code</h2>
+        <p> Python 3.12 or later and just are required. The installer registers the languages you name for each agent host on PATH. <code>--host none</code> builds artifacts without registering a host. </p>
+        <pre><code>git clone https://github.com/sengine-team/agent-practice-writing-code.git
+cd agent-practice-writing-code
+./install.sh --host auto --lang python,rust</code></pre>
+        <p data-sync="flags">Installer options: <code>--host auto|all|claude|codex|grok|agy|none|&lt;csv&gt;</code>, <code>--dry-run</code>, <code>--lang</code>, <code>--uninstall</code>.</p>
+        <h2>Project inputs</h2>
+        <p>Use existing commands for the package that owns the changed file. Explicit overrides go in <code>python-conventions.toml</code>, <code>rust-conventions.toml</code>, <code>cpp-conventions.toml</code>, package-local <code>typescript-conventions.toml</code>, <code>shell-conventions.toml</code>, <code>html-conventions.toml</code>, <code>css-conventions.toml</code>, or the JavaScript package config. A gate is the set of commands the project requires before accepting a change. The Python table is <code>[gate]</code>. Bash and POSIX shell use <code>[bash.gate]</code> and <code>[posix.gate]</code>.</p>
+        <h2>Apply it to a repository</h2>
+        <p>Install the language tools and the host plugin. In Codex, review the installed hooks with <code>/hooks</code> if prompted. For Grok hooks, keep the build directory in place because the registrations point there. Ask it to identify the project commands first. For automatic checks, enable the matching language configuration and an untracked <code>.claude/&lt;plugin&gt;-gate.local</code> in that checkout. Review any file formatting performed by the hook.</p>
+        <h2>Standalone and with Ops</h2>
+        <p>Use the plugin directly for a single patch. Ops is an optional program that assigns and checks work across agent sessions. Its worker uses the same language checks and can report which command failed on the assigned change.</p>
+        <h2>What ships</h2>
+        <p>Each language plugin supplies an implementer that edits code and a reviewer that inspects the result. Their name prefixes are bash, posix-shell, cpp, python, rust, ts, html, css, and js. A <code>PostToolUse</code> hook checks a touched file after an edit and may format it. A <code>Stop</code> hook reports checks at the end of the session. The gate resolver finds the project’s commands. The plugins have no separate product CLI or tool server.</p>
+        <h3>Skills you can ask your agent to use</h3>
+        <dl>
+        <dt><code>writing-bash</code></dt>
+        <dd>Edit Bash scripts with explicit error handling and verify them in Bash.</dd>
+        <dt><code>writing-posix-shell</code></dt>
+        <dd>Keep portable shell code within POSIX syntax and check it in supported shells.</dd>
+        <dt><code>writing-cpp</code></dt>
+        <dd>Edit C++ with attention to ownership and lifetime, then run formatting, analysis and tests.</dd>
+        <dt><code>writing-python</code></dt>
+        <dd>Resolve the Python package’s lint, type and test commands and use them on the change.</dd>
+        <dt><code>writing-rust</code></dt>
+        <dd>Make ownership and borrowing explicit and check formatting, Clippy and tests.</dd>
+        <dt><code>writing-typescript</code></dt>
+        <dd>Find the owning TypeScript package and run its type, lint and test commands.</dd>
+        <dt><code>writing-app-state</code></dt>
+        <dd>Decide where application state belongs and how updates stay consistent.</dd>
+        <dt><code>writing-react</code></dt>
+        <dd>Edit components and hooks while checking how the rendered interface behaves.</dd>
+        <dt><code>writing-css</code></dt>
+        <dd>Edit CSS for web-app, Standard Ebooks or EPUB3, or print and static styles, and fix stylelint or biome findings, <code>!important</code>, duplicate properties, or broken <code>var()</code> syntax.</dd>
+        <dt><code>writing-html</code></dt>
+        <dd>Edit HTML5, XHTML5, EPUB, or static documentation markup, and fix well-formedness, accessibility, duplicate IDs, missing alt, lang, or title, unclosed tags, or inline <code>on*</code> and <code>javascript:</code> sinks.</dd>
+        <dt><code>writing-js</code></dt>
+        <dd>Edit standalone vanilla JavaScript, including browser scripts, single-file HTML games or three.js pages, and Node scripts with no TypeScript build step.</dd>
+        </dl>
+        <p>
+          <a href="../guides/install.html">Host installation guide</a> · <a href="https://github.com/sengine-team/agent-practice-writing-code">Source repository ↗</a>
+        </p>
+        <p>Next: <a href="../guides/apply-to-repo.html">Adopt the suite in a repository</a>.</p>
+      </article>
+    </main>
+    <!-- Writing Code footer starts here. -->
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

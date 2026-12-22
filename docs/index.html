@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suite manual · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="index.html"><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a>
+        <nav aria-label="Main">
+          <a href="guides/install.html">Install</a>
+          <a href="guides/apply-to-repo.html">Adoption</a>
+          <a href="guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="guides/workflows.html">Workflows</a>
+          <a href="index.html#directory">Directory</a>
+          <a href="index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Suite manual</p>
+          <h1>Agent Practices Workshop</h1>
+          <p class="intro"> Agent Practices Workshop gives a coding agent one named check command, a structure baseline, and a real-app proof. Skills are short Markdown playbooks the agent loads when a task matches. Claude Code, Codex, Grok, and Antigravity can all use them. Start with one tool on one work repo today. Add multi-agent supervision later only if you want parallel workers.</p>
+          <div class="button-row">
+            <a class="button" href="#directory">Explore the directory ↓</a>
+            <a class="button-secondary" href="guides/install.html">Start installing →</a>
+          </div>
+        </div>
+        <div class="flow">
+          <p class="eyebrow">What changes in one coding session</p>
+          <ol>
+            <li> Stop guessing commands<small>Your agent runs the same named check command that CI runs.</small>
+            </li>
+            <li> Catch architecture drift<small>A local baseline flags oversized files and forbidden cross-folder imports.</small>
+            </li>
+            <li> Prove the real app works<small>The agent reproduces the bug and runs the real app before calling a fix done.</small>
+            </li>
+          </ol>
+        </div>
+      </div>
+      <section class="band" id="why">
+        <p class="eyebrow">Before and after</p>
+        <h2>What changes on your screen</h2>
+        <p class="intro"> Agent Practices replaces repeated chat reminders with files committed to your repo and checks an agent cannot skip. If you already use Git and a terminal coding agent, you have probably hit the same four frustrations.</p>
+        <div class="compare">
+          <div class="card card-before">
+            <h3>Without Agent Practices</h3>
+            <ul>
+              <li> The agent guesses <code>pytest</code> with the wrong flags instead of the command hidden in your CI workflow.</li>
+              <li> It adds a quick shortcut import from <code>ui/</code> straight into <code>storage/</code>, slowly tangling the codebase.</li>
+              <li> It writes a mocked unit test, reports “all tests pass”, and misses that the real CLI still breaks on restart.</li>
+              <li> Next week, a fresh session forgets why you designed a feature that way and undoes your decision.</li>
+            </ul>
+          </div>
+          <div class="card card-after">
+            <h3>With Agent Practices</h3>
+            <ul>
+              <li> One short command, <code>just check</code>, runs the same checks locally for you, your agent, and CI.</li>
+              <li> A committed structure snapshot fails immediately if a patch breaks module boundaries or spikes complexity.</li>
+              <li> A repo-local verification recipe makes the agent run the real app entry point and show the observed output.</li>
+              <li> Decisions live in indexed Markdown docs that both you and your agent can search in under a second.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="map">
+        <p class="eyebrow">The Workshop map</p>
+        <h2>Ten practices plus the suite checkout</h2>
+        <p> Agent Practices Workshop is the umbrella name. The directory below lists ten practice repositories. An eleventh checkout, <code>agent-practice-suite</code>, holds this manual, <code>install-suite.sh</code>, and <code>suite-doctor.sh</code>. Git slugs and install commands stay the same.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Checkout</th>
+                <th scope="col">Role</th>
+                <th scope="col">Installed?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>agent-practice-suite</code></th>
+                <td>Manual, suite installer, and host doctor</td>
+                <td>Clone and run. It is not one of the ten practices.</td>
+              </tr>
+              <tr>
+                <th scope="row">Eight standalone practices</th>
+                <td> Builds, Sprawl, Docs, Writing Code, Architecture, Diagramming, Shared Knowledge, and Quota Select</td>
+                <td> Install the ones you need.</td>
+              </tr>
+              <tr>
+                <th scope="row">Intake</th>
+                <td>Interviews and local backlog grooming</td>
+                <td>Works standalone. Only <code>run-intake-backlog</code> needs Ops.</td>
+              </tr>
+              <tr>
+                <th scope="row">Ops</th>
+                <td>Parallel workers, queues, and Garden reports</td>
+                <td>Optional. Pair with Herdr for live supervised workers.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p> writing-docs is an install flag on Docs, not an eleventh practice. The standalone profile installs Docs with <code>--with-writing-docs</code>.</p>
+      </section>
+      <section class="band" id="layers">
+        <p class="eyebrow">The check stack</p>
+        <h2>Three check layers a repository can run</h2>
+        <p> A written reminder is easy to miss. The suite moves the same rule into a command that exits nonzero. These three layers are the runtime stack. Garden later uses a different ladder for replacing prose with checks.</p>
+        <ol>
+          <li>
+            <strong>Layer 1, hooks and fast lint gates.</strong> Builds <code>PreToolUse</code> denies a raw test suite unless the command already starts with <code>just</code> or <code>wait-for-cpu</code>. Writing Code after-edit hooks run the language’s fast checker.</li>
+          <li>
+            <strong>Layer 2, the repository gate.</strong>
+            <code>just check</code> and <code>just ci</code> run the real linters, tests, Docs check, and Sprawl budgets. <code>_wait-cpu</code> waits for a slot in the host-wide build queue.</li>
+          <li>
+            <strong>Layer 3, runtime proof.</strong>
+            <code>verify-app</code> drives the real program. Bounded fuzz and UI-property recipes stay out of the fast gate.</li>
+        </ol>
+      </section>
+      <section class="band" id="modes">
+        <p class="eyebrow">Standalone first</p>
+        <h2>Standalone files stay the same when you add Ops</h2>
+        <p> Eight of the ten practices work in one terminal with Git and your existing coding agent. They need no background daemon, no extra multiplexer, and no multi-agent setup. Intake’s local interviews also work there. Ops and Herdr are optional.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Standalone files</th>
+                <th scope="col">What Ops adds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>justfile</code>, Sprawl config, Docs index, and <code>verify-app</code>
+                </td>
+                <td> Isolated Git worktrees, durable queues, a merge that waits for <code>gate: pass</code>, and Garden failure digests. Herdr is a terminal workspace manager for those sessions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p> Read the full split in <a href="guides/standalone-vs-ops.html">Choose standalone or Ops</a>.</p>
+      </section>
+      <section class="band" id="machine">
+        <p class="eyebrow">Machine versus repo</p>
+        <h2>Keep machine paths out of the work repository</h2>
+        <p> Local machine settings live in <code>~/.config/agent-practice/host.toml</code>, or under <code>$XDG_CONFIG_HOME/agent-practice/host.toml</code> when that variable is set. Shared tooling lives in the practice checkouts and in files you commit to the work repo.</p>
+        <div class="compare">
+          <div class="card card-after">
+            <h3>Commit in the work repo</h3>
+            <ul>
+              <li><code>justfile</code> for project check commands</li>
+              <li>
+                <code>agent-practice-sprawl.toml</code> and <code>.agent-practice-sprawl/baseline.json</code>
+              </li>
+              <li>
+                <code>AGENTS.md</code>, <code>agent-practice-docs.toml</code>, and Markdown docs</li>
+              <li>
+                <code>.agents/skills/verify-app/SKILL.md</code> and <code>docs/features/</code>
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Keep on the machine</h3>
+            <ul>
+              <li>
+                <code>~/.config/agent-practice/host.toml</code> for local scratch and cleanup paths</li>
+              <li>
+                <code>~/.config/agent-ops/config.toml</code> for local repo paths and Ops divisions</li>
+              <li> Installed commands, staged plugins, and <code>~/.local/state/</code> logs</li>
+              <li> Ignored <code>.env.just</code> and generated <code>.agent-practice-docs/</code>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="which">
+        <p class="eyebrow">Which tool when</p>
+        <h2>Pick the practice that matches the job</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">If you need to</th>
+                <th scope="col">Open</th>
+                <th scope="col">Skill or command</th>
+                <th scope="col">Proof</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Stop guessed test commands</td>
+                <td><a href="tools/builds.html">Builds</a></td>
+                <td><code>agent-practice-builds</code>, <code>just check</code></td>
+                <td>Local run matches CI</td>
+              </tr>
+              <tr>
+                <td>Fix a restart that duplicates rows</td>
+                <td>
+                  <a href="tools/builds.html">Builds</a>, <a href="tools/writing-code.html">Writing Code</a>
+                </td>
+                <td><code>bug-fix</code>, then the language skill</td>
+                <td>The original CLI case now passes</td>
+              </tr>
+              <tr>
+                <td>Turn a vague request into a testable item</td>
+                <td><a href="tools/intake.html">Intake</a></td>
+                <td><code>collect-requirements</code></td>
+                <td>A Proposed request with an example</td>
+              </tr>
+              <tr>
+                <td>Agree on recovery before coding</td>
+                <td><a href="tools/architecture.html">Architecture</a></td>
+                <td><code>design-a-user-flow</code></td>
+                <td>A reviewed flow and ownership rule</td>
+              </tr>
+              <tr>
+                <td>Stop a patch from crossing a module</td>
+                <td><a href="tools/sprawl.html">Sprawl</a></td>
+                <td><code>agent-practice-sprawl check</code></td>
+                <td>The check names the file and the rule</td>
+              </tr>
+              <tr>
+                <td>Find why a feature works this way</td>
+                <td><a href="tools/docs.html">Docs</a></td>
+                <td><code>agent-practice-docs search</code></td>
+                <td>The same path in the shell and the agent</td>
+              </tr>
+              <tr>
+                <td>Run several workers in parallel</td>
+                <td><a href="tools/ops.html">Ops</a></td>
+                <td><code>agent-ops dispatch</code> or a plan</td>
+                <td>Each worker’s <code>just</code> check</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="workflow" id="guides">
+        <p class="eyebrow">Start here</p>
+        <h2>Developer guides</h2>
+        <p> Read these five guides in order, or jump to the question you have now. Each guide defines a term the first time it appears.</p>
+        <ul class="guide-list">
+          <li>
+            <a href="guides/install.html">Install the practices</a>
+            <p> What lands on your laptop, which coding agent CLIs are supported, and how to test the first install.</p>
+          </li>
+          <li>
+            <a href="guides/apply-to-repo.html">Adopt the suite in a repository</a>
+            <p> Add practices one step at a time to an existing work repo, with file trees, commands, and sample terminal output.</p>
+          </li>
+          <li>
+            <a href="guides/standalone-vs-ops.html">Choose standalone or Ops</a>
+            <p> See what works on a single work repo and what needs Ops and Herdr for parallel workers.</p>
+          </li>
+          <li>
+            <a href="guides/ops-and-garden.html">Run Ops and Garden</a>
+            <p> How Ops organizes a parent-child tree of repos and divisions, runs parallel Git worktrees, and turns recurring mistakes into checks.</p>
+          </li>
+          <li>
+            <a href="guides/workflows.html">Follow three developer workflows</a>
+            <p> Three end-to-end stories: a single-session bug fix, onboarding a messy work repo, and a parallel Ops and Garden batch.</p>
+          </li>
+        </ul>
+      </section>
+      <section id="directory">
+        <p class="eyebrow">All 10 packages</p>
+        <h2>Practice directory</h2>
+        <p class="intro"> Each practice is an independent Git repository. Install only the ones that solve a problem you have.</p>
+        <div class="directory">
+          <section class="shelf">
+            <h3>Design and delivery</h3>
+            <ul>
+              <li>
+                <a href="tools/intake.html"><strong>Intake <span aria-hidden="true">↗</span></strong><small>Interview users or stakeholders and turn vague requests into testable backlog items. The intake CLI checks the work graph.</small></a>
+              </li>
+              <li>
+                <a href="tools/architecture.html"><strong>Architecture <span aria-hidden="true">↗</span></strong><small>Agree on user flows, module boundaries, APIs, states, and data evolution before writing code.</small></a>
+              </li>
+              <li>
+                <a href="tools/diagramming.html"><strong>Diagramming <span aria-hidden="true">↗</span></strong><small>Generate editable PlantUML architecture and flow diagrams from plain text.</small></a>
+              </li>
+              <li>
+                <a href="tools/writing-code.html"><strong>Writing Code <span aria-hidden="true">↗</span></strong><small>Language-specific coding and review workflows for Python, Rust, HTML, CSS, JavaScript, and more, wired to your repo checks.</small></a>
+              </li>
+            </ul>
+          </section>
+          <section class="shelf">
+            <h3>Checks and documentation</h3>
+            <ul>
+              <li>
+                <a href="tools/builds.html"><strong>Builds <span aria-hidden="true">↗</span></strong><small>Wrap your real build and test commands in a shared task file, then add bounded fuzzing, UI properties, and a companion folder when the upstream checkout is not yours to edit.</small></a>
+              </li>
+              <li>
+                <a href="tools/sprawl.html"><strong>Sprawl <span aria-hidden="true">↗</span></strong><small>Snapshot module sizes and allowed imports, then flag patches that bloat files or break boundaries. Accepted exceptions expire within 90 days.</small></a>
+              </li>
+              <li>
+                <a href="tools/docs.html"><strong>Docs <span aria-hidden="true">↗</span></strong><small>Index your repo’s Markdown decisions for instant terminal and agent search. Link lists stay capped unless you ask for the full set.</small></a>
+              </li>
+            </ul>
+          </section>
+          <section class="shelf">
+            <h3>Operations and knowledge</h3>
+            <ul>
+              <li>
+                <a href="tools/ops.html"><strong>Ops <span aria-hidden="true">↗</span></strong><small>Coordinate multiple coding agents across isolated Git worktrees, short Herdr labels, durable queues, merge holds, and Garden pruning.</small></a>
+              </li>
+              <li>
+                <a href="tools/quota-select.html"><strong>Quota Select <span aria-hidden="true">↗</span></strong><small>Pick which AI coding CLI and model to use next from remaining quota, with optional strength, effort, and exclude flags.</small></a>
+              </li>
+              <li>
+                <a href="tools/shared-knowledge.html"><strong>Shared Knowledge <span aria-hidden="true">↗</span></strong><small>Store verified machine and environment facts in a private Git repo shared across coding sessions.</small></a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <section class="workflow" id="workflow">
+        <p class="eyebrow">Integration guide</p>
+        <h2>Follow one change through the suite</h2>
+        <p> Your team maintains a CSV importer. When the process crashes halfway through, restarting it duplicates rows already saved. The suite recovery case is three rows in, kill after row one, restart to three unique rows. Architecture, Intake, and Diagramming also walk a 40-row importer example. Those pages label that walkthrough.</p>
+        <p> The same story appears as Workflow 1 in <a href="guides/workflows.html">Follow three developer workflows</a>. Step 2 is optional if you fix the bug yourself in one terminal.</p>
+        <div class="diagram-block">
+          <div class="block-label">How one bug flows from report to proof</div>
+          <pre>Bug report ("crash duplicates rows")
+   │
+   ▼  1. Intake + Architecture + Diagramming
+Write down exact expected behavior (3 rows in, kill after 1, restart -&gt; 3 rows total)
+   │
+   ▼  2. Optional: Ops + Sprawl + Quota Select (skip if working solo in 1 terminal)
+Split into isolated Git worktrees by module name (storage vs docs) and pick an agent
+   │
+   ▼  3. Writing Code + Builds + Sprawl + Real-App Verification
+Implement checkpoint fix -&gt; run `just check` -&gt; run Sprawl check -&gt; run real crash/restart test
+   │
+   ▼  4. Docs + Shared Knowledge
+Index the design decision in repo Markdown so future agents find it before touching the importer</pre>
+        </div>
+        <ol>
+          <li>
+            <strong>Agree on recovery.</strong>
+            <a href="tools/intake.html">Intake</a> records the concrete acceptance test: feed in three rows, kill the importer after row one, restart it, and end with three unique rows instead of four. <a href="tools/architecture.html">Architecture</a> turns that into a clear user flow and module ownership rule. <a href="tools/diagramming.html">Diagramming</a> can draw a plain text diagram showing where the checkpoint file is written.</li>
+          <li>
+            <strong>Assign the work.</strong> If you are working solo, skip straight to step 3 in your normal terminal. For a parallel multi-agent batch, Intake turns the backlog into a Markdown plan for <a href="tools/ops.html">Ops</a>. Ops reads the module names from <a href="tools/sprawl.html">Sprawl</a> so two workers do not edit the same files, opens separate Git worktrees, and, if configured, calls <a href="tools/quota-select.html">Quota Select</a> to pick an agent CLI and model with spare quota.</li>
+          <li>
+            <strong>Prove the change.</strong>
+            <a href="tools/writing-code.html">Writing Code</a> implements the checkpoint fix using your language’s strict checks. <a href="tools/builds.html">Builds</a> runs the project’s test commands through named <code>just</code> recipes so local runs match CI. Sprawl checks that the patch stayed inside the <code>storage</code> module and did not inflate complexity. Finally, you run the Architecture verification flow against the real importer to observe whether the import resumes cleanly with three rows.</li>
+          <li>
+            <strong>Keep the evidence.</strong>
+            <a href="tools/docs.html">Docs</a> indexes the written decision in your repo so future sessions find why checkpoints work this way. <a href="tools/shared-knowledge.html">Shared Knowledge</a> stores verified machine or environment facts across sessions.</li>
+        </ol>
+      </section>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

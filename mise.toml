@@ -1,0 +1,3 @@
+# Exact versions of the check tools that just check and just ci run.
+[tools]
+lychee = "0.24.2"

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run Ops and Garden · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
+        >
+        <nav aria-label="Main">
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="standalone-vs-ops.html">Choose standalone or Ops</a>.
+        Next: <a href="workflows.html">Follow three developer workflows</a>.
+      </p>
+      <article>
+        <p class="eyebrow">Guide 4 of 5 · Multi-Agent Coordination</p>
+        <h1>Run Ops and Garden</h1>
+        <p class="intro">
+          Ops runs parallel coding agents in isolated Git worktrees and durable
+          on-disk queues. Garden is the feedback loop that reads what failed
+          across those sessions and helps you turn recurring mistakes into
+          automated checks.
+        </p>
+
+        <h2>Five Ops terms</h2>
+        <dl class="glossary">
+          <div>
+            <dt>Herdr</dt>
+            <dd>
+              A terminal workspace manager built for coding agents. It keeps
+              separate labeled workspaces for long-lived supervisors and
+              temporary workers, so your own interactive coding tabs stay clean.
+            </dd>
+          </div>
+          <div>
+            <dt>Git worktree</dt>
+            <dd>
+              Git’s built-in way to check out a second branch of the same repo
+              in its own folder. Two agents can edit and run tests at the same
+              time without overwriting each other’s files. The command is
+              <code>git worktree add</code>.
+            </dd>
+          </div>
+          <div>
+            <dt>Standing supervisor, also called a desk</dt>
+            <dd>
+              A long-lived coding-agent session that stays open in its own Herdr
+              workspace. It routes work, starts workers, and answers routine
+              questions. A temporary worker does one task and exits.
+            </dd>
+          </div>
+          <div>
+            <dt>Handoff and brief</dt>
+            <dd>
+              A <strong>handoff</strong> is a durable task ticket saved on disk
+              for a supervisor to pick up. A <strong>brief</strong> is a
+              structured status report saved on disk. Its kind is
+              <code>info</code>, <code>decision</code>, or
+              <code>blocker</code>. Results roll up without copy-pasting chat
+              logs.
+            </dd>
+          </div>
+          <div>
+            <dt>Garden</dt>
+            <dd>
+              The periodic health collector <code>agent-ops garden</code> and
+              the improvement workflow that clusters real agent failures. It
+              turns those failures into deterministic tests, linters, or wrapper
+              commands.
+            </dd>
+          </div>
+        </dl>
+
+        <h2>Ops follows your real project tree</h2>
+        <p>
+          Ops models projects as a parent-child tree of any depth. Divisions,
+          child divisions, standalone repositories, and workers match how the
+          work is organized. A fixed three-layer org chart is not required.
+        </p>
+        <p>Every branch of the tree can be as shallow or as deep as you want:</p>
+        <ul>
+          <li>
+            <strong>1 level, a standalone repo:</strong> Any repository not
+            listed in a division acts as its own single-repo node. It has its
+            own supervisor and workers. No division config is needed.
+          </li>
+          <li>
+            <strong>2 levels, a flat division:</strong> Group a few related
+            repos under one division supervisor. For example,
+            <code>platform</code> can own three backend repos.
+          </li>
+          <li>
+            <strong>3 or more levels, nested divisions:</strong> Set
+            <code>parent = "..."</code> on a division to nest child divisions
+            under a parent. Nest further if a large area has sub-areas. A
+            parent supervisor sees open briefs and Garden digests from all of
+            its child divisions.
+          </li>
+          <li>
+            <strong>Optional top-level router, <code>oversee</code>:</strong>
+            If you manage several unrelated areas, run one top-level
+            <code>oversee</code> desk above the whole tree. It accepts unsorted
+            requests and routes each piece to the owning branch. You can also
+            talk directly to any division or standalone repo supervisor.
+          </li>
+        </ul>
+
+        <div class="diagram-block">
+          <div class="block-label">
+            Example tree with different depths side by side
+          </div>
+          <pre>oversee (optional top-level router across everything)
+├── books/  [parent division, cwd: /work/books]
+│   ├── library/  [child division: parent = "books"]
+│   │   ├── repo: library-core     ──▶ build worker (worktree A)
+│   │   └── repo: library-videos   ──▶ review worker (read-only)
+│   └── text-pipeline/  [child division: parent = "books"]
+│       └── repo: chapter-editor   ──▶ build worker (worktree B)
+│
+├── platform/  [flat division, no child divisions]
+│   ├── repo: billing-api          ──▶ build worker (worktree C)
+│   └── repo: auth-service         ──▶ investigate worker (read-only)
+│
+└── csv-importer  [standalone repo — no division config at all]
+    └── build worker (worktree D) + docs worker (worktree E)</pre>
+        </div>
+
+        <h3>How you declare the tree in config.toml</h3>
+        <p>
+          Divisions live in your personal configuration file at
+          <code>${XDG_CONFIG_HOME:-$HOME/.config}/agent-ops/config.toml</code>.
+          That file is never committed to a work repo. Local scratch and
+          cleanup paths stay in
+          <code>~/.config/agent-practice/host.toml</code>.
+          <code>parent</code> links child divisions to a parent.
+          <code>csv-importer</code> needs no entry at all to work standalone.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">~/.config/agent-ops/config.toml</div>
+          <pre>[divisions.books]
+short = "books"
+description = "Parent division for publishing tools"
+cwd = "/work/books"
+
+[divisions.library]
+short = "lib"
+parent = "books"
+description = "Document library and video pipelines"
+cwd = "/work/books/library-core"
+repo_prefixes = ["library-"]
+
+[divisions.platform]
+short = "plat"
+description = "Shared backend services"
+cwd = "/work/platform"
+repos = ["/work/platform/billing-api", "/work/platform/auth-service"]</pre>
+        </div>
+        <div class="terminal-block">
+          <div class="block-label">Inspect your tree and open a supervisor desk</div>
+          <pre>$ agent-ops divisions
+books (books:ovr) [stopped] — 0 direct repos, 1 child division
+  └─ library (lib:ovr) [live] — 2 repos (library-core, library-videos)
+platform (plat:ovr) [live] — 2 repos (billing-api, auth-service)
+
+$ agent-ops oversee plat
+Opened standing supervisor desk in Herdr workspace: plat:ovr</pre>
+        </div>
+
+        <div class="diagram-block">
+          <div class="block-label">What appears in Herdr’s workspace sidebar</div>
+          <pre>Herdr Sidebar
+├── oversee          ← top-level router (optional)
+├── books:ovr        ← standing supervisor for parent division `books`
+├── lib:ovr          ← standing supervisor for child division `library`
+├── lib:ao           ← temporary worker tabs for `library` (e.g. library-core:build)
+├── plat:ovr         ← standing supervisor for `platform`
+├── plat:ao          ← temporary worker tabs for `platform` (auto-cleaned when done)
+├── csv-importer:ovr ← standing supervisor for standalone repo `csv-importer`
+└── csv-importer:ao  ← temporary worker tabs for `csv-importer`</pre>
+        </div>
+        <p>
+          Each supervisor gets a <code>&lt;short&gt;:ovr</code> workspace.
+          Temporary workers run as tabs inside a matching
+          <code>&lt;short&gt;:ao</code> workspace.
+          <code>agent-ops clean</code> closes finished worker tabs, so the
+          sidebar stays tidy. Herdr tab and pane labels stay at most 10
+          characters.
+        </p>
+        <p>
+          Ops integrates the rest of the suite at launch and at review.
+          <a href="../tools/quota-select.html">Quota Select</a> picks the next
+          host from remaining weekly quota. Claude Code and Codex get a
+          folder-trust pre-approval before the session starts. Default
+          <code>brief list</code>, <code>decisions list</code>,
+          <code>handoff list</code>, and <code>events</code> hide routine
+          noise, so a standing desk reads only the actionable rows.
+          <code>agent-ops garden</code> archives aged resolved briefs,
+          resolved decisions, and done handoffs. After install,
+          <code>suite-doctor.sh</code> checks host registries, staged hashes,
+          broken symlinks, and Antigravity bundle validation.
+        </p>
+
+        <h2>Keep supervisor orders and results on disk</h2>
+        <p>
+          Pasting instructions into a busy terminal scrollback gets lost when a
+          session restarts. Ops saves assignments on disk as handoffs and
+          saves results on disk as briefs.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Queue, deliver, and acknowledge a handoff</div>
+          <pre>$ agent-ops handoff add plat "Importer recovery" \
+    "Plan the accepted recovery work and report its verification." --inbox
+Created handoff ho-20261211-01 (division: platform, status: queued)
+
+$ agent-ops handoff deliver
+Delivered ho-20261211-01 to plat:ovr
+
+$ agent-ops handoff list --division plat --inbox
+ho-20261211-01  [delivered]  Importer recovery</pre>
+        </div>
+        <p>
+          The <code>--inbox</code> flag delivers out of band. Even if the
+          supervisor’s terminal is mid-turn, the ticket waits on disk. After
+          each delivery, <code>agent-ops handoff deliver</code> types one short
+          inbox pointer into the desk. It types only when Herdr reports the
+          desk idle or done, interactive-ready, and not focused, and the
+          visible composer is empty. A busy desk keeps the pointer owed until a
+          later delivery pass.
+        </p>
+        <p>
+          The receiving supervisor runs
+          <code>agent-ops handoff ack ho-20261211-01</code> to record receipt
+          and <code>agent-ops handoff done ho-20261211-01</code> once the
+          verified proof exists. A script retrying a submission can pass
+          <code>--receipt</code> to avoid creating duplicates.
+        </p>
+        <p>
+          When workers or supervisors finish or get stuck, they write a
+          structured brief:
+        </p>
+        <ul>
+          <li>
+            <strong><code>info</code> brief:</strong> work finished. Include
+            the repo, branch or commit hash, and exact check output.
+          </li>
+          <li>
+            <strong><code>decision</code> brief:</strong> an open product or
+            policy choice that needs a human answer.
+          </li>
+          <li>
+            <strong><code>blocker</code> brief:</strong> work cannot proceed,
+            for example a merge conflict or missing permission, and why.
+          </li>
+        </ul>
+
+        <h2>Run one worker, or a planned batch</h2>
+
+        <h3>Option A: One worker, with no plan file</h3>
+        <p>
+          For a single bounded task, launch one worker with
+          <code>agent-ops dispatch</code>. Build workers get an isolated Git
+          worktree and branch. Read-only investigate or review workers inspect
+          the repository in place.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Dispatch one isolated build worker</div>
+          <pre>$ agent-ops dispatch csv-importer \
+    "Fix duplicate rows after crash recovery and prove with 3-row fixture" \
+    --mode build
+Created worktree: .worktrees/dispatch-d-20261211-1402-a1b2
+Launched tab csv-importer:build in csv-importer:ao (engine: codex)</pre>
+        </div>
+        <p>
+          If <a href="../tools/quota-select.html">Quota Select</a> is installed,
+          Ops picks an agent CLI and model with spare usage quota. A local
+          dispatch starts only when free RAM covers one worker plus a 2 GiB
+          floor. Otherwise Ops tries an offload host, then queues the request.
+          When the worker finishes its checks and commits on its branch, Ops
+          merges a clean branch only after an <code>info</code> brief whose
+          title or summary says <code>gate: pass</code>. An open
+          <code>decision</code> or <code>blocker</code> brief holds the merge.
+          A merge hold, including a live-config hold for a diff that touches a
+          path a <code>~/.config</code> symlink points into, also waits. After
+          the merge, Ops removes the worktree.
+        </p>
+
+        <h3>Option B: A planned multi-unit run</h3>
+        <p>
+          When a backlog has several ready items in the same repository, put
+          them in a reviewed Markdown plan such as
+          <code>docs/plans/run.md</code>. The plan has a
+          <code>## Run policy</code> and a <code>## Units</code> table. Each
+          unit names its <a href="../tools/sprawl.html">Sprawl</a> module so
+          parallel writers do not edit the same files. It lists any
+          <code>depends_on</code> order and the exact <code>just</code> recipe
+          that proves the unit is done.
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">docs/plans/run.md</div>
+          <pre>## Run policy
+- max_workers: 2
+
+## Units
+| id | title | modules | depends_on | skeleton | check |
+|----|-------|---------|------------|----------|-------|
+| recovery | Resume interrupted import | storage | - | no | `just test-restart` |
+| guide | Document recovery behavior | manual | recovery | no | `just check-docs` |</pre>
+        </div>
+        <div class="terminal-block">
+          <div class="block-label">Start a 1-hour timed batch and watch status</div>
+          <pre>$ agent-ops start 1h "Recover interrupted imports" --plan docs/plans/run.md --tick
+Started run r-20261211-1410 (deadline: 1h, max_workers: 2)
+Tick spawned 1 ready unit: recovery (guide waits on depends_on: recovery)
+
+$ agent-ops status
+Run: r-20261211-1410  "Recover interrupted imports"  [active, 54m left]
+  recovery   [running]  worktree: .worktrees/u-recovery   check: just test-restart
+  guide      [waiting]  blocked on: recovery
+
+$ agent-ops brief list
+b-104  [info]  csv-importer  recovery passed just test-restart (commit 9c3a1f2)</pre>
+        </div>
+        <p>
+          Each periodic <strong>tick</strong> launches newly ready units up to
+          <code>max_workers</code>. It checks for overlapping file claims,
+          merges dependencies before their consumers start, and runs your full
+          <a href="../tools/builds.html">Builds</a> CI check on the combined
+          branch. A merge still waits for <code>gate: pass</code> and any open
+          hold. Any conflict, failed check, or missing decision is recorded in
+          the run log.
+        </p>
+
+        <h2>Route human decisions and rotate a tired supervisor</h2>
+        <p>
+          When a worker hits a genuine product or policy question, Ops puts it
+          in a structured decision queue. Other independent units keep running
+          while you answer the open question:
+        </p>
+        <div class="terminal-block">
+          <div class="block-label">Inspect open decisions and rotate a long-running supervisor</div>
+          <pre>$ agent-ops decisions list
+$ agent-ops decisions next
+
+# When a standing supervisor's context window gets full, checkpoint its state
+# and hand off cleanly to a fresh session (replace PANE with the current Herdr pane ID):
+$ agent-ops oversee plat --rotate --handoff-pane PANE</pre>
+        </div>
+        <p>
+          Long-running AI sessions accumulate stale chat history and slow down.
+          Rotating saves a compact checkpoint of pending handoffs and open
+          decisions on disk. It starts a fresh supervisor session in the same
+          workspace. It verifies the new session can name the next open item
+          before retiring the old one.
+        </p>
+        <p>
+          An idle division desk can sleep after 20 minutes by default. The
+          workspace stays open with a <code>&lt;short&gt;:ovr-sleeping</code>
+          tab. <code>oversee</code> never sleeps. A new handoff, message, or
+          brief starts the desk again. <code>agent-ops desks</code> shows which
+          desks are awake, sleeping, or stopped. <code>agent-ops desks sleep</code>
+          and <code>desks wake</code> need an orchestrator session.
+        </p>
+        <p>
+          <code>agent-ops divisions pause</code> stops the tick from touching a
+          division’s runs, handoffs, queued dispatches, and finished merges.
+          <code>oversee</code> is never paused. A pause does not stop a direct
+          <code>dispatch</code>, <code>clean</code>, <code>layout</code>,
+          <code>oversee --rotate</code>, or <code>decisions tick</code>.
+        </p>
+
+        <div class="callout callout-warn">
+          <p class="callout-title">A local merge is not a release</p>
+          <p>
+            Merging verified worker commits locally gives you a checked branch
+            on your machine. Workers never tag or push releases by default.
+            Publishing a release requires an explicit owner-approved release
+            worker scoped to one exact tag, commit, and remote ref:
+            <code>agent-ops dispatch &lt;repo&gt; "Release v1.2.0" --mode release --allow-tag v1.2.0@&lt;commit&gt; --allow-push origin refs/tags/v1.2.0</code>.
+            The plain <code>agent-ops release</code> subcommand only gives up a
+            unit’s work lock. It does not publish anything.
+          </p>
+        </div>
+
+        <h2>Preview bounded cleanup before you delete anything</h2>
+        <p>
+          <code>agent-ops garden</code> and <code>agent-ops clean</code>
+          preview bounded cleanup of aged state, dead temporary files, and
+          merged dispatch worktrees. Pass <code>--apply</code> to delete.
+          <code>--dry-run</code> keeps that cleanup in preview even when
+          <code>--apply</code> is also passed. Pass
+          <code>--host-sessions</code> to include conservative host-session
+          retention. From an Ops checkout, <code>just clean</code> previews
+          the same pass, and <code>just clean --apply</code> applies it.
+        </p>
+        <p>
+          Optional local settings live in
+          <code>~/.config/agent-practice/host.toml</code>. A missing file
+          keeps portable defaults. Live PIDs stay. Dirty, unmerged, or active
+          dispatch worktrees are refused. Cleanup also keeps worktrees covered
+          by an open merge hold.
+          <code>./install.sh --cleanup-timer</code> links
+          <code>agent-ops-cleanup.timer</code> for a daily 04:40 pass and does
+          not enable it. Enable that unit yourself if you want the scheduled
+          cleanup. The cleanup timer stays separate from
+          <code>agent-ops-tick.timer</code>. The installer neither links nor
+          enables <code>agent-ops-desk-sleep.timer</code>.
+        </p>
+        <p>
+          <code>agent-ops host-clean</code> cleans this host only. It previews
+          unless you pass <code>--apply</code>. Settings live in
+          <code>[host_clean]</code> of <code>host.toml</code>. A dispatched
+          worker is refused. The command installs no timer.
+        </p>
+
+        <h2>How Garden turns recurring mistakes into checks</h2>
+        <p>
+          Without a feedback loop, teams keep pasting longer rules into
+          <code>AGENTS.md</code>. Agents still miss prose reminders when
+          sessions get long.
+        </p>
+        <p>
+          Garden reads what failed across recent sessions. It scans run event
+          logs, blocked permission prompts, repeated ad-hoc shell commands,
+          Sprawl regressions, code-review findings, and open briefs. It writes
+          a plain-Markdown digest at
+          <code>~/.local/state/agent-ops/garden/latest.md</code>, plus
+          per-division digests under <code>garden/divisions/</code>. A normal
+          garden pass still archives aged resolved briefs, resolved decisions,
+          and done handoffs. The bounded cleanup line on that pass is a
+          preview until you pass <code>--apply</code>.
+        </p>
+
+        <div class="diagram-block">
+          <div class="block-label">The Garden continuous improvement loop</div>
+          <pre>1. Workers run tasks across your repos
+          │
+          ▼  (Ops passively logs stalls, blocked commands, ad-hoc shell hacks, &amp; briefs)
+2. Run `agent-ops garden` (manually or on a daily/weekly timer)
+          │
+          ▼  (clusters patterns that failed 2+ times into garden/latest.md)
+3. Inspect recurring failure modes with `garden-guardrails`
+          │
+          ▼  (pick the LOWEST deterministic layer that catches it automatically)
+4. Add a real check (wrapper command, linter, Sprawl rule, or smoke test)
+          │
+          ▼  (run `prune-agent-prose` to delete the now-redundant text rule)
+5. Next week's agents hit an instant automated check — shorter prompts, fewer mistakes</pre>
+        </div>
+
+        <h3>The Garden guardrail ladder, lowest check wins</h3>
+        <p>
+          This ladder ranks how to replace prose with a check. It is not the
+          three-layer runtime stack on the home page. Whenever Garden spots a
+          mistake that happened twice or caused a silent regression, pick the
+          lowest rung that can catch it automatically:
+        </p>
+        <div class="layers">
+          <div class="layer">
+            <div class="layer-num">Rung 1<br>API and wrappers</div>
+            <p>
+              Make the illegal state impossible in code, narrow a module
+              boundary, or wrap a repeated ad-hoc <code>curl</code>,
+              <code>ssh</code>, or script command into a single tested
+              <code>just</code> recipe.
+            </p>
+          </div>
+          <div class="layer">
+            <div class="layer-num">Rung 2<br>Static checks and tests</div>
+            <p>
+              Add a strict linter rule such as Ruff, Clippy, ESLint, or a
+              typechecker. Add a Sprawl import or complexity rule, or a
+              regression test that fails deterministically in milliseconds.
+            </p>
+          </div>
+          <div class="layer">
+            <div class="layer-num">Rung 3<br>Runtime proof</div>
+            <p>
+              Add an end-to-end smoke check in <code>just</code> or
+              <code>.agents/skills/verify-app/SKILL.md</code> that executes the
+              real built program and verifies its observable output.
+            </p>
+          </div>
+          <div class="layer layer-last">
+            <div class="layer-num">Rung 4<br>Prose, last resort</div>
+            <p>
+              Add a written reminder in <code>AGENTS.md</code> or a skill only
+              when no automated check can express the rule. Once a rung 1 to 3
+              check exists, use <code>prune-agent-prose</code> to delete the
+              old prose so agent context stays lean.
+            </p>
+          </div>
+        </div>
+
+        <h3>A Garden example after a batch</h3>
+        <div class="terminal-block">
+          <div class="block-label">Run Garden after a batch and inspect the recurring pattern</div>
+          <pre>$ agent-ops garden
+Wrote ~/.local/state/agent-ops/garden/latest.md
+Wrote ~/.local/state/agent-ops/garden/divisions/platform.md
+
+$ agent-ops brief list
+# Excerpt from garden/latest.md:
+# - Pattern (3x this week): Workers marked csv-importer fixes "done" after
+#   mocked pytest passed, but the real CLI duplicated row 1 on restart.
+# - Pattern (4x this week): Workers ran ad-hoc bash loops to create test CSVs.</pre>
+        </div>
+        <div class="compare">
+          <div class="card card-before">
+            <h3>Before Garden</h3>
+            <p>
+              You paste a 6-line warning into <code>AGENTS.md</code>:
+              <em>“Always create a 3-row CSV and test killing the CLI!”</em>
+              Two weeks later, a busy worker skims past it and ships another
+              duplicate-row bug.
+            </p>
+          </div>
+          <div class="card card-after">
+            <h3>After Garden, rung 1 plus rung 3</h3>
+            <p>
+              You add a deterministic <code>just test-restart</code> recipe that
+              generates the 3-row fixture, kills the real CLI after row 1,
+              restarts it, and asserts <code>count == 3</code>. You wire it into
+              <code>just check</code> and delete the 6-line reminder from
+              <code>AGENTS.md</code>. No agent can ship that regression again,
+              even with zero prompt reminders.
+            </p>
+          </div>
+        </div>
+        <p>
+          Ops also includes <code>triage-alerts</code> for investigating failed
+          scheduled checks or system units. It compiles a single numbered brief
+          of repairs or decisions ready for your approval.
+        </p>
+        <p>
+          Want to see all of this play out end to end? Read
+          <a href="workflows.html">Follow three developer workflows</a>.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

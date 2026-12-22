@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose standalone or Ops · Agent Practices Workshop</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html"
+          ><span aria-hidden="true" class="mark">≡</span> Agent Practices Workshop</a
+        >
+        <nav aria-label="Main">
+          <a href="../guides/install.html">Install</a>
+          <a href="../guides/apply-to-repo.html">Adoption</a>
+          <a href="../guides/standalone-vs-ops.html">Standalone or Ops</a>
+          <a href="../guides/ops-and-garden.html">Ops and Garden</a>
+          <a href="../guides/workflows.html">Workflows</a>
+          <a href="../index.html#directory">Directory</a>
+          <a href="../index.html#workflow">Import example</a>
+        </nav>
+      </div>
+    </header>
+    <main class="reader" id="main">
+      <a class="back" href="../index.html#directory">← Practice directory</a>
+      <p>
+        Previous: <a href="apply-to-repo.html">Adopt the suite in a repository</a>.
+        Next: <a href="ops-and-garden.html">Run Ops and Garden</a>.
+      </p>
+      <article>
+        <p class="eyebrow">Guide 3 of 5 · Architecture Choice</p>
+        <h1>Choose standalone or Ops</h1>
+        <p class="intro">
+          Eight of the ten practices work in one terminal on one work
+          repository. Intake’s local requirements interviews and backlog
+          grooming also work there. You need Ops and Herdr only when you want
+          multiple coding agents running in parallel or supervised across
+          sessions.
+        </p>
+
+        <h2>Side-by-side: what runs on your machine</h2>
+        <div class="compare">
+          <div class="card card-after">
+            <h3>Standalone mode (start here)</h3>
+            <ul>
+              <li>
+                <strong>What you need:</strong> Git, your regular terminal, and
+                your coding agent CLI (<code>claude</code>, <code>codex</code>,
+                <code>grok</code>, or <code>agy</code>).
+              </li>
+              <li>
+                <strong>What you do NOT need:</strong> No Ops, no Herdr, no
+                background timers, no extra workspaces.
+              </li>
+              <li>
+                <strong>What happens on screen:</strong> You pair interactively
+                with one agent in your repo checkout. It runs your
+                <code>justfile</code> checks, respects Sprawl module boundaries,
+                searches indexed Docs, and verifies the real app before
+                finishing. The same <code>just check</code> or
+                <code>just ci</code> recipe is the gate. After a host install,
+                <code>suite-doctor.sh</code> checks the registered plugins.
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Ops + Herdr mode (optional upgrade)</h3>
+            <ul>
+              <li>
+                <strong>What you add:</strong> The <code>agent-ops</code> CLI
+                plus <strong>Herdr</strong> (a terminal workspace manager built
+                for hosting multiple coding-agent sessions side by side).
+              </li>
+              <li>
+                <strong>What Ops adds:</strong> Parallel worker agents editing
+                isolated Git worktrees, which are separate checked-out branches
+                on disk. Ops also adds durable task handoffs, a merge that
+                waits for <code>gate: pass</code> and any open hold, a single
+                human decision queue, and Garden failure digests.
+              </li>
+              <li>
+                <strong>Same repo foundation:</strong> Every worker uses the
+                exact same <code>justfile</code>, Sprawl config, Docs index, and
+                <code>verify-app</code> skill you already set up standalone.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="diagram-block">
+          <div class="block-label">How a change runs in each mode</div>
+          <pre>STANDALONE (1 developer, 1 work repo, 0 orchestration)
+─────────────────────────────────────────────────────────────────────
+You ──▶ Coding agent in ~/work/my-app
+          ├── reads indexed Docs &amp; AGENTS.md
+          ├── edits code inside Sprawl module boundaries
+          ├── runs `just check` + real-app verify-app proof
+          └── leaves clean commits for you to review &amp; push
+
+
+OPS + HERDR (parallel workers, multi-repo or timed batches)
+─────────────────────────────────────────────────────────────────────
+You ──▶ Supervisor desk (Herdr workspace)
+          ├── writes durable handoff on disk
+          ├── spawns Worker A ──▶ isolated Git worktree (branch A) ──┐
+          ├── spawns Worker B ──▶ isolated Git worktree (branch B) ──┼──▶ merge after gate: pass
+          ├── routes open questions to one decision queue             │    + `just check`
+          └── `agent-ops garden` turns recurring failures into checks ┘</pre>
+        </div>
+
+        <h2>Every practice: standalone vs. with Ops</h2>
+        <p>
+          Nothing you build in standalone mode is wasted if you adopt Ops later.
+          Ops reuses the same files and commands across multiple workers.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Practice</th>
+                <th scope="col">Needs Ops?</th>
+                <th scope="col">Standalone on one work repo</th>
+                <th scope="col">Extra capability with Ops</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="../tools/builds.html">Builds</a></th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Wrap CI/test commands in a <code>justfile</code>; reproduce
+                  bugs first; verify the real app via <code>verify-app</code>.
+                </td>
+                <td>
+                  Every isolated worker and post-merge check calls the exact
+                  same <code>just</code> recipes.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/sprawl.html">Sprawl</a></th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Measure module sizes and allowed imports against a committed
+                  baseline before every commit or PR.
+                </td>
+                <td>
+                  Ops uses Sprawl’s module names to assign non-overlapping write
+                  scopes to parallel workers; Garden tracks structural
+                  regressions.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/docs.html">Docs</a></th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Index repo Markdown for instant shell and MCP search; catch
+                  broken links before merging.
+                </td>
+                <td>
+                  Fresh worker sessions and rotated supervisors pull the exact
+                  same decisions without re-explaining history.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/writing-code.html">Writing Code</a>
+                </th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Implement and review changes in one language (Python, Rust,
+                  etc.) against your repo’s project gate.
+                </td>
+                <td>
+                  Build workers use the exact same language skills, strict
+                  linters, and post-edit reviewers automatically.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/architecture.html">Architecture</a>
+                </th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Design user flows, module boundaries, APIs, and decision
+                  records before writing code.
+                </td>
+                <td>
+                  Hand each worker an explicit module contract and acceptance
+                  flow so parallel edits fit together cleanly.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/diagramming.html">Diagramming</a>
+                </th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Render editable PlantUML diagrams from plain text committed
+                  beside your docs.
+                </td>
+                <td>
+                  Attach the same diagram source and rendered image to a worker
+                  handoff or design review.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/shared-knowledge.html">Shared Knowledge</a>
+                </th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Store and search verified machine or environment facts in a
+                  private Git checkout.
+                </td>
+                <td>
+                  Supervisors and workers across multiple repos consult the same
+                  verified facts instead of rediscovering them.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="../tools/quota-select.html">Quota Select</a>
+                </th>
+                <td><span class="badge">No</span></td>
+                <td>
+                  Check which coding agent CLI/model has the most remaining
+                  quota from your local usage records.
+                </td>
+                <td>
+                  Ops automatically calls Quota Select when launching a worker
+                  or rotating a supervisor session.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/intake.html">Intake</a></th>
+                <td><span class="badge badge-optional">Partial</span></td>
+                <td>
+                  Run requirements interviews and groom a testable backlog
+                  locally with zero orchestration.
+                </td>
+                <td>
+                  Only its <code>run-intake-backlog</code> skill requires Ops
+                  and Herdr, because it turns a backlog into a parallel worker
+                  run.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../tools/ops.html">Ops</a></th>
+                <td><span class="badge badge-ops">Ops + Herdr</span></td>
+                <td>
+                  CLI records, status, briefs, and local session hooks work on
+                  disk without Herdr.
+                </td>
+                <td>
+                  With Herdr, Ops hosts standing supervisor desks, launches
+                  parallel worktree workers, monitors blocked panes, and rotates
+                  supervisors cleanly.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Quick decision checklist</h2>
+        <div class="compare">
+          <div class="card card-after">
+            <h3>Stay standalone for one task at a time</h3>
+            <ul>
+              <li>You are fixing one bug or building one feature at a time.</li>
+              <li>
+                You want a teammate on a normal laptop to review and re-run your
+                checks with only Git, <code>just</code>, and your language
+                toolchain.
+              </li>
+              <li>
+                Your biggest pain today is guessed test commands, tangled
+                imports, forgotten decisions, or unverified “fixed!” claims.
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Add Ops and Herdr for parallel worktrees</h3>
+            <ul>
+              <li>
+                You have 2+ independent tasks ready and want parallel agents
+                working in separate Git worktrees without overwriting each
+                other.
+              </li>
+              <li>
+                You manage several related repositories and want a dedicated
+                supervisor desk tracking status, briefs, and open questions.
+              </li>
+              <li>
+                You want scheduled <code>agent-ops garden</code> digests that
+                collect recurring agent mistakes across sessions and turn them
+                into automated checks.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>What Herdr and systemd contribute</h2>
+        <p>
+          Herdr keeps separate labeled workspaces for supervisors and workers.
+          Your own interactive project tabs stay untouched.
+        </p>
+        <ul>
+          <li>
+            <strong>Clean visual separation:</strong> Supervisor sessions and
+            temporary workers live in their own labeled workspaces.
+          </li>
+          <li>
+            <strong>Programmatic pane control:</strong> Ops can launch a worker
+            in a new tab. If the worker gets stuck on a prompt, Ops can read
+            the screen. Ops can wake a sleeping supervisor when a new task
+            arrives, and close finished worker tabs.
+          </li>
+          <li>
+            <strong>What works without Herdr:</strong> Local
+            <code>agent-ops</code> state files, <code>status</code>,
+            <code>brief</code> records, and session hooks work on disk with no
+            Herdr installed.
+          </li>
+          <li>
+            <strong>Optional <code>systemd</code> user timers (Linux):</strong>
+            Use them if you want Ops to check for ready work every 2 minutes
+            with <code>tick</code> and generate Garden health digests. A
+            separate cleanup-only timer can run
+            <code>agent-ops clean --apply --keep-done</code> at 04:40.
+            <code>./install.sh --cleanup-timer</code> links that unit and does
+            not enable it.
+          </li>
+        </ul>
+        <p>
+          Ready to see how Ops organizes repositories into a flexible hierarchy
+          and how Garden eliminates recurring mistakes? Continue to
+          <a href="ops-and-garden.html">Run Ops and Garden</a>, or jump straight
+          to concrete examples in
+          <a href="workflows.html">Follow three developer workflows</a>.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <div class="bar">
+        <span>Agent Practices Workshop</span><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

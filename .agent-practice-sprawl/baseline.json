@@ -1,6 +1,5 @@
 {
   "graph_rule": 1,
-  "identity_origin": "bc26a6da5ea3d5d39e3450e87c9fbbfd32426957",
   "sections": {
     "arch-dead-shim": {},
     "arch-middle-man": {},

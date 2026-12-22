@@ -307,6 +307,30 @@ tree_sha256() {
 	printf '%s\n' "$digest"
 }
 
+# Installers name a staged copy with their own hash formula. When every staged
+# file equals the checkout's file, the copy is current whatever its name is.
+staged_files_match_checkout() {
+	local current=$1 checkout=$2
+	local sums
+	sums=$(
+		cd -- "$current" || exit 1
+		find . -type f \
+			! -path '*/__pycache__/*' \
+			! -name '*.pyc' \
+			! -name '.build-marker' \
+			! -name 'BUILD' \
+			! -name 'COMMIT' \
+			! -name '.commit' \
+			! -name '.staged-hash' \
+			-print0 |
+			xargs -0 -r sha256sum
+	) || return 1
+	if [[ -z $sums ]]; then
+		return 1
+	fi
+	(cd -- "$checkout" && sha256sum --check --status <<<"$sums") 2>/dev/null
+}
+
 perl_tree_hash_matches() {
 	local current=$1 checkout=$2 expected=$3
 	if ! command -v perl >/dev/null 2>&1; then
@@ -487,7 +511,8 @@ compare_staged_with_checkout() {
 		hash_matches "$staged_hash" "$plugin_tree" ||
 		hash_matches "$staged_hash" "$(tree_sha256 "$current")" ||
 		hash_matches "$staged_hash" "$(tree_sha256 "$checkout")" ||
-		perl_tree_hash_matches "$current" "$checkout" "$staged_hash"; then
+		perl_tree_hash_matches "$current" "$checkout" "$staged_hash" ||
+		staged_files_match_checkout "$current" "$checkout"; then
 		return 0
 	fi
 	add_finding "staged_hashes" "" "$current" \

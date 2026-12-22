@@ -232,6 +232,16 @@ mv -- "$sprawl_stage" "$xdg_dir/agent-practices/agent-practice-sprawl/builds/$sp
 ln -s -- "builds/$sprawl_hash" "$xdg_dir/agent-practices/agent-practice-sprawl/current"
 make_git_repo "$src_dir/agent-practice-sprawl" "sprawl-src"
 
+# A staged copy named by an installer's own formula is current when its files match.
+make_git_repo "$src_dir/agent-practice-intake" "intake-v1"
+printf '{"name":"intake"}\n' >"$src_dir/agent-practice-intake/marketplace.json"
+intake_name=$(printf 'c%.0s' {1..64})
+intake_stage=$xdg_dir/agent-practices/agent-practice-intake/versions/$intake_name
+mkdir -p -- "$intake_stage/plugin"
+printf 'intake-v1\n' >"$intake_stage/plugin/skill.md"
+printf '{"name":"intake"}\n' >"$intake_stage/marketplace.json"
+ln -s -- "versions/$intake_name" "$xdg_dir/agent-practices/agent-practice-intake/current"
+
 run_doctor --host all --source-dir "$src_dir"
 check_rc 0
 check_contains "$last_stdout" "suite-doctor: OK (0 findings)" "healthy text output"
@@ -241,6 +251,12 @@ check_rc 0
 check_jq '.ok == true' "healthy ok"
 check_jq '.summary.total_findings == 0' "healthy total"
 check_jq '(.hosts_checked | length) == 4' "all 4 hosts checked"
+
+# The same copy is stale once a file outside plugin/ differs from the checkout.
+printf '{"name":"old"}\n' >"$intake_stage/marketplace.json"
+run_doctor --host all --source-dir "$src_dir" --json
+check_rc 1
+check_jq '.summary.staged_hashes == 1' "changed file outside plugin detected"
 
 # --- Case 3: Duplicate plugin entries in all four hosts ---
 setup_case "duplicate-plugins"

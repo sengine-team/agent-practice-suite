@@ -449,6 +449,11 @@ check_rc 0
 check_jq '.ok == true' "intentional codex multi-bundles healthy"
 check_jq '.summary.duplicate_plugins == 0' "no false positive codex duplicates"
 
+sed -i '2a printf "Warning: remote catalog failed\\n" >\&2' "$bin_dir/codex"
+run_doctor --host codex --json
+check_rc 0
+check_jq '.summary.duplicate_plugins == 0' "a warning on stderr does not hide a good registry"
+
 cat >"$case_dir/codex.json" <<JSON
 {"installed":[
   {"pluginId":"agent-ops@agent-practice-ops-local-$h1","name":"agent-ops","marketplaceName":"agent-practice-ops-local-$h1"},

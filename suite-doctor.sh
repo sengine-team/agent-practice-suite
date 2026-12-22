@@ -229,7 +229,8 @@ check_host_duplicates() {
 	local host=$1
 	local raw status filter dup_lines line name count entries hint
 	set +e
-	raw=$("$host" plugin list --json 2>&1)
+	# A host may warn on stderr and still print a good list on stdout.
+	raw=$("$host" plugin list --json 2>/dev/null)
 	status=$?
 	set -e
 	if ((status != 0)) || ! jq -e . >/dev/null 2>&1 <<<"$raw"; then

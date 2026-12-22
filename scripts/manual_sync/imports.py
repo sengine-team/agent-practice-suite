@@ -80,14 +80,22 @@ def find_function(modules: dict[str, ModuleInfo], rel: str, name: str) -> tuple[
     return (modules[rel], function) if function is not None else None
 
 
+def _find_module(modules: dict[str, ModuleInfo], rel: str, name: str) -> str | None:
+    """Return the module a name refers to, following re-exports."""
+    seen: set[tuple[str, str]] = set()
+    while (rel, name) not in seen:
+        if (owner := modules[rel].import_modules.get(name)) is not None:
+            return owner
+        seen.add((rel, name))
+        rel, name = modules[rel].import_names.get(name, (rel, name))
+    return None
+
+
 def find_callee(modules: dict[str, ModuleInfo], module: ModuleInfo, func: ast.expr) -> tuple[ModuleInfo, ast.FunctionDef] | None:
     """Return the function that a call such as ``name()`` or ``module.name()`` runs."""
     if isinstance(func, ast.Name):
         return find_function(modules, module.rel, func.id)
     if not isinstance(func, ast.Attribute) or not isinstance(func.value, ast.Name):
         return None
-    owner = module.import_modules.get(func.value.id)
-    if owner is None:
-        rel, name = definition(modules, module.rel, func.value.id)
-        owner = modules[rel].import_modules.get(name)
+    owner = _find_module(modules, module.rel, func.value.id)
     return find_function(modules, owner, func.attr) if owner is not None else None

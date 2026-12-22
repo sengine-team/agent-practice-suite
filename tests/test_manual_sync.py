@@ -423,6 +423,26 @@ class ManualSyncTests(unittest.TestCase):
         with self.assertRaisesRegex(CHECKER.CheckError, r"invalid Python source.*cli.py"):
             commands_with_help(repo)
 
+    def test_command_walk_follows_reexported_module_and_unnamed_typer_group(self) -> None:
+        repo = self.practice_repo("agent-practice-demo")
+        sources = {
+            "src/lib/__init__.py": "",
+            "src/lib/sub.py": "def register(commands):\n    commands.add_parser('scan')\n",
+            "src/pkg/__init__.py": "from lib import sub\n",
+            "src/pkg/cli.py": (
+                "import argparse\nfrom pkg import sub\n"
+                "def main():\n    parser = argparse.ArgumentParser()\n    commands = parser.add_subparsers()\n    sub.register(commands)\n"
+            ),
+            "src/pkg/web.py": (
+                "import typer\napp = typer.Typer()\ninner = typer.Typer()\n"
+                "app.add_typer(inner, name='')\n@inner.command()\ndef serve(): pass\n"
+            ),
+        }
+        for name, source in sources.items():
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_text(source, encoding="utf-8")
+        self.assertEqual(commands_with_help(repo)[0], frozenset({"scan", "serve"}))
+
     def test_command_walk_reports_invalid_pyproject_toml(self) -> None:
         repo = self.practice_repo("agent-practice-demo")
         (repo / "pyproject.toml").write_text("[project\n", encoding="utf-8")

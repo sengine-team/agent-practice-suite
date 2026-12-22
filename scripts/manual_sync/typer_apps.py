@@ -84,4 +84,4 @@ def _walk(apps: _Apps, app: App, prefix: str, seen: frozenset[App]) -> Iterator[
     for name in apps.commands.get(app, ()):
         yield f"{prefix}{name}"
     for nested, group in apps.groups.get(app, ()):
-        yield from _walk(apps, nested, f"{prefix}{group} ", seen | {app})
+        yield from _walk(apps, nested, f"{prefix}{group} " if group else prefix, seen | {app})

@@ -240,6 +240,9 @@ intake_stage=$xdg_dir/agent-practices/agent-practice-intake/versions/$intake_nam
 mkdir -p -- "$intake_stage/plugin"
 printf 'intake-v1\n' >"$intake_stage/plugin/skill.md"
 printf '{"name":"intake"}\n' >"$intake_stage/marketplace.json"
+# A staged copy may carry the .git folder it was cloned with. It is not content.
+mkdir -p -- "$intake_stage/.git"
+printf 'ref: refs/heads/old\n' >"$intake_stage/.git/HEAD"
 ln -s -- "versions/$intake_name" "$xdg_dir/agent-practices/agent-practice-intake/current"
 
 run_doctor --host all --source-dir "$src_dir"

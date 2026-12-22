@@ -7,10 +7,19 @@ import re
 from typing import TYPE_CHECKING
 
 from scripts.manual_sync.commands import command_groups, commands_with_help
-from scripts.manual_sync.flags import HOST_MODES, host_tokens, installer_options, read_installer
+from scripts.manual_sync.flags import (
+    HOST_MODES,
+    host_tokens,
+    installer_options,
+    read_installer,
+)
 from scripts.manual_sync.model import load_manifest
 from scripts.manual_sync.page import COMMAND_HEADING, SKILL_HEADING, TOOL_NAV
-from scripts.manual_sync.skills import format_sentence, shipped_skills, skill_descriptions
+from scripts.manual_sync.skills import (
+    format_sentence,
+    shipped_skills,
+    skill_descriptions,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

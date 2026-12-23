@@ -22,6 +22,11 @@ sync-manual:
 agent-practice-sprawl *ARGS:
     agent-practice-sprawl check {{ARGS}}
 
+# Time `just ci` against its recorded wall-time budget. Runs the full CI 6 times, so never call it from ci.
+[positional-arguments]
+agent-practice-sprawl-perf *ARGS:
+    @agent-practice-sprawl perf --no-update "$@"
+
 # Remove local caches and temp artifacts. Keep tracked files, .venv, and .worktrees.
 clean:
     #!/bin/sh

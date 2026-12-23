@@ -1,5 +1,6 @@
 {
   "graph_rule": 1,
+  "identity_origin": "e27cffd9739b9493df0d74adf81dc38697419d56",
   "sections": {
     "arch-dead-shim": {},
     "arch-middle-man": {},
@@ -93,6 +94,11 @@
     "module-consumer": {},
     "module-prefixes": {},
     "module-surface": {},
+    "perf": {
+      "just-ci": {
+        "value": 7995281
+      }
+    },
     "reimplementation": {},
     "smell-async": {},
     "smell-changelog-comment": {},

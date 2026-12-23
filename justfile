@@ -4,11 +4,11 @@ check:
     lychee --offline --include-fragments README.md 'docs/**/*.html'
 
 # Run the installer, doctor, clean, and manual sync tests.
-test:
+test *args:
     bash tests/test_install_suite.bash
     bash tests/test_suite_doctor.bash
     bash tests/test_clean.bash
-    python3 -B -m unittest discover -s tests -p test_manual_sync.py
+    python3 -B -m unittest discover -s tests -p test_manual_sync.py {{args}}
 
 # Compare the ten practice pages with sibling checkouts.
 manual-sync:
@@ -19,12 +19,16 @@ sync-manual:
     python3 -B -m scripts.check_manual_sync --sync
 
 # Compare the tree with the Sprawl baseline.
-agent-practice-sprawl *ARGS:
-    agent-practice-sprawl check {{ARGS}}
+sprawl *args:
+    agent-practice-sprawl check {{args}}
+
+# Run read-only Sprawl audit against per-language base standards and integration-point complexity.
+sprawl-audit *args:
+    @agent-practice-sprawl audit {{args}}
 
 # Time `just ci` against its recorded wall-time budget. Runs the full CI 6 times, so never call it from ci.
 [positional-arguments]
-agent-practice-sprawl-perf *ARGS:
+sprawl-perf *args:
     @agent-practice-sprawl perf --no-update "$@"
 
 # Remove local caches and temp artifacts. Keep tracked files, .venv, and .worktrees.
